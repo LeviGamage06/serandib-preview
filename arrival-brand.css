@@ -80,7 +80,7 @@
   }
   .maison-edition .arrival-cover video.arrival-film {
     object-fit:contain;
-    object-position:right center;
+    object-position:74.2% center;
     height:calc(100% - 64px);
   }
   .maison-edition .arrival-copy {max-width:min(48vw,690px)}
@@ -132,11 +132,6 @@
   html {scroll-padding-block:80px calc(84px + env(safe-area-inset-bottom))}
   .maison-edition > header {height:72px;min-height:72px;padding-block:8px}
   .maison-edition > header nav.open {max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px)}
-  .maison-edition .arrival-cover {
-    --film-height:clamp(275px,82vw,385px);
-    padding:32px 6vw calc(var(--film-height) + 84px);
-  }
-  .maison-edition .arrival-film {height:var(--film-height);bottom:60px;object-position:right center}
   .maison-edition .arrival-cover:has(.cover-still):before {background:#fcfaf4}
   .maison-edition .arrival-cover .cover-still {z-index:0;object-position:center}
   .maison-edition .arrival-copy h1 {font-size:clamp(54px,16.4vw,80px)}
@@ -193,4 +188,93 @@
   .maison-edition .folio-dialog[open] {padding-block:6px}
   .maison-edition .folio-stage {padding-block:4px}
   .maison-edition .folio-dialog-bottom p {font-size:16px}
+}
+
+/* The original 16:9 film places the dancer at x=475 of 640.
+   Keep the full movement envelope (315–628) inside the available width. */
+@media screen and (max-width:700px), screen and (max-width:1024px) and (orientation:portrait) {
+  .maison-edition .arrival-cover {
+    --film-height:min(96vw,540px);
+    --film-height:min(96vw,70svh,540px);
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+    gap:0;
+    min-height:0;
+    padding:clamp(26px,6vw,48px) 6% max(10px,env(safe-area-inset-bottom));
+    overflow:hidden;
+    overflow:clip;
+  }
+  .maison-edition .arrival-copy {
+    grid-row:1;
+    min-width:0;
+    max-width:100%;
+    width:min(100%,660px);
+    justify-self:center;
+  }
+  .maison-edition .arrival-cover video.arrival-film {
+    grid-row:2;
+    justify-self:center;
+    position:relative;
+    inset:auto;
+    width:calc(var(--film-height) * 16 / 9);
+    height:var(--film-height);
+    max-width:none;
+    max-height:none;
+    margin:12px 0 0;
+    object-fit:contain;
+    object-position:center;
+    transform:translateX(-24.2%);
+    pointer-events:none;
+  }
+  .maison-edition .arrival-bottom {
+    grid-row:3;
+    min-width:0;
+    inset:auto;
+    position:relative;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    line-height:1.45;
+  }
+  .maison-edition .arrival-bottom button {margin-left:auto;max-width:100%;padding-inline:0}
+  .maison-edition .arrival-bottom > a {display:none}
+  .maison-edition .arrival-welcome {max-width:100%}
+  .maison-edition .arrival-intro {max-width:48ch}
+  .maison-edition .arrival-cover:has(.cover-still) .cover-still {
+    position:relative;
+    grid-row:2;
+    inset:auto;
+    width:100%;
+    height:var(--film-height);
+    object-fit:cover;
+    margin-top:16px;
+  }
+  .maison-edition .arrival-cover:has(.cover-still)::before {display:none}
+}
+@media screen {
+  .maison-edition .arrival-cover .arrival-bottom [data-arrival-toggle],
+  .maison-edition .rn-toggle {min-height:44px}
+  .maison-edition .rn-square {min-width:0;max-width:100%}
+  .maison-edition .rn-feature > * {min-width:0}
+  .maison-edition .rn-feedback {overflow-wrap:anywhere}
+}
+
+@media screen {
+  .maison-edition > header .brand {min-width:0;flex-shrink:1}
+  .maison-edition > header .brand-wordmark {max-width:100%;object-fit:contain}
+  .maison-edition > header .menu {flex:none;min-width:64px}
+  .maison-edition :is(.table-scroll,.comparison-scroll) {min-width:0;touch-action:pan-x pan-y pinch-zoom}
+  .maison-edition :is(.form-row,.paper-form,.budget-planner,.consultation-layout,.custom-builder,.filter-grid,.open-pair,.steps,.invitation-tier) {min-width:0}
+  .maison-edition :is(input,select,textarea,button,a,summary):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+}
+@media screen and (max-width:1150px), screen and (pointer:coarse) {
+  .maison-edition :is(.paper-form, .budget-planner, #venue-filters,.home-venue-form) :is(select,input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea) {font-size:16px;min-height:44px}
+  .maison-edition :is(.mood-buttons,.destination-tabs,.folio-dialog-bottom,.shortlist-dock) button {min-height:44px;min-width:44px}
+  .maison-edition :is(input,textarea,select,summary,button) {scroll-margin-block:16px}
+  .maison-edition :is(.button,.outline-button,.maison-button) {min-height:44px}
+}
+@media screen and (max-width:380px) {
+  .maison-edition .arrival-bottom > span {max-width:44%}
+  .maison-edition .arrival-kicker {line-height:1.55}
+  .maison-edition .welcome-languages {gap:5px}
 }

@@ -88,11 +88,4 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
-  // The original controller manages click/Escape; keep desktop resize behaviour aligned.
-  matchMedia("(min-width:1101px)").addEventListener("change", (e) => {
-    if (e.matches) {
-      document.getElementById("nav")?.classList.remove("open");
-      document.querySelector(".menu")?.setAttribute("aria-expanded", "false");
-    }
-  });
 })();

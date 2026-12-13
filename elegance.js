@@ -93,7 +93,7 @@
   if (menu && nav) {
     const close = () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
     document.addEventListener('click', event => { if (!event.target.closest('header')) close(); });
-    matchMedia('(min-width: 1001px)').addEventListener('change', event => { if (event.matches) close(); });
+    matchMedia('(min-width: 1151px)').addEventListener('change', event => { if (event.matches) close(); });
   }
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule, {passive:true});

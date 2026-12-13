@@ -12,3 +12,185 @@
 @keyframes inscribe {from{opacity:0;transform:translateY(12px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
 @keyframes rule {from{transform:scaleX(0)}}
 @keyframes open-curtain {to{opacity:0;visibility:hidden;transform:translateY(-5%)}}
+
+/* Shared responsive rules for the public pages and utility pages. */
+@media screen {
+  html {scroll-padding-top: 104px}
+  .maison-edition :is(main,footer) :where(h1,h2,h3,h4,p,li,a,button,label,summary,legend) {
+    overflow-wrap: anywhere;
+  }
+  .maison-edition :is(form,fieldset,.form-row,.home-search-pair,.custom-builder,
+    .feature-choices,.filter-grid,.secondary-filters,.budget-planner,.consultation-layout,
+    .open-pair,.guide-grid,.steps,.tier-copy,.invitation-tier,.brand-paths-grid) > * {
+    min-width: 0;
+  }
+  .maison-edition :is(input,textarea,select,fieldset) {min-width:0; max-width:100%}
+  .maison-edition :is(.button,.outline-button,.maison-button) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .maison-edition :is(.voice-actions,.welcome-languages,.destination-tabs,.mood-buttons) {
+    flex-wrap: wrap;
+  }
+  .maison-edition :is(.voice-actions button,.arrival-bottom button,.destination-tabs button,
+    .mood-buttons button,summary,.motion-control) {min-height:44px}
+  .maison-edition .arrival-intro {font-size:clamp(14px,1vw,17px);line-height:1.7}
+  .maison-edition .welcome-kicker {font-size:10px;letter-spacing:.14em}
+  .maison-edition .welcome-languages,
+  .maison-edition .welcome-languages [lang] {font-size:13px}
+  .maison-edition .voice-actions button {font-size:12px}
+  .maison-edition .arrival-bottom button {font-size:12px}
+  .maison-edition .arrival-bottom {font-size:10px}
+  .maison-edition .arrival-copy h1 em {white-space:normal; text-wrap:balance}
+  /* Each pair uses the full form width, including the budget and guest fields. */
+  .maison-edition .home-venue-form {
+    grid-template-columns: minmax(0,1fr);
+    background: transparent;
+  }
+  .maison-edition .home-search-pair {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+  }
+  .maison-edition .home-venue-form label {font-size:13px}
+  .maison-edition .home-venue-form .button {padding-inline:12px;font-size:13px;min-height:49px}
+  .maison-edition .home-search-note {font-size:13px!important;line-height:1.6}
+  .maison-edition .comparison-scroll, .maison-edition .table-scroll {
+    max-width:100%;
+    overflow-x:auto;
+    overscroll-behavior-inline:contain;
+  }
+  .maison-edition .folio-dialog[open] {
+    height:100vh;
+    height:100dvh;
+    padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));
+  }
+  .maison-edition .folio-dialog-bottom button {flex:none}
+  .maison-edition .folio-dialog-bottom p {min-width:0;overflow-wrap:anywhere}
+}
+/* The landscape film contains its own white space on the left. Keep the
+   subject on the right visible even on portrait tablets. */
+@media screen and (min-width:701px) {
+  .maison-edition .arrival-cover {
+    display:grid;
+    align-items:center;
+    min-height:min(calc(100svh - 96px),75vw);
+    padding-block:clamp(36px,5vw,84px) 86px;
+  }
+  .maison-edition .arrival-cover video.arrival-film {
+    object-fit:contain;
+    object-position:right center;
+    height:calc(100% - 64px);
+  }
+  .maison-edition .arrival-copy {max-width:min(48vw,690px)}
+  .maison-edition .arrival-copy h1 {font-size:clamp(66px,7.6vw,112px)}
+  .maison-edition .arrival-copy h1 em {font-size:.63em}
+  .maison-edition .arrival-bottom {bottom:12px}
+}
+@media screen and (max-width:1150px) {
+  .maison-edition > header nav.open {
+    max-height:calc(100vh - 86px);
+    max-height:calc(100dvh - 86px);
+    overflow-y:auto;
+    flex-wrap:nowrap;
+  }
+  .maison-edition > header nav.open a {flex:none;min-height:46px}
+  .maison-edition .home-discovery {grid-template-columns:minmax(0,1fr);gap:24px}
+  .maison-edition .home-discovery h2 {font-size:clamp(40px,6vw,58px)}
+  .maison-edition :is(.paper-form,.custom-builder form) {padding:clamp(18px,3vw,32px)}
+  .maison-edition .consultation-layout {gap:clamp(24px,4vw,55px)}
+  .maison-edition .form-row {grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:1150px), screen and (pointer:coarse) {
+  .maison-edition :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=range]),select,textarea) {
+    font-size:16px;
+  }
+  .maison-edition :is(.eyebrow,.folio-view,.mood-heading) {font-size:11px;letter-spacing:.12em}
+  .maison-edition .page-intro p:not(.eyebrow),
+  .maison-edition :is(.guide-grid,.home-discovery,.tier-copy,.steps,.service-grid) p,
+  .maison-edition .tier-copy li {font-size:14px}
+  .maison-edition footer a:not(.brand) {display:inline-flex;align-items:center;min-height:44px;font-size:13px}
+  .maison-edition .motion-control {font-size:12px}
+  .maison-edition .feature-choices label {font-size:13px}
+}
+@media screen and (max-width:960px) {
+  .maison-edition .consultation-layout,
+  .maison-edition .budget-planner,
+  .maison-edition .custom-builder {grid-template-columns:minmax(0,1fr);gap:30px}
+  .maison-edition .budget-planner {padding:clamp(14px,3vw,30px)}
+  .maison-edition .page-intro h1 {font-size:clamp(44px,7.6vw,68px)}
+  .maison-edition .directory-masthead h1 {font-size:clamp(46px,7.8vw,70px)}
+  .maison-edition .tier-copy {padding:clamp(18px,3vw,30px)}
+  .maison-edition .tier-copy h2 {font-size:clamp(42px,7vw,60px)}
+  .maison-edition .arrival-kicker {gap:8px;letter-spacing:.1em}
+  .maison-edition .arrival-cover:has(.cover-still):before {
+    background:linear-gradient(90deg,#fcfaf4fa,#fcfaf4ed 45%,transparent 90%);
+  }
+}
+@media screen and (max-width:700px) {
+  html {scroll-padding-block:80px calc(84px + env(safe-area-inset-bottom))}
+  .maison-edition > header {height:72px;min-height:72px;padding-block:8px}
+  .maison-edition > header nav.open {max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px)}
+  .maison-edition .arrival-cover {
+    --film-height:clamp(275px,82vw,385px);
+    padding:32px 6vw calc(var(--film-height) + 84px);
+  }
+  .maison-edition .arrival-film {height:var(--film-height);bottom:60px;object-position:right center}
+  .maison-edition .arrival-cover:has(.cover-still):before {background:#fcfaf4}
+  .maison-edition .arrival-cover .cover-still {z-index:0;object-position:center}
+  .maison-edition .arrival-copy h1 {font-size:clamp(54px,16.4vw,80px)}
+  .maison-edition .arrival-kicker {font-size:10px!important;margin-bottom:20px}
+  .maison-edition .arrival-intro {margin:20px 0}
+  .maison-edition .arrival-bottom {gap:8px;bottom:8px;font-size:9px;letter-spacing:.06em}
+  .maison-edition .arrival-bottom button {flex:none;padding-inline:0}
+  .maison-edition .maison-button {font-size:13px}
+  .maison-edition .voice-actions {gap:8px 12px}
+  .maison-edition .page-intro h1,
+  .maison-edition .folio-intro h1,
+  .maison-edition .invitation-intro h1 {font-size:clamp(44px,13.2vw,66px)}
+  .maison-edition :is(.manifesto h2,.section h2,.custom-builder h2,.package-comparison h2,
+    .invitation-custom h2,.brand-paths h2,.brand-clarity h2,.folio-chapter-heading h3) {
+    font-size:clamp(36px,10.8vw,54px);
+  }
+  .maison-edition .comparison-scroll :is(th,td) {font-size:13px;padding:14px}
+  .maison-edition .comparison-scroll tbody th {position:sticky;left:0;background:var(--cream);width:115px}
+  .maison-edition .comparison-scroll thead th:first-child {position:sticky;left:0}
+  .maison-edition .home-discovery {padding:24px 5vw}
+  .maison-edition .home-venue-form .button {width:100%}
+  .maison-edition .destination-tabs button {font-size:13px;padding:10px}
+  .maison-edition .steps {grid-template-columns:minmax(0,1fr)}
+  .maison-edition .steps h3 {margin-top:14px}
+  .maison-edition .mood-buttons {gap:6px 12px}
+  .maison-edition .mood-buttons button {font-size:13px}
+  .maison-edition .memory-stage {min-height:0; padding-top:52px}
+  .maison-edition .memory-stage .photo-world {position:relative;inset:auto;margin:0 auto 76px}
+  .maison-edition .memory-stage .memory-note {display:none}
+  .maison-edition .memory-stage .mood-controls {position:relative;inset:auto}
+}
+@media screen and (max-width:520px) {
+  .maison-edition :is(.home-search-pair,.region-fields,.secondary-filters,.feature-choices,.filter-grid) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .maison-edition #venue-filters .filter-grid > * {grid-column:1;grid-row:auto}
+  .maison-edition :is(.paper-form,.budget-planner,.custom-builder) :is(.button,.outline-button) {width:100%;margin-inline:0}
+  .maison-edition .paper-form {padding:20px 15px}
+  .maison-edition .budget-planner .paper-form {padding-inline:12px}
+  .maison-edition .steps {gap:26px}
+  .maison-edition .shortlist-dock {gap:8px;padding:10px}
+  .maison-edition .shortlist-dock :is(.button,.outline-button) {flex:1;min-width:0;min-height:44px}
+  .maison-edition .table-scroll :is(th,td) {min-width:158px;padding:12px}
+  .maison-edition .table-scroll tr > th:first-child {min-width:112px}
+}
+@media screen and (max-height:500px) and (max-width:1150px) {
+  html {scroll-padding-top:64px;scroll-padding-bottom:0}
+  .maison-edition .shortlist-dock {position:static}
+  .maison-edition .mobile-action {position:static}
+  body.maison-edition {padding-bottom:0}
+  .maison-edition > header {height:60px;min-height:60px;padding-block:4px}
+  .maison-edition > header .brand img {max-height:48px}
+  .maison-edition > header nav.open {max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);padding-top:8px}
+  .maison-edition .folio-dialog[open] {padding-block:6px}
+  .maison-edition .folio-stage {padding-block:4px}
+  .maison-edition .folio-dialog-bottom p {font-size:16px}
+}

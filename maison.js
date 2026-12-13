@@ -25,9 +25,17 @@
     };
     let active = false;
     let deadline;
+    let started = false;
+    // A pending mobile playback request must never turn into a tap-to-play fallback.
+    const cancelPending = () => { if (active && !started) stop(); };
+    const inputs = ["pointerdown", "touchstart", "click", "keydown", "scroll"];
+    function clearPending() {
+      clearTimeout(deadline);
+      for (const event of inputs) window.removeEventListener(event, cancelPending, true);
+    }
     function stop() {
       active = false;
-      clearTimeout(deadline);
+      clearPending();
       audio.pause();
       stopButton.hidden = true;
       welcome.dataset.voiceState = "silent";
@@ -39,7 +47,8 @@
     });
     audio.addEventListener("playing", () => {
       if (!active || !onCover()) return stop();
-      clearTimeout(deadline);
+      started = true;
+      clearPending();
       stopButton.hidden = false;
       welcome.dataset.voiceState = "playing";
       status.textContent = "Welcome to Serandib.";
@@ -56,12 +65,18 @@
     }).observe(cover);
 
     if (window.top === window && onCover() && window.scrollY < 2 &&
-        performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+        !navigator.userActivation?.hasBeenActive &&
+        performance.getEntriesByType?.("navigation")?.[0]?.type !== "back_forward") {
       active = true;
-      audio.volume = 0.85;
+      for (const event of inputs)
+        window.addEventListener(event, cancelPending, { capture: true, passive: true });
       claimSound(audio);
       deadline = setTimeout(stop, 4000);
-      audio.play().catch(stop);
+      try {
+        audio.play()?.catch(stop);
+      } catch {
+        stop();
+      }
     }
   }
   const arrival = document.querySelector("[data-arrival-film]");

@@ -1,10 +1,10 @@
-// Only the public, protected publishing tab. Never fetch enquiry data.
+// Read only the two public publishing tabs. Never fetch enquiry data.
 (() => {
   'use strict';
   const source = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?tqx=out:csv&gid=730261&range=A1:L100&headers=1';
   const header = ['Publish','Type','Target','Headline or name','Discount %','Starts (SL)','Ends (SL)','Countdown','Home ad','Image URL','Image description','Terms or quote'];
   const packages = ['Bridal','Essential','Signature','Luxury','Custom'];
-  function csv(text) {
+  function csv(text,columns=header) {
     if (text.length > 250000) throw Error('Sheet is too large');
     let row = [], field = '', quoted = false;
     const rows = [];
@@ -19,7 +19,7 @@
         if (c === '\n') { rows.push(row); row = []; }
       } else field += c;
     }
-    if (quoted || !header.every((key,i) => rows[0]?.[i] === key)) throw Error('Invalid publishing header');
+    if (quoted || !columns.every((key,i) => rows[0]?.[i] === key)) throw Error('Invalid publishing header');
     return rows.slice(1);
   }
   // Date-only ends include the whole final day in Sri Lanka (UTC+05:30).
@@ -278,6 +278,65 @@
       discardStale();
       console.warn('Serandib website updates unavailable. Retrying in one minute.');
     } finally {busy=false;clearTimeout(timeout);}
+  }
+  // Separate public feed: only approved rows for the featured couple.
+  const feedback=$('#testimonials .rn-feedback');
+  if(feedback){
+    const columns=['Publish','Project ID','Client name','Client feedback','Comment','Screenshot 1','Screenshot 2','Screenshot 3'];
+    const feed=source.split('&gid=')[0]+'&gid=2094481040&range=A1:H1000&headers=1';
+    let previous='',pending=false,success=0;
+    function screenshot(url,name){
+      const file=photo(url,'Feedback from '+name.slice(0,100));
+      if(!file)return null;
+      const u=new URL(file.url);
+      if(u.hostname==='drive.google.com'){
+        const id=u.pathname.match(/\/file\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id');
+        if(!id||!/^[-\w]{10,}$/.test(id))return null;
+        file.url='https://drive.google.com/thumbnail?sz=w1600&id='+id;
+      }
+      const img=el('img');
+      img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=file.alt;
+      img.onerror=()=>{const card=img.closest('article');img.remove();if(card&&!card.querySelector('img,blockquote,p'))card.remove();if(!feedback.querySelector('article'))feedback.hidden=true};
+      img.src=file.url;return img;
+    }
+    function renderFeedback(raw){
+      const cards=[];
+      for(const [on,id,client,quote,comment,...links] of csv(raw,columns)){
+        if(on?.toUpperCase()!=='YES'||id?.toUpperCase()!=='RN')continue;
+        const name=client||'Rajitha & Nelum';
+        const card=el('article'),shots=el('div','rn-shots');
+        if(quote)card.append(el('blockquote','',quote));
+        if(comment)card.append(el('p','',comment));
+        for(const url of links.slice(0,3)){
+          const image=screenshot(url,name);
+          if(image)shots.append(image);
+        }
+        if(!card.childElementCount&&!shots.childElementCount)continue;
+        card.append(el('cite','',name));
+        if(shots.childElementCount)card.append(shots);
+        cards.push(card);
+      }
+      feedback.replaceChildren(el('h3','eyebrow','CLIENT TESTIMONIALS'),...cards);
+      feedback.hidden=!cards.length;
+    }
+    async function loadReviews(){
+      if(pending||document.hidden)return;
+      pending=true;
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+      try{
+        const res=await fetch(feed+'&minute='+Math.floor(Date.now()/60000),{signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+        if(!res.ok)throw Error();
+        const raw=await res.text();
+        if(!raw)throw Error();
+        if(previous!==raw){renderFeedback(raw);previous=raw}
+        success=Date.now();
+      }catch{
+        if(Date.now()-success>=180000){feedback.hidden=true;feedback.replaceChildren();previous=''}
+      }finally{clearTimeout(timer);pending=false}
+    }
+    loadReviews();
+    setInterval(loadReviews,60000);
+    document.addEventListener('visibilitychange',loadReviews);
   }
   refresh();
   setInterval(refresh,60000);

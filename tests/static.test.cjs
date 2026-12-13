@@ -50,8 +50,8 @@ test('expired, stale and wrong-year prices require a quote',()=>{
  assert.equal(engine.estimate(v,{kind:'perPerson',rate:1000,...p},{...settings,today:'2026-10-04'}).status,'quote');
  }
 });
-test('years roll forward and invalid search dates/guest counts fail',()=>{
- assert.equal(engine.validate({...settings,year:2030}).year,2030);
+test('years are bounded and invalid search dates/guest counts fail',()=>{
+ for(const year of [2022,2028,2030])assert.throws(()=>engine.validate({...settings,year}));
  assert.throws(()=>engine.validate({...settings,date:'2026-02-30',today:'2026-01-01'}));
  assert.throws(()=>engine.validate({...settings,guests:1.5}));
 });
@@ -60,5 +60,30 @@ test('directory IDs are stable-safe and unique; package sources use HTTPS',()=>{
  for(const v of data.venues){
  assert.match(v.id,/^[a-zA-Z0-9_-]+$/);assert.ok(!ids.has('venue__'+v.id));ids.add('venue__'+v.id);assert.match(v.source,/^https:\/\//);
  for(const p of v.packages){assert.match(p.id,/^[a-zA-Z0-9_-]+$/);assert.ok(!ids.has(p.id));ids.add(p.id);assert.match(p.source||v.source,/^https:\/\//);}
+ }
+});
+test('dated hotel prices are isolated by year, including archive and shortlists',()=>{
+ for(const [year,total] of [[2023,0],[2024,0],[2025,3],[2026,20],[2027,6]]){
+  const input={...settings,city:'All Sri Lanka',today:'2026-12-13',year};
+  const r=engine.search(data,input);
+  const rows=[...r.matching,...r.over,...r.unconfirmed];
+  assert.equal(rows.length,total);
+  if(year<2026)assert.equal(r.matching.length+r.over.length,0);
+  assert.equal(platform().decode(platform().encode({v:1,ids:['test'],settings:input})).settings.year,year);
+ }
+ const hotel=data.venues.find(v=>v.id==='radisson');
+ const input={...settings,year:2027,today:'2026-12-13'};
+ assert.equal(engine.estimate(hotel,hotel.packages[0],{...input,date:'2027-12-30'}).subtotal,2156000);
+ assert.equal(engine.estimate(hotel,hotel.packages[0],{...input,date:'2027-12-31'}).subtotal,null);
+ assert.equal(engine.covers({validUntil:'2027-01-01'},input),false);
+ assert.equal(engine.covers({rate:1234},input),false);
+});
+test('all listed prices have dated primary sources, with no guessed guest tiers',()=>{
+ for(const v of data.venues)for(const p of v.packages){
+  assert.ok(p.priceYear || (p.validFrom && p.validUntil));
+  assert.ok(!p.requiresYearConfirmation);
+  assert.equal(v.checkedAt,'2026-12-13');
+  assert.ok(['thekingsburyhotel.eme-devops.com','www.layahotels.lk','www.radissonhotels.com','gallefacehotel.com'].includes(new URL(p.source||v.source).hostname));
+  if(p.kind==='guestTiers')assert.equal(engine.estimate(v,p,{...settings,guests:151}).subtotal,null);
  }
 });

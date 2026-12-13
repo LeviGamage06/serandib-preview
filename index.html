@@ -125,7 +125,7 @@
       </nav>
     </header>
     <main id="main">
-      <section class="arrival-cover" aria-labelledby="arrival-title">
+      <section class="arrival-cover" data-welcome-cover aria-labelledby="arrival-title">
         <video
           class="arrival-film"
           data-arrival-film
@@ -158,7 +158,7 @@
           >
             <audio
               id="welcome-voice"
-              preload="auto"
+              preload="none"
               src="assets/media/welcome-recording.mp3"
             ></audio>
             <p class="welcome-kicker">
@@ -178,7 +178,7 @@
                 data-voice-play
                 aria-label="Play welcome audio"
               >
-                Enter with sound <span aria-hidden="true">↗</span></button
+                Play welcome <span aria-hidden="true">↗</span></button
               ><button type="button" data-voice-silent>Continue silently</button
               ><span class="voice-wave" aria-hidden="true"
                 ><i></i><i></i><i></i><i></i><i></i
@@ -762,6 +762,6 @@
     <script src="elegance.js?v=20261005-forever" defer></script>
     <script src="serandib.js" defer></script>
     <script src="depth.js" defer></script>
-    <script src="maison.js?v=20261212-remove-dance" defer></script>
+    <script src="maison.js?v=cover-click-1" defer></script>
   </body>
 </html>

@@ -12,13 +12,14 @@
       if (other.tagName === "VIDEO") other.muted = true;
     });
   };
-  const welcome = document.querySelector(".arrival-welcome");
+  const cover = document.querySelector(".arrival-cover[data-welcome-cover]");
+  const welcome = cover?.querySelector(".arrival-welcome");
   if (welcome) {
     const audio = welcome.querySelector("audio");
     const button = welcome.querySelector("[data-voice-play]");
     const silent = welcome.querySelector("[data-voice-silent]");
     const status = welcome.querySelector(".voice-status");
-    let intent = true,
+    let intent = false,
       version = 0;
     const state = (value, message) => {
       welcome.dataset.voiceState = value;
@@ -28,7 +29,7 @@
           : value === "ended"
             ? "Hear it again ↺"
             : value === "ready"
-              ? "Enter with sound ↗"
+              ? "Play welcome ↗"
               : "Play welcome ↗";
       button.setAttribute(
         "aria-label",
@@ -42,63 +43,63 @@
       status.classList.toggle("sr-only", value !== "error");
       if (message) status.textContent = message;
     };
-    // A trusted click also covers taps without treating scrolling as consent.
-    const retryWelcome = (event) => {
-      if (!event.isTrusted || document.hidden || !intent) return;
-      if (event.target.closest?.("[data-voice-play], [data-voice-silent], audio, video, input, textarea, select, [contenteditable]")) return;
-      if (event.type === "keydown" &&
-          (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
-           !["Enter", " "].includes(event.key))) return;
-      void play(true);
-    };
-    const clearRetry = () => {
-      document.removeEventListener("click", retryWelcome, true);
-      document.removeEventListener("keydown", retryWelcome, true);
-    };
+    // Only a click in this homepage cover can start the greeting.
     const stop = () => {
-      clearRetry();
       intent = false;
       ++version;
       audio.pause();
       state("silent", "Sound off. Explore at your own pace.");
     };
-    const play = async (automatic = false) => {
-      clearRetry();
+    const play = async () => {
       const ticket = ++version;
       intent = true;
-      if (audio.error) audio.load();
-      if (!automatic) audio.currentTime = 0;
-      audio.volume = 0.85;
-      claimSound(audio);
       try {
+        if (audio.error) audio.load();
+        audio.currentTime = 0;
+        audio.volume = 0.85;
+        claimSound(audio);
         await audio.play();
         if (ticket === version && intent && !audio.error)
           state("playing", "Welcome to Serandib.");
       } catch {
-        if (ticket !== version || audio.error) return;
-        if (automatic) {
-          document.addEventListener("click", retryWelcome, true);
-          document.addEventListener("keydown", retryWelcome, true);
-        }
-        state(
-          automatic ? "ready" : "error",
-          automatic
-            ? "Tap the page to hear our welcome, or choose Continue silently."
-            : "Sound could not start. Try again, or explore silently.",
-        );
+        if (ticket !== version) return;
+        intent = false;
+        state("error", "Sound could not start. Use Play welcome to try again.");
       }
     };
-    button.addEventListener("click", () =>
-      welcome.dataset.voiceState === "playing" ? stop() : void play(),
-    );
-    silent.addEventListener("click", stop);
+    cover.addEventListener("click", (event) => {
+      if (!event.isTrusted || document.hidden || event.defaultPrevented) return;
+      if (button.contains(event.target)) {
+        if (intent) stop();
+        else void play();
+        return;
+      }
+      if (silent.contains(event.target)) { stop(); return; }
+      if (version || event.target.closest("a,button,input,textarea,select,[contenteditable],[role=button]")) return;
+      void play();
+    });
+    const stopIfActive = () => { if (intent) stop(); };
+    document.addEventListener("click", (event) => {
+      if (!cover.contains(event.target) || event.target.closest("a")) stopIfActive();
+    }, true);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopIfActive();
+    });
+    window.addEventListener("pagehide", stopIfActive);
+    new IntersectionObserver((entries) => {
+      if (!entries[entries.length - 1].isIntersecting) stopIfActive();
+    }).observe(cover);
+    audio.addEventListener("play", () => {
+      if (!intent || document.hidden) audio.pause();
+    });
     audio.addEventListener("playing", () => {
-      if (!intent || audio.error) audio.pause();
+      if (!intent || document.hidden || audio.error) audio.pause();
       else state("playing", "Welcome to Serandib.");
     });
-    audio.addEventListener("ended", () =>
-      state("ended", "Welcome to Serandib."),
-    );
+    audio.addEventListener("ended", () => {
+      intent = false;
+      state("ended", "Welcome to Serandib.");
+    });
     audio.addEventListener("timeupdate", () => {
       if (audio.duration > 0)
         welcome.style.setProperty(
@@ -107,7 +108,6 @@
         );
     });
     audio.addEventListener("error", () => {
-      clearRetry();
       intent = false;
       ++version;
       audio.pause();
@@ -116,11 +116,6 @@
         "Our welcome audio is unavailable. You can still explore Serandib.",
       );
     });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && version) stop();
-      if (!document.hidden && !version) void play(true);
-    });
-    if (!document.hidden) void play(true);
   }
   const arrival = document.querySelector("[data-arrival-film]");
   if (arrival) {

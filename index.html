@@ -158,7 +158,7 @@
           >
             <audio
               id="welcome-voice"
-              preload="none"
+              preload="auto"
               src="assets/media/welcome-recording.mp3"
             ></audio>
             <p class="welcome-kicker">
@@ -173,14 +173,8 @@
               ><span lang="ta">வணக்கம்</span>
             </p>
             <div class="voice-actions">
-              <button
-                type="button"
-                data-voice-play
-                aria-label="Play welcome audio"
-              >
-                Play welcome <span aria-hidden="true">↗</span></button
-              ><button type="button" data-voice-silent>Continue silently</button
-              ><span class="voice-wave" aria-hidden="true"
+              <button type="button" data-voice-stop hidden aria-label="Stop welcome audio">Sound off</button>
+              <span class="voice-wave" aria-hidden="true"
                 ><i></i><i></i><i></i><i></i><i></i
               ></span>
             </div>
@@ -762,6 +756,6 @@
     <script src="elegance.js?v=20261005-forever" defer></script>
     <script src="serandib.js" defer></script>
     <script src="depth.js" defer></script>
-    <script src="maison.js?v=cover-click-1" defer></script>
+    <script src="maison.js?v=cover-load-only-2" defer></script>
   </body>
 </html>

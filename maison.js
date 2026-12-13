@@ -14,108 +14,55 @@
   };
   const cover = document.querySelector(".arrival-cover[data-welcome-cover]");
   const welcome = cover?.querySelector(".arrival-welcome");
+  // One attempt during initial homepage rendering. Never resume or retry on input.
   if (welcome) {
-    const audio = welcome.querySelector("audio");
-    const button = welcome.querySelector("[data-voice-play]");
-    const silent = welcome.querySelector("[data-voice-silent]");
+    const audio = welcome.querySelector("#welcome-voice");
+    const stopButton = welcome.querySelector("[data-voice-stop]");
     const status = welcome.querySelector(".voice-status");
-    let intent = false,
-      version = 0;
-    const state = (value, message) => {
-      welcome.dataset.voiceState = value;
-      button.textContent =
-        value === "playing"
-          ? "Sound off"
-          : value === "ended"
-            ? "Hear it again ↺"
-            : value === "ready"
-              ? "Play welcome ↗"
-              : "Play welcome ↗";
-      button.setAttribute(
-        "aria-label",
-        value === "playing"
-          ? "Stop welcome audio"
-          : value === "ended"
-            ? "Replay welcome audio"
-            : "Play welcome audio",
-      );
-      silent.hidden = value !== "ready";
-      status.classList.toggle("sr-only", value !== "error");
-      if (message) status.textContent = message;
+    const onCover = () => {
+      const rect = cover.getBoundingClientRect();
+      return !document.hidden && !location.hash && rect.bottom > 0 && rect.top < innerHeight;
     };
-    // Only a click in this homepage cover can start the greeting.
-    const stop = () => {
-      intent = false;
-      ++version;
+    let active = false;
+    let deadline;
+    function stop() {
+      active = false;
+      clearTimeout(deadline);
       audio.pause();
-      state("silent", "Sound off. Explore at your own pace.");
-    };
-    const play = async () => {
-      const ticket = ++version;
-      intent = true;
-      try {
-        if (audio.error) audio.load();
-        audio.currentTime = 0;
-        audio.volume = 0.85;
-        claimSound(audio);
-        await audio.play();
-        if (ticket === version && intent && !audio.error)
-          state("playing", "Welcome to Serandib.");
-      } catch {
-        if (ticket !== version) return;
-        intent = false;
-        state("error", "Sound could not start. Use Play welcome to try again.");
-      }
-    };
-    cover.addEventListener("click", (event) => {
-      if (!event.isTrusted || document.hidden || event.defaultPrevented) return;
-      if (button.contains(event.target)) {
-        if (intent) stop();
-        else void play();
-        return;
-      }
-      if (silent.contains(event.target)) { stop(); return; }
-      if (version || event.target.closest("a,button,input,textarea,select,[contenteditable],[role=button]")) return;
-      void play();
-    });
-    const stopIfActive = () => { if (intent) stop(); };
-    document.addEventListener("click", (event) => {
-      if (!cover.contains(event.target) || event.target.closest("a")) stopIfActive();
-    }, true);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopIfActive();
-    });
-    window.addEventListener("pagehide", stopIfActive);
-    new IntersectionObserver((entries) => {
-      if (!entries[entries.length - 1].isIntersecting) stopIfActive();
-    }).observe(cover);
+      stopButton.hidden = true;
+      welcome.dataset.voiceState = "silent";
+      status.textContent = "";
+    }
+    stopButton.addEventListener("click", stop);
     audio.addEventListener("play", () => {
-      if (!intent || document.hidden) audio.pause();
+      if (!active || !onCover()) stop();
     });
     audio.addEventListener("playing", () => {
-      if (!intent || document.hidden || audio.error) audio.pause();
-      else state("playing", "Welcome to Serandib.");
-    });
-    audio.addEventListener("ended", () => {
-      intent = false;
-      state("ended", "Welcome to Serandib.");
+      if (!active || !onCover()) return stop();
+      clearTimeout(deadline);
+      stopButton.hidden = false;
+      welcome.dataset.voiceState = "playing";
+      status.textContent = "Welcome to Serandib.";
     });
     audio.addEventListener("timeupdate", () => {
-      if (audio.duration > 0)
-        welcome.style.setProperty(
-          "--voice-progress",
-          Math.min(100, (audio.currentTime / audio.duration) * 100) + "%",
-        );
+      if (active && audio.duration > 0)
+        welcome.style.setProperty("--voice-progress", Math.min(100, audio.currentTime / audio.duration * 100) + "%");
     });
-    audio.addEventListener("error", () => {
-      intent = false;
-      ++version;
-      audio.pause();
-      state(
-        "error",
-        "Our welcome audio is unavailable. You can still explore Serandib.",
-      );
-    });
+    for (const event of ["ended", "error", "pause"]) audio.addEventListener(event, stop);
+    for (const event of ["pagehide", "hashchange"]) window.addEventListener(event, stop);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    }).observe(cover);
+
+    if (window.top === window && onCover() && window.scrollY < 2 &&
+        performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      active = true;
+      audio.volume = 0.85;
+      claimSound(audio);
+      deadline = setTimeout(stop, 4000);
+      audio.play().catch(stop);
+    }
   }
   const arrival = document.querySelector("[data-arrival-film]");
   if (arrival) {

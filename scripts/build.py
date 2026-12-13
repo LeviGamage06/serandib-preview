@@ -9,6 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='https://levigamage06.github.io/serandib-preview/')
+parser.add_argument('--invitation-base-url', default='', help='Optional verified URL of the separately hosted invitation application')
 args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 parsed = urlsplit(base)
@@ -28,19 +29,26 @@ shutil.copytree(ROOT / 'assets', out / 'assets', ignore=shutil.ignore_patterns('
 (out / '.nojekyll').touch()
 if (ROOT / 'CNAME').is_file():
     shutil.copy2(ROOT / 'CNAME', out / 'CNAME')
-public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'privacy.html']
+public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'privacy.html', 'invitations.html', 'studio.html']
 for path in out.glob('*.html'):
     content = path.read_text()
+    if path.name == 'invitations.html' and args.invitation_base_url:
+        invitation_base = args.invitation_base_url.rstrip('/') + '/'
+        invite_url = urlsplit(invitation_base)
+        if invite_url.scheme not in ('http', 'https') or not invite_url.netloc or invite_url.query or invite_url.fragment:
+            parser.error('--invitation-base-url must be an absolute http(s) URL without query or fragment')
+        content = re.sub(r'data-demo-route="([a-z-]+\.html)"\s+href="[^"]+"\s*>\s*View the ([A-Za-z]+) design', lambda m: 'target="_blank" rel="noopener" data-demo-route="' + m[1] + '" href="' + escape(invitation_base + m[1], quote=True) + '">Explore ' + m[2] + ' demo', content)
+        content = re.sub(r'<p class="demo-availability">.*?</p>', '<p class="demo-availability">Private review: interactive demos open the separately hosted invitation application. Sample guest data is fictional; these demos require the running backend. Screens below remain available as static previews.</p>', content, flags=re.S)
     if path.name == 'consultation.html':
         for field, page in [('next', 'thank-you.html'), ('url', 'consultation.html')]:
-            content = re.sub(r'(data-form-' + field + r' value=")[^"]*(")', lambda m: m[1] + escape(base + page, quote=True) + m[2], content)
+            content = re.sub(r'(data-form-' + field + r'\s+value=")[^"]*(")', lambda m: m[1] + escape(base + page, quote=True) + m[2], content)
     if path.name == '404.html':
         # A 404 may be served at /project/missing/deep/path. Resolve all links at the deployment root.
         content = content.replace('<head>', '<head><base href="' + escape(base, quote=True) + '">', 1)
     if path.name in public:
-        url = base + ('' if path.name == 'index.html' else path.name)
-        content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'wedding.jpg', quote=True) + '"></head>')
+        url = base + path.name
+        content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'assets/brand/serandib-social.jpg', quote=True) + '"></head>')
     path.write_text(content)
-(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(base + ('' if name == 'index.html' else name)) + '</loc></url>\n' for name in public) + '</urlset>\n')
+(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(base + name) + '</loc></url>\n' for name in public) + '</urlset>\n')
 (out / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
 print(f'Built {len(list(out.rglob("*")))} files/directories in {out} for {base}')

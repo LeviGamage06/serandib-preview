@@ -1,0 +1,85 @@
+{
+  "colors": {
+    "navy": "#073044",
+    "paper": "#f7f5f0",
+    "warm-white": "#fffefa",
+    "copper": "#78553e",
+    "secondary-ink": "#465e65",
+    "line": "#d9dedc",
+    "interactive-border": "#71838b",
+    "heritage-black": "#000000",
+    "ivory": "#f6f0e6",
+    "pale-copper": "#e5c6a2"
+  },
+  "contrast": [
+    {
+      "foreground": "navy",
+      "background": "paper",
+      "ratio": 12.72,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "secondary-ink",
+      "background": "paper",
+      "ratio": 6.32,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "copper",
+      "background": "paper",
+      "ratio": 6.08,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "ivory",
+      "background": "navy",
+      "ratio": 12.23,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "ivory",
+      "background": "heritage-black",
+      "ratio": 18.53,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "pale-copper",
+      "background": "heritage-black",
+      "ratio": 12.93,
+      "normal_text_AA": true,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "interactive-border",
+      "background": "warm-white",
+      "ratio": 3.91,
+      "normal_text_AA": false,
+      "ui_contrast_3_to_1": true
+    },
+    {
+      "foreground": "interactive-border",
+      "background": "paper",
+      "ratio": 3.62,
+      "normal_text_AA": false,
+      "ui_contrast_3_to_1": true
+    }
+  ],
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+  ],
+  "primary_cta": "Discuss your wedding",
+  "brand_line": "Thoughtfully planned. Beautifully yours."
+}

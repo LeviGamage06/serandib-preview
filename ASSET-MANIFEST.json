@@ -1,0 +1,43 @@
+{
+  "public_assets": [
+    "assets/brand/serandib-monogram-ivory.svg",
+    "assets/brand/serandib-icon.svg",
+    "assets/brand/serandib-wordmark-ivory.svg",
+    "assets/brand/serandib-wordmark-navy.svg",
+    "assets/brand/serandib-monogram-navy.svg",
+    "assets/brand/serandib-social.jpg",
+    "assets/brand/ASSET-NOTES.txt"
+  ],
+  "draft_kit_assets": [
+    "website-social-preview-1200x630.jpg",
+    "serandib-monogram-ivory.svg",
+    "invitation-packages-1080x1350-draft.png",
+    "serandib-icon.svg",
+    "serandib-wordmark-ivory.svg",
+    "email-signature-draft.html",
+    "serandib-wordmark-navy.svg",
+    "enquiry-reply-drafts.txt",
+    "social-captions-draft.txt",
+    "serandib-monogram-navy.svg",
+    "planning-introduction-1080-draft.png"
+  ],
+  "font_provenance": "Existing self-hosted Google Fonts files with supplied OFL notices; unchanged.",
+  "invitation_tour_assets": [
+    "assets/invitation-tours/essential-day.webp",
+    "assets/invitation-tours/essential-moments.webp",
+    "assets/invitation-tours/essential-reply.webp",
+    "assets/invitation-tours/essential-welcome.webp",
+    "assets/invitation-tours/luxury-desk.webp",
+    "assets/invitation-tours/luxury-memories.webp",
+    "assets/invitation-tours/luxury-reply.webp",
+    "assets/invitation-tours/luxury-seating.webp",
+    "assets/invitation-tours/luxury-weekend.webp",
+    "assets/invitation-tours/luxury-welcome.webp",
+    "assets/invitation-tours/signature-night.webp",
+    "assets/invitation-tours/signature-poruwa.webp",
+    "assets/invitation-tours/signature-reply.webp",
+    "assets/invitation-tours/signature-story.webp",
+    "assets/invitation-tours/signature-welcome.webp"
+  ],
+  "invitation_tour_provenance": "Actual browser captures of the existing fictional demo invitations. Existing image/font rights apply; no new paid or generated assets."
+}

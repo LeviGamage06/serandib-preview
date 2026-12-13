@@ -1,0 +1,208 @@
+/* Square photographic tours. Business scope and the full invitation links remain separate. */
+.page-invitations .invitation-tier {
+  align-self: start;
+}
+.page-invitations .invitation-tier .invitation-tour {
+  --tour-paper: #f5f3e9;
+  --tour-ink: #273b2e;
+  margin: 0;
+  height: auto;
+  background: var(--tour-paper);
+  color: var(--tour-ink);
+  border-bottom: 1px solid #07304424;
+  overflow: hidden;
+}
+.page-invitations .invitation-tier [data-invitation-tour="signature"] {
+  --tour-paper: #f5e7df;
+  --tour-ink: #542836;
+}
+.page-invitations .invitation-tier [data-invitation-tour="luxury"] {
+  --tour-paper: #0c2026;
+  --tour-ink: #f2e9d5;
+}
+.tour-chrome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  min-height: 48px;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: color-mix(in srgb, currentColor 15%, transparent);
+}
+.tour-chrome > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 8px/1.4 var(--sans);
+  letter-spacing: 0.12em;
+}
+.tour-chrome i {
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.tour-chrome button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 11px/1 var(--sans);
+  cursor: pointer;
+}
+.tour-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tour-track {
+  width: 100%;
+  transform: translateY(0);
+}
+.page-invitations .invitation-tier .tour-track img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0;
+}
+.tour-edition {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  padding: 5px 7px;
+  background: var(--tour-paper);
+  color: var(--tour-ink);
+  font: 500 7px/1.4 var(--sans);
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+.invitation-tour figcaption {
+  padding: 16px 17px 9px;
+}
+.tour-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tour-caption > span:first-child {
+  font: 400 clamp(17px, 1.45vw, 23px) / 1.25 var(--serif, serif);
+}
+.tour-count {
+  white-space: nowrap;
+  font: 10px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.tour-count b {
+  font-weight: 500;
+}
+.tour-scenes {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+.tour-scenes button {
+  position: relative;
+  flex: 1;
+  max-width: 48px;
+  min-width: 26px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  color: inherit;
+  background: transparent;
+  font: 10px/1 var(--sans);
+  cursor: pointer;
+}
+.tour-scenes button::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  bottom: 6px;
+  left: 3px;
+  right: 3px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.tour-scenes button[aria-pressed="true"]::after {
+  height: 2px;
+  opacity: 1;
+}
+.tour-scenes button[aria-pressed="true"] {
+  font-weight: 600;
+}
+.invitation-tour button:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.invitation-tour button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 2px;
+}
+.page-invitations .invitation-tour .tour-message {
+  margin: 0;
+  font: 11px/1.5 var(--sans);
+}
+.tour-message:not(:empty) {
+  padding: 8px 0;
+}
+.tour-chrome button[hidden],
+.tour-scenes[hidden] {
+  display: none !important;
+}
+@media (min-width: 1101px) {
+  .page-invitations .invitation-intro {
+    padding-top: 52px;
+    padding-bottom: 40px;
+  }
+  .page-invitations .invitation-intro h1 {
+    font-size: clamp(68px, 6vw, 92px);
+  }
+}
+@media (min-width: 521px) and (max-width: 760px) {
+  .page-invitations .invitation-tier {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+@media (max-width: 520px) {
+  .page-invitations .invitation-tier {
+    display: flex;
+  }
+  .tour-caption > span:first-child {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-track {
+    scroll-behavior: auto;
+  }
+}
+@media (min-width: 521px) and (max-width: 900px) {
+  .page-invitations .invitation-tiers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-invitations .invitation-tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (min-width: 521px) and (max-width: 1100px) {
+  .page-invitations .invitation-tier .tier-copy h2 {
+    font-size: clamp(42px, 5.2vw, 58px);
+  }
+}

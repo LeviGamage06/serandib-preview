@@ -24,7 +24,7 @@ function fixture({shared=null,valid=true,honey='',protocol='https:'}={}) {
 }
 test('real form posts to the intended email service with CAPTCHA retained',()=>{
  assert.match(html,/<form[^>]+action="https:\/\/formsubmit.co\/serandib.enquiries@gmail.com"[^>]+method="POST"/);
- assert.match(html,/<input type="email" name="email" required/);
+ assert.match(html,/<input(?=[^>]*\btype="email")(?=[^>]*\bname="email")(?=[^>]*\brequired\b)[^>]*>/);
  assert.match(html,/name="_honey"/);
  assert.doesNotMatch(html,/name="_captcha"[^>]*value="false"/);
  assert.match(html,/<button type="submit" class="button">Send enquiry<\/button>/);

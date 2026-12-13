@@ -10,101 +10,9 @@
       "source": "https://www.thekingsburyhotel.com/weddings/wedding-packages-and-menus",
       "description": "Ballrooms and an ocean-facing lawn in Colombo 01.",
       "checkedAt": "2026-12-13",
-      "packages": [
-        {
-          "id": "kingsbury-sunday",
-          "name": "Sunday & Poya Day menu",
-          "kind": "perPerson",
-          "rate": 6000,
-          "servicePercent": 10,
-          "validUntil": "2026-11-30",
-          "source": "https://thekingsburyhotel.eme-devops.com/2026/07/Sunday-Poya-Day-Wedding-Menu-2026-07.pdf",
-          "conditions": [
-            "Sundays or Poya days only. Hotel must confirm eligibility and minimum attendance."
-          ],
-          "restrictedDays": true,
-          "includes": [
-            "Welcome drink and buffet",
-            "Appetisers, salads, soup, mains and desserts"
-          ],
-          "taxNote": "10% service included in subtotal; government taxes and other venue charges still need confirmation.",
-          "priceYear": 2026
-        },
-        {
-          "id": "kingsbury-bronze",
-          "name": "Bronze · Balmoral menu",
-          "kind": "perPerson",
-          "rate": 10625,
-          "servicePercent": 10,
-          "priceYear": 2026,
-          "maxGuests": 500,
-          "source": "https://thekingsburyhotel.eme-devops.com/2026/04/Wedding-Menu-2026-The-Balmoral.pdf",
-          "includes": [
-            "Welcome drink and buffet",
-            "6 dessert choices"
-          ],
-          "conditions": [
-            "Winchester holds up to 200; Balmoral up to 500. Minimum attendance and venue fees need confirmation."
-          ],
-          "taxNote": "10% service included in subtotal; government taxes and other venue charges still need confirmation."
-        },
-        {
-          "id": "kingsbury-silver",
-          "name": "Silver · Balmoral menu",
-          "kind": "perPerson",
-          "rate": 11375,
-          "servicePercent": 10,
-          "priceYear": 2026,
-          "maxGuests": 500,
-          "source": "https://thekingsburyhotel.eme-devops.com/2026/04/Wedding-Menu-2026-The-Balmoral.pdf",
-          "includes": [
-            "Welcome drink and buffet",
-            "7 dessert choices"
-          ],
-          "conditions": [
-            "Winchester holds up to 200; Balmoral up to 500. Minimum attendance and venue fees need confirmation."
-          ],
-          "taxNote": "10% service included in subtotal; government taxes and other venue charges still need confirmation."
-        },
-        {
-          "id": "kingsbury-gold",
-          "name": "Gold · Balmoral menu",
-          "kind": "perPerson",
-          "rate": 12063,
-          "servicePercent": 10,
-          "priceYear": 2026,
-          "maxGuests": 500,
-          "source": "https://thekingsburyhotel.eme-devops.com/2026/04/Wedding-Menu-2026-The-Balmoral.pdf",
-          "includes": [
-            "Welcome drink and buffet",
-            "8 dessert choices"
-          ],
-          "conditions": [
-            "Winchester holds up to 200; Balmoral up to 500. Minimum attendance and venue fees need confirmation."
-          ],
-          "taxNote": "10% service included in subtotal; government taxes and other venue charges still need confirmation."
-        },
-        {
-          "id": "kingsbury-platinum",
-          "name": "Platinum · Balmoral menu",
-          "kind": "perPerson",
-          "rate": 12500,
-          "servicePercent": 10,
-          "priceYear": 2026,
-          "maxGuests": 500,
-          "source": "https://thekingsburyhotel.eme-devops.com/2026/04/Wedding-Menu-2026-The-Balmoral.pdf",
-          "includes": [
-            "Welcome drink and buffet",
-            "10 dessert choices"
-          ],
-          "conditions": [
-            "Winchester holds up to 200; Balmoral up to 500. Minimum attendance and venue fees need confirmation."
-          ],
-          "taxNote": "10% service included in subtotal; government taxes and other venue charges still need confirmation."
-        }
-      ],
+      "packages": [],
       "maxGuests": null,
-      "quoteReason": null
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "radisson",
@@ -227,162 +135,6 @@
             "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
           ],
           "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-13900",
-          "name": "Heritage Celebration",
-          "rate": 13900,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-15900",
-          "name": "Imperial Journey",
-          "rate": 15900,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-19900",
-          "name": "Empress Experience",
-          "rate": 19900,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2025-12160",
-          "name": "Heritage Experience",
-          "rate": 12160,
-          "priceYear": 2025,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/weddings/wedding-packages/",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2025-14160",
-          "name": "Imperial Experience",
-          "rate": 14160,
-          "priceYear": 2025,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/weddings/wedding-packages/",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2025-18160",
-          "name": "Empress Package",
-          "rate": 18160,
-          "priceYear": 2025,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/weddings/wedding-packages/",
-          "includes": [
-            "Wedding dressing room",
-            "Suite stay with breakfast, subject to package terms"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-9900",
-          "name": "Waleema Celebration · Chicken biriyani & chicken korma",
-          "rate": 9900,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Hot starters, biriyani, korma and dessert"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-10300",
-          "name": "Waleema Celebration · Mutton biriyani & chicken korma",
-          "rate": 10300,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Hot starters, biriyani, korma and dessert"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-10600",
-          "name": "Waleema Celebration · Chicken biriyani & mutton korma",
-          "rate": 10600,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Hot starters, biriyani, korma and dessert"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
-        },
-        {
-          "id": "gfh-2026-10900",
-          "name": "Waleema Celebration · Mutton biriyani & mutton korma",
-          "rate": 10900,
-          "priceYear": 2026,
-          "kind": "perPerson",
-          "source": "https://gallefacehotel.com/wp-content/uploads/2026/08/Wedding-Package.pdf",
-          "includes": [
-            "Hot starters, biriyani, korma and dessert"
-          ],
-          "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
-          ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
         }
       ]
     },
@@ -395,7 +147,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "ramada",
@@ -406,7 +158,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "itc",
@@ -417,7 +169,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": 800,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "sheraton",
@@ -428,7 +180,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": 140,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "thilanka",
@@ -439,7 +191,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "mahaweli",
@@ -450,7 +202,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "jetwing-blue",
@@ -461,7 +213,7 @@
       "checkedAt": "2026-10-02",
       "packages": [],
       "maxGuests": 500,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "laya",
@@ -470,130 +222,9 @@
       "source": "https://www.layahotels.lk/layabeach-offers.php",
       "description": "Beachfront celebrations in Wadduwa; separate from Colombo city.",
       "checkedAt": "2026-12-13",
-      "packages": [
-        {
-          "id": "laya-bronze",
-          "name": "Bronze",
-          "kind": "guestTiers",
-          "tiers": {
-            "100": 660000,
-            "150": 930000,
-            "200": 1200000
-          },
-          "priceYear": 2026,
-          "source": "https://www.layahotels.lk/img/pdf/Laya%20Beach%20Wedding%20Package%202026.pdf",
-          "includes": [
-            "Selected menu, ceremony décor and traditional elements",
-            "DJ with lighting; selected room benefits"
-          ],
-          "conditions": [
-            "Published totals apply only to 100, 150 or 200 guests. Other sizes require a quote.",
-            "Hall fee of LKR 30,000 applies at 100 guests and is included here. Hall-fee treatment at exactly 150 needs confirmation."
-          ],
-          "taxNote": "Package tax treatment needs confirmation. Extras incur 10% service and 1% TDL; optional extras are not calculated.",
-          "tierFixedFees": {
-            "100": 30000
-          }
-        },
-        {
-          "id": "laya-silver",
-          "name": "Silver",
-          "kind": "guestTiers",
-          "tiers": {
-            "100": 710000,
-            "150": 1005000,
-            "200": 1306000
-          },
-          "priceYear": 2026,
-          "source": "https://www.layahotels.lk/img/pdf/Laya%20Beach%20Wedding%20Package%202026.pdf",
-          "includes": [
-            "Selected menu, ceremony décor and traditional elements",
-            "DJ with lighting; selected room benefits"
-          ],
-          "conditions": [
-            "Published totals apply only to 100, 150 or 200 guests. Other sizes require a quote.",
-            "Hall fee of LKR 30,000 applies at 100 guests and is included here. Hall-fee treatment at exactly 150 needs confirmation."
-          ],
-          "taxNote": "Package tax treatment needs confirmation. Extras incur 10% service and 1% TDL; optional extras are not calculated.",
-          "tierFixedFees": {
-            "100": 30000
-          }
-        },
-        {
-          "id": "laya-gold",
-          "name": "Gold",
-          "kind": "guestTiers",
-          "tiers": {
-            "100": 760000,
-            "150": 1080000,
-            "200": 1406000
-          },
-          "priceYear": 2026,
-          "source": "https://www.layahotels.lk/img/pdf/Laya%20Beach%20Wedding%20Package%202026.pdf",
-          "includes": [
-            "Selected menu, ceremony décor and traditional elements",
-            "DJ with lighting; selected room benefits"
-          ],
-          "conditions": [
-            "Published totals apply only to 100, 150 or 200 guests. Other sizes require a quote.",
-            "Hall fee of LKR 30,000 applies at 100 guests and is included here. Hall-fee treatment at exactly 150 needs confirmation."
-          ],
-          "taxNote": "Package tax treatment needs confirmation. Extras incur 10% service and 1% TDL; optional extras are not calculated.",
-          "tierFixedFees": {
-            "100": 30000
-          }
-        },
-        {
-          "id": "laya-platinum",
-          "name": "Platinum",
-          "kind": "guestTiers",
-          "tiers": {
-            "100": 860000,
-            "150": 1232000,
-            "200": 1607000
-          },
-          "priceYear": 2026,
-          "source": "https://www.layahotels.lk/img/pdf/Laya%20Beach%20Wedding%20Package%202026.pdf",
-          "includes": [
-            "Selected menu, ceremony décor and traditional elements",
-            "DJ with lighting; selected room benefits"
-          ],
-          "conditions": [
-            "Published totals apply only to 100, 150 or 200 guests. Other sizes require a quote.",
-            "Hall fee of LKR 30,000 applies at 100 guests and is included here. Hall-fee treatment at exactly 150 needs confirmation."
-          ],
-          "taxNote": "Package tax treatment needs confirmation. Extras incur 10% service and 1% TDL; optional extras are not calculated.",
-          "tierFixedFees": {
-            "100": 30000
-          }
-        },
-        {
-          "id": "laya-diamond",
-          "name": "Diamond",
-          "kind": "guestTiers",
-          "tiers": {
-            "100": 960000,
-            "150": 1380000,
-            "200": 1808000
-          },
-          "priceYear": 2026,
-          "source": "https://www.layahotels.lk/img/pdf/Laya%20Beach%20Wedding%20Package%202026.pdf",
-          "includes": [
-            "Selected menu, ceremony décor and traditional elements",
-            "DJ with lighting; selected room benefits"
-          ],
-          "conditions": [
-            "Published totals apply only to 100, 150 or 200 guests. Other sizes require a quote.",
-            "Hall fee of LKR 30,000 applies at 100 guests and is included here. Hall-fee treatment at exactly 150 needs confirmation."
-          ],
-          "taxNote": "Package tax treatment needs confirmation. Extras incur 10% service and 1% TDL; optional extras are not calculated.",
-          "tierFixedFees": {
-            "100": 30000
-          }
-        }
-      ],
+      "packages": [],
       "maxGuests": null,
-      "quoteReason": null
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "waters-edge",
@@ -604,7 +235,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "gnanam",
@@ -615,7 +246,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "chelva",
@@ -626,7 +257,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "green-grass",
@@ -637,7 +268,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "fox-jaffna",
@@ -648,7 +279,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "fg-golden",
@@ -659,7 +290,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "batti-beach",
@@ -670,7 +301,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "trinco-blu",
@@ -681,7 +312,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "heritage-anura",
@@ -692,7 +323,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "sooriya",
@@ -703,7 +334,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "rajarata",
@@ -714,7 +345,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "crown-badulla",
@@ -725,7 +356,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "heritage-badulla",
@@ -736,7 +367,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "kethumathee",
@@ -747,7 +378,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "grand-amanee",
@@ -758,7 +389,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "silver-ray",
@@ -769,7 +400,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "shans",
@@ -780,7 +411,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "kynrock",
@@ -791,7 +422,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "soba",
@@ -802,7 +433,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "ahas",
@@ -813,7 +444,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "sisila",
@@ -824,7 +455,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "shangri-hamb",
@@ -835,7 +466,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "jetwing-light",
@@ -846,7 +477,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "jetwing-beach",
@@ -857,7 +488,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "kandalama",
@@ -868,7 +499,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "taj-bentota",
@@ -879,7 +510,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "anantara-kalutara",
@@ -890,7 +521,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "anantara-tangalle",
@@ -901,7 +532,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "anantaya-chilaw",
@@ -912,7 +543,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "anantaya-passikudah",
@@ -923,7 +554,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "araliya-unawatuna",
@@ -934,7 +565,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "araliya-red",
@@ -945,7 +576,7 @@
       "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     },
     {
       "id": "sudu-araliya",
@@ -956,7 +587,7 @@
       "checkedAt": "2026-10-03",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Ask the hotel for a dated wedding package and a written breakdown of charges."
+      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
     }
   ],
   "cityAliases": {

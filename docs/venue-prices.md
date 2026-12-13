@@ -1,6 +1,6 @@
 # Hotel wedding price register · 13 December 2026
 
-44 venue listings in 29 localities. Four hotels have dated LKR wedding prices in this register. No complete national inventory or social feed is available. Hotel profile pages alone do not verify a rate. No social post was used as price evidence. A publication timestamp, site footer or PDF upload path does not establish a wedding year.
+44 venue listings in 29 localities. The live finder covers 2027–2030. Two hotels have six verified 2027 rates. No rates have been verified for 2028–2030. Earlier prices below are archived and excluded from the site. No complete national inventory or social feed is available. Hotel profile pages alone do not verify a rate. No social post was used as price evidence. A publication timestamp, site footer or PDF upload path does not establish a wedding year.
 
 ## Price evidence
 
@@ -25,7 +25,7 @@ Both Kingsbury PDFs are linked from the [hotel's wedding page](https://www.theki
 | Platinum | 860,000 | 1,232,000 | 1,607,000 |
 | Diamond | 960,000 | 1,380,000 | 1,808,000 |
 
-The calculator adds the listed 30,000 hall fee at 100 guests. Confirm the exact 150-guest rule. No tier interpolation. Calculated subtotals exclude unknown charges and never indicate availability.
+The previous calculator added the listed 30,000 hall fee at 100 guests. Confirm the exact 150-guest rule. No tier interpolation. Calculated subtotals exclude unknown charges and never indicate availability.
 
 ## Scope and maintenance
 

@@ -3,7 +3,7 @@
 function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function validate(input){
  if(!input||typeof input.city!=='string'||!input.city.trim())throw new Error('Choose a city.');
- if(input.year!==undefined&&(!Number.isInteger(input.year)||input.year<2023||input.year>2027))throw new Error('Choose a valid wedding year.');
+ if(!Number.isInteger(input.year)||input.year<2027||input.year>2030)throw new Error('Choose a valid wedding year.');
  if(input.date&&input.year&&Number(input.date.slice(0,4))!==input.year)throw new Error('Your wedding date must be in the selected year.');
  if(!Number.isSafeInteger(input.guests)||input.guests<1||input.guests>10000)throw new Error('Enter a whole guest count between 1 and 10,000.');
  if(!Number.isFinite(input.budget)||input.budget<=0||input.budget>1000000000)throw new Error('Enter a venue budget between LKR 1 and LKR 1,000,000,000.');
@@ -14,7 +14,7 @@ function validate(input){
 // Require an explicit price year or a bounded period, never infer years from PDF upload dates.
 function covers(p,input){
  const year=input.year||Number((input.date||input.today||today()).slice(0,4));
- if(year<2023||year>2027||p.requiresYearConfirmation)return false;
+ if((input.date&&Number(input.date.slice(0,4))!==year)||year<2027||year>2030||p.requiresYearConfirmation)return false;
  if(p.priceYear!==year && (p.priceYear||!p.validFrom||!p.validUntil))return false;
  return (!p.validFrom||p.validFrom<=(input.date||year+'-12-31')) &&
         (!p.validUntil||p.validUntil>=(input.date||year+'-01-01'));

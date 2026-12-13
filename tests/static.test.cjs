@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const engine = require('../venue-engine.js');
 const data = require('../venue-data.js');
-const settings = {city:'Colombo',year:2026,guests:200,budget:3000000,reserve:100000,date:'',allowSpecialDays:false};
+const settings = {city:'Colombo',year:2027,guests:200,budget:3000000,reserve:100000,date:'',allowSpecialDays:false};
 function platform({blocked=false, pathname='/serandib-preview/venues.html', storage=new Map()}={}) {
   const context = {window:{},document:{querySelector:()=>null,getElementById:()=>null},location:{href:'https://example.test'+pathname},URL,URLSearchParams,TextEncoder,TextDecoder,btoa,atob,
     localStorage:{getItem:k=>{if(blocked)throw Error('blocked');return storage.get(k)??null;},setItem:(k,v)=>{if(blocked)throw Error('blocked');storage.set(k,v);},removeItem:k=>storage.delete(k)}};
@@ -20,7 +20,7 @@ test('share links round-trip Unicode, contain preferences only and retain projec
 });
 test('malformed, oversized, invalid-date and excessive-selection links are rejected',()=>{
  const app=platform();for(const token of ['bad!','a'.repeat(7000),'e30'])assert.throws(()=>app.decode(token));
- for(const changes of [{date:'2026-02-30'},{guests:0},{budget:-1},{reserve:4000000},{year:NaN}])assert.throws(()=>app.encode({v:1,ids:['test'],settings:{...settings,...changes}}));
+ for(const changes of [{date:'2027-02-30'},{guests:0},{budget:-1},{reserve:4000000},{year:NaN}])assert.throws(()=>app.encode({v:1,ids:['test'],settings:{...settings,...changes}}));
  assert.throws(()=>app.encode({v:1,ids:['a','b','c','d'],settings}));
 });
 test('saved lists deduplicate, cap at 30 and survive a new page instance',()=>{
@@ -35,7 +35,7 @@ test('blocked storage still generates a shareable shortlist',()=>{
  assert.equal(result.persisted,false);assert.match(result.url,/#list=/);assert.equal(app.savedLists().length,0);
 });
 test('price calculation includes service, mandatory fees and reserve',()=>{
- const row=engine.estimate({name:'Test',checkedAt:'2026-10-02'}, {kind:'perPerson',rate:1000,servicePercent:10,fixedFees:5000,priceYear:2026},{...settings,today:'2026-10-04'});
+ const row=engine.estimate({name:'Test',checkedAt:'2026-10-02'}, {kind:'perPerson',rate:1000,servicePercent:10,fixedFees:5000,priceYear:2027},{...settings,today:'2026-10-04'});
  assert.equal(row.subtotal,225000);assert.equal(row.planningTotal,325000);assert.equal(row.status,'potential');
 });
 test('unpriced venues and unavailable guest tiers never become zero-price matches',()=>{
@@ -51,8 +51,8 @@ test('expired, stale and wrong-year prices require a quote',()=>{
  }
 });
 test('years are bounded and invalid search dates/guest counts fail',()=>{
- for(const year of [2022,2028,2030])assert.throws(()=>engine.validate({...settings,year}));
- assert.throws(()=>engine.validate({...settings,date:'2026-02-30',today:'2026-01-01'}));
+ for(const year of [2023,2026,2031])assert.throws(()=>engine.validate({...settings,year}));
+ assert.throws(()=>engine.validate({...settings,date:'2027-02-30',today:'2026-01-01'}));
  assert.throws(()=>engine.validate({...settings,guests:1.5}));
 });
 test('directory IDs are stable-safe and unique; package sources use HTTPS',()=>{
@@ -62,13 +62,13 @@ test('directory IDs are stable-safe and unique; package sources use HTTPS',()=>{
  for(const p of v.packages){assert.match(p.id,/^[a-zA-Z0-9_-]+$/);assert.ok(!ids.has(p.id));ids.add(p.id);assert.match(p.source||v.source,/^https:\/\//);}
  }
 });
-test('dated hotel prices are isolated by year, including archive and shortlists',()=>{
- for(const [year,total] of [[2023,0],[2024,0],[2025,3],[2026,20],[2027,6]]){
+test('dated hotel prices are isolated by year, including shortlists',()=>{
+ for(const [year,total] of [[2027,6],[2028,0],[2029,0],[2030,0]]){
   const input={...settings,city:'All Sri Lanka',today:'2026-12-13',year};
   const r=engine.search(data,input);
   const rows=[...r.matching,...r.over,...r.unconfirmed];
   assert.equal(rows.length,total);
-  if(year<2026)assert.equal(r.matching.length+r.over.length,0);
+  if(year>2027)assert.equal(r.matching.length+r.over.length,0);
   assert.equal(platform().decode(platform().encode({v:1,ids:['test'],settings:input})).settings.year,year);
  }
  const hotel=data.venues.find(v=>v.id==='radisson');
@@ -83,7 +83,20 @@ test('all listed prices have dated primary sources, with no guessed guest tiers'
   assert.ok(p.priceYear || (p.validFrom && p.validUntil));
   assert.ok(!p.requiresYearConfirmation);
   assert.equal(v.checkedAt,'2026-12-13');
-  assert.ok(['thekingsburyhotel.eme-devops.com','www.layahotels.lk','www.radissonhotels.com','gallefacehotel.com'].includes(new URL(p.source||v.source).hostname));
+  assert.ok(['www.radissonhotels.com','gallefacehotel.com'].includes(new URL(p.source||v.source).hostname));
   if(p.kind==='guestTiers')assert.equal(engine.estimate(v,p,{...settings,guests:151}).subtotal,null);
  }
+});
+test('2027 hotel rates and 150-person subtotals agree with the reviewed sources',()=>{
+ const expected={
+  'Amethyst':[9800,1617000], 'Emerald':[11800,1947000], 'Diamond':[14300,2359500],
+  'Heritage Celebration':[14900,2235000], 'Imperial Journey':[16900,2535000], 'Empress Experience':[20900,3135000]
+ };
+ const actual={};
+ for(const v of data.venues)for(const p of v.packages){
+  const input={...settings,guests:150,today:'2026-12-13'};
+  actual[p.name]=[p.rate,engine.estimate(v,p,input).subtotal];
+  for(const year of [2028,2029,2030])assert.equal(engine.estimate(v,p,{...input,year}).subtotal,null);
+ }
+ assert.deepEqual(actual,expected);
 });

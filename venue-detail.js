@@ -1,5 +1,5 @@
 (async()=>{const target=document.getElementById('venue-detail'),{escape:e,money}=Serandib;try{const data=await Serandib.directory();const v=data.venues.find(v=>v.id===new URLSearchParams(location.search).get('id'));if(!v){target.innerHTML='<h1>Let’s find your venue.</h1><p>This venue is not in the current directory.</p><a class="button" href="venues.html">Explore venues</a>';return}const params=new URLSearchParams(location.search);
-const year=/^202[3-7]$/.test(params.get('year'))?Number(params.get('year')):2027;
+const year=/^(?:202[7-9]|2030)$/.test(params.get('year'))?Number(params.get('year')):2027;
 const date=params.get('date')||'';
 SerandibVenueEngine.validate({year,date,city:v.city,budget:1,reserve:0,guests:1});
 const packages=v.packages.filter(p=>SerandibVenueEngine.covers(p,{year,date}));

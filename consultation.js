@@ -16,7 +16,7 @@ window.addEventListener('hashchange', () => location.reload());
     shortlist = Serandib.readShared();
     if (shortlist) {
       const s = shortlist.settings;
-      form.elements.service.value = 'Venue shortlisting';
+      // Shared venues provide context only. The couple must choose an available service.
       form.elements.location.value = [s.city==='All Sri Lanka' && (s.province||s.district)?'':s.city,s.district,s.province,s.setting].filter(Boolean).join(' · ');
       form.elements.guests.value = s.guests;
       form.elements.date.value = s.date || String(s.year);

@@ -1,0 +1,34 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {read,active,localTime}=require('../editions.js');
+const header='Publish,Type,Target,Headline or name,Discount %,Starts (SL),Ends (SL),Countdown,Home ad,Image URL,Image description,Terms or quote\n';
+const row='ON,Offer,Essential,"Sale, ""one""",10,2028-02-01 00:00,2028-02-29 12:30,YES,NO,,,"Two\nlines"';
+test('Colombo time, midnight, leap days and exclusive expiry',()=>{
+ const {offers}=read(header+row);
+ assert.equal(offers[0].title,'Sale, "one"');
+ assert.equal(offers[0].copy,'Two\nlines');
+ assert.equal(offers[0].home,false);
+ assert.equal(offers[0].clock,true);
+ const from=Date.parse('2028-01-31T18:30Z'),end=Date.parse('2028-02-29T07:00Z');
+ for(const [time,n] of [[from-1,0],[from,1],[end-1,1],[end,0]])assert.equal(active(offers,time).length,n);
+ for(const invalid of ['2027-02-29 12:30','2027-05-01 24:00',''])assert.ok(Number.isNaN(localTime(invalid)));
+});
+test('reject drafts, invalid amounts, malformed data and unavailable categories',()=>{
+ for(const value of ['OFF','0','-1','101','2e2','10%',''])assert.equal(read(header+row.replace(',10,',','+value+',')).offers.length,0);
+ for(const x of [row.replace('ON','OFF'),row.replace('Essential','Planning'),row.replace('2028-02-01','2029-01-01')])assert.equal(read(header+x).offers.length,0);
+ assert.throws(()=>read('not a feed'));
+ const data=read(header+row+'\n'+row);
+ assert.equal(active(data.offers,data.offers[0].from).length,1);
+});
+test('reject unsafe images and unpublished testimonials',()=>{
+ for(const url of ['http://example.com/a','javascript:prompt()','https://127.0.0.1/x','data:text/html,a'])assert.equal(read(header+'ON,Image,hero,,,,,,,'+url+',test,').images.size,0);
+ assert.equal(read(header+'OFF,Testimonial,Home,Name,,,,,,,,Words').letters.length,0);
+});
+test('booking menu limits enquiries to bridal dressing and the four invitation choices',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const file=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+ const menu=file('consultation.html').match(/<select name="service" required>([\s\S]+?)<\/select>/)[1];
+ assert.deepEqual([...menu.matchAll(/<option>(.*?)<\/option>/g)].map(m=>m[1]),['Bridal dressing',...['Essential','Signature','Luxury','Custom'].map(k=>k+' digital invitation')]);
+ for(const page of ['index.html','studio.html'])assert.equal(file(page).match(/class="reserved"/g).length,3);
+ for(const fileName of ['venue-finder.js','venue-detail.js','shortlist.js','consultation.js'])assert.doesNotMatch(file(fileName),/Venue%20shortlisting|service.value = 'Venue shortlisting'|Ask Serandib to help|enquiry\(\[/);
+});

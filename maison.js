@@ -120,10 +120,11 @@
       button.disabled = failed || Boolean(arrival.error);
     };
     const sync = () => {
-      if (!canAnimate() || manual || !visible || failed) arrival.pause();
+      if (arrival.hidden || !canAnimate() || manual || !visible || failed) arrival.pause();
       else void arrival.play().catch(update);
       update();
     };
+    arrival.addEventListener("coverchange", sync);
     arrival.addEventListener("playing", update);
     arrival.addEventListener("pause", update);
     const failArrival = () => {

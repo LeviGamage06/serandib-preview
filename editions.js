@@ -1,0 +1,270 @@
+// Only the public, protected publishing tab. Never fetch enquiry data.
+(() => {
+  'use strict';
+  const source = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?tqx=out:csv&gid=730261&range=A1:L100&headers=1';
+  const header = ['Publish','Type','Target','Headline or name','Discount %','Starts (SL)','Ends (SL)','Countdown','Home ad','Image URL','Image description','Terms or quote'];
+  const packages = ['Bridal','Essential','Signature','Luxury','Custom'];
+  function csv(text) {
+    if (text.length > 250000) throw Error('Sheet is too large');
+    let row = [], field = '', quoted = false;
+    const rows = [];
+    for (let i=0; i<=text.length; i++) {
+      const c = text[i] ?? '\n';
+      if (c === '"') {
+        if (quoted && text[i+1] === '"') { field += '"'; i++; }
+        else quoted = !quoted;
+      } else if (!quoted && (c === ',' || c === '\n')) {
+        row.push(field.trim());
+        field = '';
+        if (c === '\n') { rows.push(row); row = []; }
+      } else field += c;
+    }
+    if (quoted || !header.every((key,i) => rows[0]?.[i] === key)) throw Error('Invalid publishing header');
+    return rows.slice(1);
+  }
+  function localTime(value) {
+    if (!/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
+    const date = Date.parse(value.replace(' ','T')+':00+05:30');
+    if (!Number.isFinite(date) || new Date(date+19800000).toISOString().slice(0,16).replace('T',' ') !== value) return NaN;
+    return date;
+  }
+  function photo(url,alt) {
+    if (!url || url.length>2048 || !alt || alt.length>180) return null;
+    try {
+      const u=new URL(url);
+      if (u.protocol!=='https:' || u.username || u.password || u.port || !u.hostname.includes('.') ||
+          /(\.local|\.localhost|\.\d+)$/.test(u.hostname)) return null;
+      return {url:u.href,alt};
+    } catch {return null;}
+  }
+  function read(text) {
+    const offers=[], letters=[], images=new Map();
+    for (const [on,type,key,title,rate,start,end,clock,home,url,alt,copy] of csv(text)) {
+      if (on!=='ON' || copy==null || title.length>100 || copy.length>550) continue;
+      const image=photo(url,alt);
+      if (type==='Image' && image && !images.has(key)) images.set(key,image);
+      if (type==='Testimonial' && key==='Home' && title && copy) letters.push({title,copy,image});
+      if (type!=='Offer' || !packages.includes(key) || !title || !/^\d{1,3}(\.\d{1,2})?$/.test(rate) ||
+        +rate<1 || +rate>100 || copy.length>220) continue;
+      const from=localTime(start), until=localTime(end);
+      if (from<until) offers.push({key,title,rate:+rate,from,until,end,clock:clock==='YES',home:home==='YES',image,copy});
+    }
+    return {offers,letters,images};
+  }
+  function active(offers,now) {
+    return packages.map(key=>offers.find(o=>o.key===key && o.from<=now && now<o.until)).filter(Boolean);
+  }
+  if (typeof document==='undefined') {module.exports={read,active,localTime};return;}
+  const $=sel=>document.querySelector(sel);
+  function el(tag,cls,content) {
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(content!=null)n.textContent=content;
+    return n;
+  }
+  const originals=new Map();
+  function register(img) {
+    const key=img.getAttribute('src')?.match(/^assets\/(?:portfolio|editorial|invitations)\/(.+?)(?:-\d+)?\.(jpg|webp)$/)?.[1];
+    if(!key)return;
+    const link=img.closest('.folio-open');
+    originals.set(img,{key,src:img.src,set:img.srcset,alt:img.alt,link,caption:link?.dataset.caption,href:link?.href});
+  }
+  document.querySelectorAll('img').forEach(register);
+  const film=$('[data-arrival-film]');
+  function syncImages() {
+    for (const [img,b] of originals) {
+      const replacement=content.images.get(b.key);
+      const src=replacement?.url||b.src;
+      if(img.dataset.pending===src && img.alt===(replacement?.alt??b.alt))continue;
+      img.dataset.pending=src;
+      function commit(ok) {
+        if (img.dataset.pending!==src || originals.get(img)!==b) return;
+        img.referrerPolicy='no-referrer';
+        img.srcset=ok?'':b.set;
+        img.src=ok?src:b.src;
+        img.alt=ok?replacement.alt:b.alt;
+        if(b.link) {
+          b.link.href=ok?src:b.href;
+          b.link.dataset.caption=ok?replacement.alt:b.caption;
+        }
+      }
+      if(!replacement){commit(false);continue;}
+      const probe=new Image();
+      probe.referrerPolicy='no-referrer';
+      probe.onload=()=>commit(true);
+      probe.onerror=()=>commit(false);
+      probe.src=src;
+    }
+    if(!film)return;
+    const hero=content.images.get('hero');
+    const swap=img=>{
+      $('.cover-still')?.remove();
+      if(img)film.after(img);
+      film.hidden=Boolean(img);
+      $('[data-arrival-toggle]').hidden=Boolean(img);
+      film.dispatchEvent(new Event('coverchange'));
+    };
+    if(!hero){if(film.hidden)swap(null);return;}
+    const img=el('img','arrival-film cover-still');
+    img.alt=hero.alt;
+    img.referrerPolicy='no-referrer';
+    img.onload=()=>{if(content.images.get('hero')===hero)swap(img);};
+    img.onerror=()=>{if(content.images.get('hero')===hero)swap(null);};
+    img.src=hero.url;
+  }
+  $('#mood-image')?.addEventListener('moodchange',e=>{
+    register(e.target);delete e.target.dataset.pending;syncImages();
+  });
+  function picture(image,fallback) {
+    const img=el('img','edition-photo');
+    img.alt=image?.alt||'';
+    img.referrerPolicy='no-referrer';
+    img.onerror=()=>{img.onerror=null;img.alt='';if(fallback)img.src=fallback;else img.remove();};
+    img.src=image?.url||fallback;
+    return img;
+  }
+  const canMove=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion!=='off';
+  const slots=$('#editions'), letters=$('#letters'), select=$('[name=service]');
+  let content={images:new Map(),offers:[],letters:[]},signature='',last='';
+  let rotation=null;
+  function gallery(host,items,build,auto) {
+    if(!host)return;
+    if(host===slots){clearInterval(rotation);rotation=null;}
+    host.replaceChildren();
+    host.hidden=!items.length;
+    if(!items.length)return;
+    const stage=el('div','edition-stage');
+    host.append(stage);
+    let current=0,paused=false,explicitPlay=false;
+    const label=el('span','edition-count');
+    function show(index) {
+      current=(index+items.length)%items.length;
+      stage.replaceChildren(build(items[current]));
+      label.textContent=String(current+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+      if(canMove())stage.animate([{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:520,easing:'ease-out'});
+      clocks();
+    }
+    show(0);
+    if(items.length===1)return;
+    const nav=el('div','edition-nav');
+    host.append(nav);
+    const control=(name,text,handler)=>{
+      const b=el('button','',text);
+      b.type='button';b.setAttribute('aria-label',name);b.onclick=handler;nav.append(b);return b;
+    };
+    control('Previous slide','←',()=>show(current-1));
+    nav.append(label);
+    control('Next slide','→',()=>show(current+1));
+    if(auto){
+      const pause=control('Pause automatic rotation','Ⅱ',()=>{
+        paused=!paused;
+        explicitPlay=!paused;
+        pause.textContent=paused?'▷':'Ⅱ';
+        pause.setAttribute('aria-label',paused?'Resume automatic rotation':'Pause automatic rotation');
+      });
+      host.onfocusin=host.onpointerenter=()=>{explicitPlay=false;};
+      rotation=setInterval(()=>{
+        pause.hidden=!canMove();
+        if(!paused && canMove() && !document.hidden && (explicitPlay || !host.matches(':hover,:focus-within')))show(current+1);
+      },8500);
+      pause.hidden=!canMove();
+    }
+  }
+  function clocks(){
+    for(const node of document.querySelectorAll('[data-until]')){
+      const t=Math.max(0,Math.ceil((+node.dataset.until-Date.now())/1000));
+      const values=[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60];
+      const units=document.documentElement.lang==='si'?['දි','පැ','මි','තත්']:['d','h','m','s'];
+      node.textContent=values.map((v,i)=>String(v).padStart(2,'0')+units[i]).join('  ');
+    }
+  }
+  function details(o,large=false) {
+    const box=el('div',large?'edition-copy':'offer-note');
+    const si=document.documentElement.lang==='si';
+    box.setAttribute('translate','no');
+    const name=o.key==='Bridal'?'Bridal dressing':o.key+' digital invitation';
+    box.append(el('span','edition-label',large?name.toUpperCase():o.title));
+    box.append(el(large?'h2':'strong','',si?o.rate+'%ක වට්ටමක්':o.rate+'% off'));
+    if(large)box.append(el('h3','',o.title));
+    if(o.copy)box.append(el('p','',o.copy));
+    const deadline=new Intl.DateTimeFormat(si?'si-LK':'en-GB',{
+      timeZone:'Asia/Colombo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'
+    }).format(o.until);
+    box.append(el('small','',(si?'අවසන් වන්නේ ':'Ends ')+deadline+' · '+(si?'ශ්‍රී ලංකා වේලාව':'Sri Lanka time')));
+    if(o.clock){
+      const timer=el('time','edition-time');
+      timer.dataset.until=o.until;
+      timer.dateTime=new Date(o.until).toISOString();
+      timer.setAttribute('role','timer');
+      box.append(timer);
+    }
+    if(large){
+      const link=el('a','edition-link','Enquire about this offer ↗');
+      link.href='consultation.html?service='+encodeURIComponent(name);
+      box.append(link);
+    }
+    return box;
+  }
+  function banner(o){
+    const card=el('article','edition-card');
+    const key={Bridal:'crimson-bride',Essential:'garden-together',Signature:'blush-companions',Luxury:'ivory-embrace',Custom:'quiet-kiss'}[o.key];
+    card.append(picture(o.image||content.images.get(key),'assets/portfolio/'+key+'.jpg'),details(o,true));
+    return card;
+  }
+  function quote(item){
+    const card=el('figure','letter');
+    card.append(el('span','edition-label','WORDS FROM OUR COUPLES'));
+    if(item.image)card.append(picture(item.image));
+    card.append(el('blockquote','','“'+item.copy+'”'),el('figcaption','',item.title));
+    return card;
+  }
+  function tick(){
+    const offers=active(content.offers,Date.now());
+    const next=JSON.stringify([offers,select?.value,document.documentElement.lang]);
+    if(signature!==next){
+      signature=next;
+      gallery(slots,offers.filter(o=>o.home),banner,true);
+      document.querySelectorAll('.offer-note').forEach(n=>n.remove());
+      for(const o of offers){
+        const index=packages.indexOf(o.key);
+        const anchor=index===4?$('.invitation-custom p:not(.eyebrow)'):document.querySelectorAll('.tier-price')[index-1];
+        if(anchor)anchor.after(details(o));
+        if(!index)$('.open-pair a:last-child p')?.after(details(o));
+        if(select && select.value===(index?o.key+' digital invitation':'Bridal dressing'))select.closest('label').after(details(o));
+      }
+    }
+    clocks();
+  }
+  select?.addEventListener('change',tick);
+  new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  let busy=false,lastSuccess=0;
+  async function refresh(){
+    if(busy||document.hidden)return;
+    busy=true;
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const r=await fetch(source+'&minute='+Math.floor(Date.now()/60000),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+      if(!r.ok)throw Error('Publishing service unavailable');
+      const text=await r.text();
+      if(text!==last){
+        content=read(text);
+        signature="";
+        syncImages();
+        gallery(letters,content.letters,quote,false);
+        tick();
+        last=text;
+      }
+      lastSuccess=Date.now();
+    } catch {
+      if(last && Date.now()-lastSuccess>=180000){
+        last='';content={images:new Map(),offers:[],letters:[]};
+        syncImages();gallery(letters,[],quote,false);tick();
+      }
+      console.warn('Serandib website updates unavailable. Retrying in one minute.');
+    } finally {busy=false;clearTimeout(timeout);}
+  }
+  refresh();
+  setInterval(refresh,60000);
+  setInterval(()=>{if(!document.hidden)tick();},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refresh();}});
+})();

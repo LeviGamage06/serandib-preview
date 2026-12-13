@@ -97,6 +97,8 @@
         }
       } catch {}
     </script>
+    <link rel="stylesheet" href="editions.css">
+    <script defer src="editions.js"></script>
   </head>
   <body class="platform-page maison-edition page-consultation">
     <a class="skip" href="#main">Skip to content</a>
@@ -122,11 +124,12 @@
         ><a href="planning.html">Planning tools</a
         ><a href="invitations.html">Digital invitations</a
         ><a href="consultation.html" class="nav-cta" aria-current="page"
-          >Discuss your wedding</a
+          >Enquire</a
         >
       </nav>
     </header>
     <main id="main">
+      <div class="booking-line">Now booking <a href="consultation.html?service=Bridal%20dressing">bridal dressing</a> and <a href="invitations.html">digital wedding invitations</a>. All other services are fully booked.</div>
       <noscript
         ><p class="notice">
           This email form works without JavaScript. Shared shortlist details
@@ -140,8 +143,7 @@
         <p class="eyebrow">FROM YOUR FIRST IDEA TO YOUR NEXT STEP</p>
         <h1>Let’s begin<br /><em>with the two of you.</em></h1>
         <p>
-          A date, a dream, or simply a feeling. Tell us where you are, and we’ll
-          help you find your way forward.
+          Tell us about your bridal look or invitation ideas. We’ll confirm availability for your date and explain the next steps.
         </p>
         <figure class="page-portrait">
           <img
@@ -287,12 +289,9 @@
             can add your time zone below.
           </p>
           <label
-            >How can we help?<select name="service">
-              <option>Help us find the right support</option>
-              <option>Full wedding planning</option>
-              <option>Partial planning</option>
-              <option>Wedding-day coordination</option>
-              <option>Venue shortlisting</option>
+            >How can we help?<select name="service" required>
+              <option value="" disabled selected>Choose an available service</option>
+              <option>Bridal dressing</option>
               <option>Essential digital invitation</option>
               <option>Signature digital invitation</option>
               <option>Luxury digital invitation</option>
@@ -395,7 +394,7 @@
     </footer>
     <div class="mobile-action">
       <a href="venues.html">Find a venue</a
-      ><a href="consultation.html">Plan with us</a>
+      ><a href="consultation.html">Enquire</a>
     </div>
     <script src="platform.js" defer></script>
     <script src="venue-data.js" defer></script>

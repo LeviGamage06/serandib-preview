@@ -85,6 +85,7 @@
         image.src = next.src;
         image.srcset = `assets/editorial/${mood.image}-640.webp 640w, assets/editorial/${mood.image}-1280.webp 1280w`;
         image.alt = mood.alt;
+        image.dispatchEvent(new Event("moodchange"));
         document.getElementById("mood-caption").textContent = mood.caption;
         document.getElementById("mood-number").textContent = mood.number;
         document.getElementById("mood-description").textContent =

@@ -6,7 +6,7 @@
     <title>Serandib Wedding Planning | A celebration, entirely yours.</title>
     <meta
       name="description"
-      content="Personal wedding planning in Sri Lanka. Discover Serandib’s approach to thoughtful design, meaningful traditions and calmly coordinated celebrations."
+      content="Enquire about bridal dressing and digital wedding invitations in Sri Lanka. Explore invitation designs, compare venues and plan your celebration."
     />
     <link
       rel="icon"
@@ -91,6 +91,8 @@
         }
       } catch {}
     </script>
+    <link rel="stylesheet" href="editions.css">
+    <script defer src="editions.js"></script>
   </head>
   <body
     class="serandib-home love-edition depth-edition maison-edition page-index"
@@ -117,7 +119,7 @@
         ><a href="venues.html">Find a venue</a
         ><a href="planning.html">Planning tools</a
         ><a href="invitations.html">Digital invitations</a
-        ><a href="consultation.html" class="nav-cta">Discuss your wedding</a>
+        ><a href="consultation.html" class="nav-cta">Enquire</a>
       </nav>
     </header>
     <main id="main">
@@ -136,18 +138,16 @@
         ></video>
         <div class="arrival-copy">
           <p class="eyebrow arrival-kicker">
-            <span></span>PERSONAL WEDDING PLANNING IN SRI LANKA
+            <span></span>SERANDIB WEDDING PLANNING  /  SRI LANKA
           </p>
           <h1 id="arrival-title">
             Your love.<br />Our island.<br /><em>Beautifully, together.</em>
           </h1>
           <p class="arrival-intro">
-            Your people. Your priorities. The traditions you choose.<br />
-            Personal
-            planning for a celebration that feels like you.
+            Now welcoming enquiries for bridal dressing and digital wedding invitations. All other services are fully booked.
           </p>
-          <a class="maison-button" href="consultation.html"
-            >Discuss your wedding <span aria-hidden="true">↗</span></a
+          <a class="maison-button" href="#open-services"
+            >Explore available services <span aria-hidden="true">↗</span></a
           >
           <section
             class="arrival-welcome"
@@ -196,48 +196,26 @@
           </button>
         </div>
       </section>
-      <section class="brand-paths" aria-labelledby="brand-paths-title">
-        <div class="brand-paths-heading">
-          <p class="eyebrow">A CLEARER FIRST STEP</p>
-          <h2 id="brand-paths-title">
-            Where are you<br /><em>in your story?</em>
-          </h2>
-          <p>
-            Begin with what you need today. We’ll help you explore the next
-            step.
-          </p>
+      <section id="editions" hidden aria-label="Current offers"></section>
+      <section id="open-services" aria-labelledby="available-title">
+        <p class="eyebrow">NOW BOOKING</p>
+        <h2 id="available-title">The first glimpse. <em>The final touch.</em></h2>
+        <div class="open-pair">
+          <a href="invitations.html">
+            <img src="assets/portfolio/garden-details.jpg" alt="A couple embracing outdoors" loading="lazy">
+            <span>01 &nbsp; / &nbsp; BEFORE THE DAY</span>
+            <h3>Digital wedding invitations</h3>
+            <p>Explore Essential, Signature and Luxury, or shape your own invitation.</p>
+            <strong>View designs and prices ↗</strong>
+          </a>
+          <a href="consultation.html?service=Bridal%20dressing">
+            <img src="assets/portfolio/crimson-bride.jpg" alt="Bridal portrait in crimson" loading="lazy">
+            <span>02 &nbsp; / &nbsp; ON THE DAY</span>
+            <h3>Bridal dressing</h3>
+            <p>Share your date, location and the bridal look you have in mind.</p>
+            <strong>Ask about your date ↗</strong>
+          </a>
         </div>
-        <div class="brand-paths-grid">
-          <a href="venues.html"
-            ><span>01 / THE SETTING</span>
-            <h3>Finding your place.</h3>
-            <p>
-              Explore Sri Lankan venues and compare your shortlist, with
-              published information clearly separated from current quotes.
-            </p>
-            <strong>Find a venue ↗</strong></a
-          ><a href="consultation.html"
-            ><span>02 / THE SUPPORT</span>
-            <h3>Bringing it together.</h3>
-            <p>
-              Tell us what you’ve decided, what feels uncertain and how much
-              planning support you would like.
-            </p>
-            <strong>Discuss your wedding ↗</strong></a
-          ><a href="invitations.html"
-            ><span>03 / THE WELCOME</span>
-            <h3>Inviting your people.</h3>
-            <p>
-              Explore three distinct digital invitation experiences, or choose a
-              custom combination of features.
-            </p>
-            <strong>Explore digital invitations ↗</strong></a
-          >
-        </div>
-        <p class="brand-context">
-          Planning from overseas? Share your location and time zone in your
-          enquiry so we can discuss a suitable way to connect.
-        </p>
       </section>
       <section class="manifesto" id="our-world">
         <div class="section-marker">
@@ -350,11 +328,10 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">THE SERANDIB EXPERIENCE</p>
-            <h2>A little guidance.<br /><em>Or every detail.</em></h2>
+            <h2>Planning <em>services.</em></h2>
           </div>
           <p>
-            Choose the support that suits where you are.<br />We’ll define the
-            details together before you commit.
+            Our wedding planning and coordination teams are fully booked. You can still explore the services below.
           </p>
         </div>
         <div class="service-grid">
@@ -384,12 +361,7 @@
               <li>Design direction and planning timeline</li>
               <li>Celebration-day coordination</li>
             </ul>
-            <a
-              class="text-link service-link"
-              data-service="Full wedding planning"
-              href="#enquire"
-              >Explore full planning</a
-            >
+            <span class="reserved">Fully booked</span>
           </article>
           <article>
             <div class="service-photo">
@@ -417,12 +389,7 @@
               <li>Supplier and schedule alignment</li>
               <li>A tailored coordination scope</li>
             </ul>
-            <a
-              class="text-link service-link"
-              data-service="Partial planning"
-              href="#enquire"
-              >Find your next step</a
-            >
+            <span class="reserved">Fully booked</span>
           </article>
           <article>
             <div class="service-photo">
@@ -450,12 +417,7 @@
               <li>Supplier arrival coordination</li>
               <li>Support with the flow of your day</li>
             </ul>
-            <a
-              class="text-link service-link"
-              data-service="Wedding-day coordination"
-              href="#enquire"
-              >Talk about your day</a
-            >
+            <span class="reserved">Fully booked</span>
           </article>
         </div>
         <p class="service-foot">
@@ -685,6 +647,7 @@
           <span class="eyebrow">FOUNDERS, SERANDIB WEDDING PLANNING</span>
         </div>
       </section>
+      <section id="letters" aria-label="Words from couples" hidden></section>
       <section class="faq section">
         <div>
           <p class="eyebrow">BEFORE WE BEGIN</p>
@@ -700,29 +663,8 @@
             </p>
           </details>
           <details>
-            <summary>How much does wedding planning cost?</summary>
-            <p>
-              Our planning fee depends on the agreed scope and complexity of
-              your celebration. After we understand your plans, we’ll outline
-              the fee and inclusions in a personalised proposal. Your overall
-              wedding budget and supplier payments are separate.
-            </p>
-          </details>
-          <details>
-            <summary>Can you help us plan from overseas?</summary>
-            <p>
-              If you live overseas and are celebrating in Sri Lanka, tell us
-              where you’re based. We can discuss remote planning, time zones and
-              which decisions may need an in-person visit.
-            </p>
-          </details>
-          <details>
-            <summary>Can our wedding include different traditions?</summary>
-            <p>
-              Absolutely—tell us which customs, beliefs and family wishes matter
-              to you. We’ll discuss how to coordinate them respectfully with
-              your families and chosen officiants.
-            </p>
+            <summary>Which services can we book?</summary>
+            <p>We welcome enquiries for bridal dressing and digital wedding invitations. All other services are fully booked. Our venue directory and planning tools remain available for you to use independently.</p>
           </details>
           <details>
             <summary>What happens after we get in touch?</summary>
@@ -740,8 +682,7 @@
           <p class="eyebrow">YOUR STORY STARTS HERE</p>
           <h2>Tell us what<br />you’re <em>dreaming of.</em></h2>
           <p>
-            A few details are all we need to begin.<br />You don’t have to have
-            it all figured out.
+            Bridal dressing and digital wedding invitations are open for enquiries. All other services are fully booked.
           </p>
           <a
             class="contact"
@@ -756,11 +697,10 @@
           <p class="eyebrow">A PERSONAL FIRST CONVERSATION</p>
           <h3>Let’s find your<br /><em>starting point.</em></h3>
           <p>
-            Tell us your date, your guest count and what matters most. We’ll be
-            in touch to discuss the next step.
+            Tell us your date and your ideas for bridal dressing or a digital invitation.
           </p>
           <a class="button light" href="consultation.html"
-            >Request a consultation</a
+            >Enquire about available services</a
           ><a class="contact" href="mailto:serandib.enquiries@gmail.com"
             >serandib.enquiries@gmail.com</a
           >
@@ -812,7 +752,7 @@
     </footer>
     <div class="mobile-action">
       <a href="venues.html">Find a venue</a
-      ><a href="consultation.html">Plan with us</a>
+      ><a href="consultation.html">Enquire</a>
     </div>
     <script src="platform.js" defer></script>
     <script src="script.js" defer></script>

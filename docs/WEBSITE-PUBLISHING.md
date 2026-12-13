@@ -1,0 +1,22 @@
+# Serandib website publishing
+
+## Availability
+
+Bridal dressing and wedding invitations accept enquiries. Essential, Signature, Luxury and Custom are invitation options. Other services are fully booked. The directory, planning tools and comparisons remain available for independent research. An enquiry does not reserve a date. The public static form controls service choices in the browser. It cannot enforce inventory on a third-party server.
+
+## Google Sheets
+
+Open the website workbook and use SerandibWeb. Keep link access at Viewer and restrict editing to trusted accounts. This is a public content source. Do not put enquiries, personal contact details, private client photos or secrets anywhere in it. The website reads A1:L100 from tab 730261 only, without credentials. It uses a CSV response as text. No sheet content is executed. The private enquiry workflow is separate.
+
+1. Set Publish to OFF before changing a record. Keep the header, column order and dropdown values. Enter values in rows 2–100 and select ON last.
+2. Offer rows use Bridal, Essential, Signature, Luxury or Custom. Enter a short headline (100 characters maximum), numeric percentage from 1 to 100 and two Sri Lanka times in YYYY-MM-DD HH:mm format. Enter 10 for ten percent. The first currently active row per package wins. The end is exclusive. Quote any conditions in column L (220 characters maximum). Standard price bands stay unchanged. The date is evaluated by the visitor's device, so confirm the terms before quoting.
+3. Home ad YES includes the campaign in the homepage rotation. Countdown YES shows the remaining time. Turning the countdown off does not change expiry. The bridal offer also appears on its service card. Invitation offers appear alongside their own prices. Selecting a service in the consultation form shows the corresponding offer. The enquiry sends the selected service, not a guaranteed discount.
+4. Image rows reference an existing photo key. J needs a direct HTTPS image address and K a useful description (up to 180 characters). Use approved licensed images, ideally compressed WebP or JPEG. A file-viewer link is not a direct link. A repeated photo key updates all its supported uses. Setting hero to ON replaces the main video with a still photo. OFF restores it. Logos, invitation demo screenshots and venue records are separate.
+5. Testimonial rows require Home, an approved attribution in D and genuine, consented feedback in L (up to 550 characters). The portrait is optional. Names, quotes, campaign titles and conditions appear as entered. Only Digital Invitations includes the Sinhala switch.
+6. Refresh an open page for a manual check. Visible pages poll every 60 seconds. Google caching can cause delays. The last working content is retained briefly during an outage. On continued failure the page reverts to its default images and hides remote promotions and reviews.
+
+## Checks
+
+Run node --test tests/*.cjs, python3 scripts/check.py, python3 scripts/build.py and python3 scripts/check.py _site. For a staging run pass --base-url with the stage URL to build.py.
+
+The local release tests covered the new service menu, old venue link, missing city, a real photo from the protected publishing tab, and local campaign and testimonial fixtures. Chromium, Firefox and WebKit exercised offer navigation, countdown changes, package handoff, review navigation, gallery enlargement, and bilingual offers at simulated widths including 320, 390, 768, 1024 and 1440 pixels. Chromium additionally checked the 13-page language regression, a local form receiver and automatic refresh with an accelerated polling interval. No sample discount or review was entered on the live sheet. Native device tests and live email delivery were outside this update.

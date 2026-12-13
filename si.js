@@ -193,5 +193,7 @@ window.serandibSI = {
   "Automatic tour paused. Choose a scene to explore.": "පෙරදසුන නවතා ඇත. ඔබ කැමති දසුනක් තෝරන්න.",
   "Automatic tour resumed.": "පෙරදසුන නැවත ඇරඹුණා.",
   "Following your motion preference. Select scenes without animation.": "චලන අඩු කර ඇති නිසා ඔබ කැමති දසුන තෝරා බලන්න.",
-  "Pause or play the automatic design tour": "පෙරදසුන නවතන්න හෝ නැවත අරඹන්න"
+  "Pause or play the automatic design tour": "පෙරදසුන නවතන්න හෝ නැවත අරඹන්න",
+  "Enquire": "විමසන්න",
+  "Current offers": "විශේෂ වට්ටම්"
 };

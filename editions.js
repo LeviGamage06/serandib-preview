@@ -280,10 +280,10 @@
     } finally {busy=false;clearTimeout(timeout);}
   }
   // Separate public feed: only approved rows, grouped by the displayed client name.
-  const feedback=$('#testimonials .rn-feedback');
+  const feedback=$('#testimonials');
   if(feedback){
-    const columns=['Publish','Client / Couple','Feedback','Comment','Image 1','Image 2','Image 3','Image 4'];
-    const feed=source.split('&gid=')[0]+'&gid=2094481040&range=A1:H1000&headers=1';
+    const columns=['Publish','Client / Couple','Feedback','Comment','Image 1','Image 2','Image 3','Image 4','Wedding Date','Location','Project Description','Service Type','Project Preview','Latest Project'];
+    const feed=source.split('&gid=')[0]+'&gid=2094481040&range=A1:N1000&headers=1';
     let previous='',pending=false,success=0;
     function screenshot(url,name){
       const file=photo(url,'Feedback from '+name.slice(0,100));
@@ -296,33 +296,75 @@
       }
       const img=el('img');
       img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=file.alt;
-      img.onerror=()=>{const card=img.closest('article');img.remove();if(card&&!card.querySelector('img,blockquote,p'))card.remove();if(!feedback.querySelector('article'))feedback.hidden=true};
+      img.onerror=()=>{const card=img.closest('article');img.remove();if(card&&!card.querySelector('img,blockquote,p,.rn-copy'))card.remove();if(!feedback.querySelector('article'))feedback.hidden=true};
       img.src=file.url;return img;
     }
-    function renderFeedback(raw){
+    function projects(raw){
       const groups=new Map();
-      for(const [on,client,quote,comment,...links] of csv(raw,columns)){
+      let latest=null;
+      for(const row of csv(raw,columns)){
+        const [on,client,quote,comment,,,,,date,place,description,service,preview,featured]=row;
         if(on?.toUpperCase()!=='YES'||!client)continue;
         const name=client.normalize('NFC').replace(/\s+/g,' ');
         const key=name.toLowerCase();
+        if(!groups.has(key))groups.set(key,{name,reviews:[]});
+        const project=groups.get(key);
+        const links=row.slice(4,8).filter(Boolean);
+        if(quote||comment||links.length)project.reviews.push({quote,comment,links});
+        if(date||place||description||service||preview){
+          const url=preview==='Built-in: Rajitha & Nelum'?preview:photo(preview,'Project preview')?.url;
+          project.details={date,place,description,service,url};
+        }
+        if(featured?.toUpperCase()==='YES')latest=project;
+      }
+      return [...groups.values()].filter(p=>p.details||p.reviews.length).sort((a,b)=>Number(b===latest)-Number(a===latest)).map(p=>({...p,latest:p===latest}));
+    }
+    function projectCard(project){
+      const {name,details,reviews,latest}=project;
+      const card=el('article','client-project');
+      const feature=el('div',details?.url?'rn-feature':'rn-summary');
+      const copy=el('div','rn-copy');
+      const label=[latest?'LATEST PROJECT':'',details?.service?.toUpperCase()].filter(Boolean).join('  /  ');
+      if(label)copy.append(el('p','eyebrow',label));
+      const parts=name.split(/\s+&\s+/);
+      const title=el('h2','',parts.shift());
+      if(parts.length)title.append(el('em','',' & '+parts.join(' & ')));
+      copy.append(title);
+      if(details){
+        const line=[details.date,details.place].filter(Boolean).join('  ·  ');
+        if(line)copy.append(el('p','rn-date',line));
+        if(details.description)copy.append(el('p','rn-description',details.description));
+        if(details.url){
+          const square=el('div','rn-square');
+          square.setAttribute('role','img');square.setAttribute('aria-label','Preview for '+name);
+          square.dataset.preview=details.url;square.append(el('span','',name));feature.append(square);
+          const toggle=el('button','rn-toggle','Play preview');
+          toggle.type='button';toggle.hidden=true;copy.append(toggle);
+        }
+      }
+      feature.append(copy);card.append(feature);
+      const box=el('div','rn-feedback');
+      for(const {quote,comment,links} of reviews){
+        if(quote)box.append(el('blockquote','',quote));
+        if(comment)box.append(el('p','',comment));
         const shots=el('div','rn-shots');
-        for(const url of links.slice(0,4)){
+        for(const url of links){
           const image=screenshot(url,name);
           if(image)shots.append(image);
         }
-        if(!quote&&!comment&&!shots.childElementCount)continue;
-        if(!groups.has(key)){
-          const article=el('article');
-          article.append(el('h4','',name));
-          groups.set(key,article);
-        }
-        const card=groups.get(key);
-        if(quote)card.append(el('blockquote','',quote));
-        if(comment)card.append(el('p','',comment));
-        if(shots.childElementCount)card.append(shots);
+        if(shots.childElementCount)box.append(shots);
       }
-      feedback.replaceChildren(el('h3','eyebrow','CLIENT TESTIMONIALS'),...groups.values());
-      feedback.hidden=!groups.size;
+      if(box.childElementCount){
+        card.append(el('h3','eyebrow','CLIENT FEEDBACK'),box);
+      }else if(!details)return null;
+      return card;
+    }
+    function renderFeedback(raw){
+      const cards=projects(raw).map(projectCard).filter(Boolean);
+      feedback.replaceChildren(...cards);
+      feedback.hidden=!cards.length;
+      if(!previous&&cards.length&&location.hash==='#testimonials')feedback.scrollIntoView({block:'start'});
+      feedback.dispatchEvent(new Event('projects-rendered'));
     }
     async function loadReviews(){
       if(pending||document.hidden)return;
@@ -336,7 +378,7 @@
         if(previous!==raw){renderFeedback(raw);previous=raw}
         success=Date.now();
       }catch{
-        if(Date.now()-success>=180000){feedback.hidden=true;feedback.replaceChildren();previous=''}
+        if(Date.now()-success>=180000){feedback.hidden=true;feedback.replaceChildren();feedback.dispatchEvent(new Event('projects-rendered'));previous=''}
       }finally{clearTimeout(timer);pending=false}
     }
     loadReviews();

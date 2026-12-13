@@ -42,13 +42,28 @@
       status.classList.toggle("sr-only", value !== "error");
       if (message) status.textContent = message;
     };
+    // A trusted click also covers taps without treating scrolling as consent.
+    const retryWelcome = (event) => {
+      if (!event.isTrusted || document.hidden || !intent) return;
+      if (event.target.closest?.("[data-voice-play], [data-voice-silent], audio, video, input, textarea, select, [contenteditable]")) return;
+      if (event.type === "keydown" &&
+          (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+           !["Enter", " "].includes(event.key))) return;
+      void play(true);
+    };
+    const clearRetry = () => {
+      document.removeEventListener("click", retryWelcome, true);
+      document.removeEventListener("keydown", retryWelcome, true);
+    };
     const stop = () => {
+      clearRetry();
       intent = false;
       ++version;
       audio.pause();
       state("silent", "Sound off. Explore at your own pace.");
     };
     const play = async (automatic = false) => {
+      clearRetry();
       const ticket = ++version;
       intent = true;
       if (audio.error) audio.load();
@@ -61,10 +76,14 @@
           state("playing", "Welcome to Serandib.");
       } catch {
         if (ticket !== version || audio.error) return;
+        if (automatic) {
+          document.addEventListener("click", retryWelcome, true);
+          document.addEventListener("keydown", retryWelcome, true);
+        }
         state(
           automatic ? "ready" : "error",
           automatic
-            ? "Select Enter with sound to hear our welcome."
+            ? "Tap the page to hear our welcome, or choose Continue silently."
             : "Sound could not start. Try again, or explore silently.",
         );
       }
@@ -88,6 +107,7 @@
         );
     });
     audio.addEventListener("error", () => {
+      clearRetry();
       intent = false;
       ++version;
       audio.pause();
@@ -97,7 +117,8 @@
       );
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stop();
+      if (document.hidden && version) stop();
+      if (!document.hidden && !version) void play(true);
     });
     if (!document.hidden) void play(true);
   }

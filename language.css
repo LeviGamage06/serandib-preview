@@ -8,18 +8,76 @@
  .maison-edition>header .menu {padding:4px; font-size:12px}
  #languages button {padding:0 7px}
 }
-html[lang=si] body :is(h1,h2,h3,h4,p,a,span,em,li,button,label,summary,small,strong,th,td,select,input,textarea,legend,output,div,option,figure,figcaption,blockquote):not(#languages *) {
- letter-spacing:normal!important; line-height:1.75!important; font-family:Inter,'Noto Serif Sinhala',sans-serif!important; font-style:normal!important; overflow-wrap:anywhere;
+@font-face {
+  font-family: "Noto Sans Sinhala";
+  src: url("assets/maison-fonts/sinhala.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+#languages button {font-family:Inter,"Noto Sans Sinhala",sans-serif; min-height:40px}
+@media(max-width:1150px){
+ .maison-edition > header nav.open {max-height:calc(100dvh - 86px); overflow-y:auto; overscroll-behavior:contain; padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+.maison-edition .founders > * {min-width:0}
+.maison-edition .founder-mark {width:100%;max-width:100%;padding-inline:5%;min-height:0}
+html[lang=si] {
+ --reading: Inter, "Noto Sans Sinhala", sans-serif;
+ --display-si: "Noto Serif Sinhala", serif;
+}
+html[lang=si] body :is(p,a,span,em,li,button,label,summary,small,strong,th,td,select,input,textarea,legend,output,div,option,figure,figcaption,blockquote):not(.founder-monogram,.founder-monogram span,.photo-number) {
+ letter-spacing:normal!important; line-height:1.8!important; font-family:var(--reading)!important; font-style:normal!important;
 }
 html[lang=si] body :is(h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *) {
- font-family:'Noto Serif Sinhala',serif!important;line-height:1.5!important;font-weight:400!important;
+ font-family:var(--display-si)!important;line-height:1.52!important;font-weight:400!important;
+ font-style:normal!important;letter-spacing:normal!important;white-space:normal!important;text-wrap:balance;overflow-wrap:break-word;
 }
-html[lang=si] .maison-edition h1 {font-size:clamp(30px,5vw,82px)!important}
-html[lang=si] .maison-edition h2 {font-size:clamp(24px,3.4vw,60px)!important}
-html[lang=si] .maison-edition h3 {font-size:clamp(20px,2vw,36px)!important}
-html[lang=si] .maison-edition h1 :is(span,em),html[lang=si] .maison-edition h2 :is(span,em){font-size:inherit!important}
-html[lang=si] .maison-edition :is(nav a,.eyebrow,label,.button,.small-note) {font-size:13px!important}
+html[lang=si] .maison-edition h1 {font-size:clamp(28px,4.45vw,74px)!important}
+html[lang=si] .maison-edition h2 {font-size:clamp(23px,3vw,54px)!important}
+html[lang=si] .maison-edition h3 {font-size:clamp(19px,1.75vw,32px)!important}
+html[lang=si] .maison-edition :is(h1,h2,h3) :is(span,em){font-size:inherit!important}
+html[lang=si] .maison-edition :is(nav a,.eyebrow,label,.button,.small-note,summary,.outline-button,.text-link,footer a) {font-size:14px!important}
+html[lang=si] .maison-edition :is(main p:not(.eyebrow,.signature,.small-note),main li,main td,main th) {font-size:clamp(15px,1.08vw,18px);text-wrap:pretty}
+html[lang=si] .maison-edition :is(input,select,textarea) {font-size:16px;min-width:0}
+html[lang=si] .maison-edition select {padding-inline:10px 20px;text-overflow:ellipsis}
+html[lang=si] .maison-edition :is(a,button,summary,label) {white-space:normal;overflow-wrap:break-word}
 html[lang=si] .maison-edition >header nav {gap:1.1vw}
+html[lang=si] .maison-edition >header nav a {font-weight:500}
+html[lang=si] .maison-edition .arrival-copy h1 em {display:inline;margin:0}
+html[lang=si] .maison-edition .immersive-copy h1 {margin-right:0}
+html[lang=si] .maison-edition .stage-guide {display:none}
+html[lang=si] .maison-edition .world-seal {gap:0}
+html[lang=si] .maison-edition .world-seal i {font:500 clamp(11px,1vw,15px)/1.5 var(--reading)}
+html[lang=si] .maison-edition .world-seal span {font-size:9px}
+html[lang=si] .maison-edition .memory-note span {font-size:13px}
+html[lang=si] .maison-edition .mood-buttons button {font-size:13px;min-height:44px}
+html[lang=si] .maison-edition .founder-monogram {font:italic clamp(88px,10vw,140px)/1 var(--serif)}
+html[lang=si] .maison-edition .founder-mark > span:not(.founder-monogram) {font-size:13px}
+html[lang=si] .maison-edition .steps article {min-width:0}
+html[lang=si] .maison-edition .steps h3 {font-size:clamp(19px,1.45vw,26px)!important}
+html[lang=si] .maison-edition .service-photo img {display:block}
+html[lang=si] .maison-edition .arrival-intro {max-width:46ch}
+html[lang=si] .maison-edition .footer-links {flex-wrap:wrap}
+html[lang=si] .maison-edition .mobile-action a {font-size:14px;min-height:44px}
+html[lang=si] .maison-edition :is(.paper-form, .home-venue-form, .filter-grid, .region-fields) > * {min-width:0}
+@media (min-width:1151px) and (max-width:1350px) {
+ html[lang=si] .maison-edition >header {padding-inline:2vw;gap:10px}
+ html[lang=si] .maison-edition >header nav a {font-size:13px!important}
+ html[lang=si] .maison-edition >header nav {gap:12px}
+}
+@media (max-width:700px) {
+ html[lang=si] .maison-edition h1 {font-size:clamp(26px,7.4vw,42px)!important}
+ html[lang=si] .maison-edition :is(.steps,.region-fields,.filter-grid,.secondary-filters,.form-row) {grid-template-columns:minmax(0,1fr)}
+ html[lang=si] .maison-edition .steps article {position:relative;padding:18px 0 0 48px}
+ html[lang=si] .maison-edition .steps article > span {position:absolute;left:0;top:12px;font-size:25px}
+ html[lang=si] .maison-edition .steps h3 {margin:0 0 8px}
+ html[lang=si] .maison-edition .founders.section {grid-template-columns:minmax(0,1fr)}
+ html[lang=si] .maison-edition .arrival-intro br {display:none}
+ html[lang=si] .maison-edition .mood-buttons {flex-wrap:wrap;gap:4px 14px;justify-content:center}
+ html[lang=si] .maison-edition .destination-tabs {flex-wrap:wrap}
+ html[lang=si] .maison-edition .brand-paths article {padding:22px}
+ html[lang=si] .maison-edition .arrival-welcome button {min-height:44px}
+ html[lang=si] .maison-edition .region-fields select {min-height:48px}
+}
 #unveil {display:none}
 @media screen and (prefers-reduced-motion:no-preference){
  html.arriving:not([data-motion=off]) #unveil {position:fixed; inset:0; background:#f7f5f0; z-index:10000;pointer-events:none;display:grid;place-items:center;animation:open-curtain .55s .95s cubic-bezier(.65,0,.35,1) both}
@@ -29,3 +87,62 @@ html[lang=si] .maison-edition >header nav {gap:1.1vw}
 @keyframes inscribe {from{opacity:0;transform:translateY(12px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
 @keyframes rule {from{transform:scaleX(0)}}
 @keyframes open-curtain {to{opacity:0;visibility:hidden;transform:translateY(-5%)}}
+html[lang=si] .maison-edition .home-search-pair {grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+html[lang=si] .maison-edition .home-search-pair > * {min-width:0}
+html[lang=si] .maison-edition .home-search-pair .button {padding-inline:12px}
+html[lang=si] .maison-edition .home-venue-form select {padding-inline:10px}
+html[lang=si] .maison-edition :is(.voice-title,.arrival-welcome button,.arrival-welcome a,.arrival-footer a,.tour-caption,.tour-chrome button,.motion-control) {font-size:13px}
+html[lang=si] .maison-edition .arrival-copy {max-width:min(46vw,700px)}
+html[lang=si] .maison-edition .form-row label small {white-space:nowrap}
+html[lang=si] .maison-edition .home-venue-form label {line-height:1.55!important}
+html[lang=si] .maison-edition .steps h3 {text-wrap:pretty}
+html[lang=si] .maison-edition .arrival-welcome {max-width:100%}
+@media(max-width:1000px){
+ html[lang=si] .maison-edition :is(.region-fields,.extra-preferences) {grid-template-columns:minmax(0,1fr)}
+ html[lang=si] .maison-edition .home-search-pair {grid-template-columns:minmax(0,1fr)}
+ html[lang=si] .maison-edition .steps {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ html[lang=si] .maison-edition .arrival-copy {max-width:100%}
+ html[lang=si] .maison-edition .steps {grid-template-columns:minmax(0,1fr)}
+ html[lang=si] .maison-edition .arrival-welcome .voice-actions {flex-wrap:wrap;gap:12px}
+ html[lang=si] .maison-edition .arrival-welcome button {white-space:normal}
+}
+html[lang=si] .maison-edition .welcome-languages [lang=ta] {font-family:"Noto Serif Tamil",serif!important}
+html[lang=si] .maison-edition .arrival-welcome .welcome-kicker {font-size:13px}
+html[lang=si] .maison-edition .voice-actions {flex-wrap:wrap}
+html[lang=si] .maison-edition .voice-actions button {font-size:13px;min-height:44px}
+/* Keep the translated caption and theme picker in separate flow rows. */
+html[lang=si] .memory-stage {
+ display:flex; flex-direction:column; align-items:center;
+ padding-block:clamp(50px,6vw,92px) 0; min-height:0;
+}
+html[lang=si] .memory-stage .photo-world {
+ position:relative; inset:auto; margin:0 auto; flex:none;
+}
+html[lang=si] .memory-stage .hero-memory figcaption {
+ font-size:clamp(13px,1.1vw,17px); gap:8px; padding-block:14px;
+}
+html[lang=si] .memory-stage .photo-number {white-space:nowrap;flex:none;font-size:9px}
+html[lang=si] .memory-stage .ring-sculpture {bottom:28%}
+html[lang=si] .memory-stage .memory-note {display:none}
+html[lang=si] .memory-stage .mood-controls {
+ position:relative;inset:auto;width:100%;padding:0;
+ margin-top:clamp(60px,5vw,92px)
+}
+html[lang=si] .memory-stage .mood-heading {font-size:14px;color:#594333}
+html[lang=si] .memory-stage .pointer-hint {display:none}
+html[lang=si] .memory-stage .mood-buttons {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+html[lang=si] .memory-stage .mood-buttons button {
+ font-size:14px;line-height:1.6!important;text-align:center; padding:10px 2px; text-wrap:balance;
+}
+html[lang=si] .memory-stage .mood-buttons button span {display:block;font-size:11px}
+html[lang=si] .memory-stage .mood-buttons [aria-pressed=true] {background:#ede6d9}
+html[lang=si] .memory-stage #mood-description {font-size:15px;min-height:5.4em}
+html[lang=si] .maison-edition .folio-script {font-size:clamp(34px,8vw,110px);max-width:86%;left:7%;right:auto; text-align:center}
+@media(max-width:550px) {
+ html[lang=si] .memory-stage .mood-buttons button {font-size:13px}
+ html[lang=si] .memory-stage .world-seal {left:-32px}
+}

@@ -33,3 +33,19 @@ test('enquiry includes the second address and XLSX template',()=>{
   const sheet=context.window.enquiryTemplate['xl/worksheets/sheet1.xml'];
   assert.equal(sheet.match(/FIELD_\d+_VALUE/g).length,13);
 });
+
+test('Sinhala suggestions and all English city names resolve to the same venue sets', () => {
+  const context = {}; context.window = context;
+  for (const f of ['si.js','venue-engine.js','venue-data.js']) vm.runInNewContext(read(f), context);
+  const {serandibSI:si,SerandibVenueData:data,SerandibVenueEngine:engine} = context.window;
+  for (const city of ['All Sri Lanka',...data.suggestedCities]) {
+    assert.match(si[city],/[අ-෴]/,city);
+    const find = city => engine.search(data,{city,year:2027,budget:2000000,guests:150,reserve:0})
+      .cityVenues.map(v=>v.id);
+    assert.equal(engine.canonicalCity(data,si[city]),engine.canonicalCity(data,city),city);
+    assert.deepEqual(find(si[city]),find(city),city);
+  }
+  assert.equal(engine.canonicalCity(data,'නුවර'),'Kandy');
+  assert.equal(engine.canonicalCity(data,'නුවර එළිය'),'Nuwara Eliya');
+  assert.equal(engine.canonicalCity(data,'වෙනත් තැනක්'),'වෙනත් තැනක්');
+});

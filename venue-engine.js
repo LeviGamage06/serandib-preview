@@ -44,7 +44,13 @@ function estimate(venue,p,input){
  const status=reasons.length?'quote':planningTotal>input.budget?'over':'potential';
  return {venue,package:p,id:p.id,base,fixed,service,subtotal,planningTotal,status,reasons,needsDayConfirmation,remaining:planningTotal===null?null:input.budget-planningTotal};
 }
-function canonicalCity(data,city){const key=city.trim().replace(/\s+/g,' ').toLowerCase();if(key==='all sri lanka')return 'All Sri Lanka';return data.cityAliases?.[key]||data.venues.find(v=>v.city.toLowerCase()===key)?.city||city.trim();}
+function canonicalCity(data,city){const key=city.trim().replace(/\s+/g,' ').toLowerCase();if(typeof window!=='undefined' && window.serandibSI && /[අ-෴]/.test(key)){
+ const aliases={'නුවර':'Kandy','නුවර එළිය':'Nuwara Eliya','රත්නපුරය':'Ratnapura','සීගිරි':'Sigiriya','ආරුගම් බොක්ක':'Arugam Bay'};
+ if(aliases[key])return aliases[key];
+ const match=['All Sri Lanka',...(data.suggestedCities||[])].find(name=>window.serandibSI[name]===key);
+ if(match)return match;
+}
+if(key==='all sri lanka')return 'All Sri Lanka';return data.cityAliases?.[key]||data.venues.find(v=>v.city.toLowerCase()===key)?.city||city.trim();}
 function search(data,input){validate(input);const city=canonicalCity(data,input.city);const cityVenues=data.venues.filter(v=>
  (city==='All Sri Lanka'||v.city===city) &&
  (!input.province||input.province===v.province) &&

@@ -8,24 +8,37 @@
     const d = window.serandibSI;
     if (Object.hasOwn(d,key)) return d[key];
     const place = s => Object.hasOwn(d,s) ? d[s] : s;
+    if (key.includes(' · ')) {
+      const parts = key.split(' · ');
+      if (parts.every(part => Object.hasOwn(d,part) || /^\d+$/.test(part))) return parts.map(place).join(' · ');
+    }
     return key
+      .replace(/^0 potential package matches at 0 venues · (\d+) listed venues for this location\./,'මෙහි ඇති ස්ථාන $1 අතරින් ඔබේ අයවැයට ගැළපෙන පැකේජයක් තවම තහවුරු වී නැහැ.')
+      .replace(/^(\d+) selection\(s\) no longer match your search\..*/,'ඔබේ තේරීම් අතරින් $1ක් නව සෙවුමට ගැළපෙන්නේ නැහැ. අනෙක් තේරීම් එලෙසම තිබෙනවා.')
+      .replace(/^Published package comparison for (\d+) guests in (.*)/,(_,n,town)=>place(town)+' · අමුත්තන් '+n+'ක් සඳහා පැකේජ සැසඳීම')
+      .replace(/^([A-Za-z -]+) · (\d+) packages?$/,(_,town,n)=>place(town)+' · පැකේජ '+n)
+      .replace(/Through ([\d-]+)/,'$1 දක්වා')
+      .replace(/(LKR [\d,]+) × (\d+) guests/,'අමුත්තන් $2 × $1')
+      .replace(/(LKR [\d,]+) left before unconfirmed costs/,'ඉතිරිය $1 (තහවුරු නොකළ වියදම්වලට පෙර)')
+      .replace(/(LKR [\d,]+) above your budget/,'වෙන් කළ මුදලට වඩා $1 වැඩියි')
       .replace(' per guest',' අයෙකුට')
       .replace('Published validity to ','වලංගු අවසන් දිනය ')
       .replace('Minimum guests: ','අවම පිරිස ')
       .replace('Maximum guests: ','උපරිම පිරිස ')
       .replaceAll('Confirm with hotel','හෝටලයෙන් විමසන්න')
-      .replace(' — adjust your allowances before continuing.', ' — වෙන් කළ මුදල් වෙනස් කරන්න.')
-      .replace(/^(\d+) hotels and venues across (\d+) cities and localities; (\d+) dated package records from (\d+) hotels\..*/, 'ප්‍රදේශ $2ක ස්ථාන $1ක්. හෝටල් $4ක දිනය සහිත පැකේජ $3ක්. මෙය දිවයිනේ සියලු හෝටල් නොවේ. නගර යෝජනාවක් තහවුරු කළ ස්ථානයක් සහතික නොකරයි. හවුල්කාරිත්වයක් හෝ හිස් දින අදහස් නොවේ.')
-      .replace(/Search 9 provinces and 25 districts. We have listings in (\d+) districts. /,'පළාත් 9 හා දිස්ත්‍රික්ක 25 පුරා සොයන්න. දිස්ත්‍රික්ක $1ක තොරතුරු තිබේ. ')
+      .replace(' — adjust your allowances before continuing.', ' — ඉදිරියට යන්න කලින් වෙන් කළ මුදල් වෙනස් කරන්න.')
+      .replace(/^(\d+) hotels and venues across (\d+) cities and localities; (\d+) dated package records from (\d+) hotels\..*/, 'දැනට ප්‍රදේශ $2ක උත්සව ස්ථාන $1ක් මෙහි තිබෙනවා. ඉන් හෝටල් $4ක පැකේජ $3කට අදාළ දින සහ මිල තහවුරු කර තිබෙනවා. දිවයිනේ සෑම හෝටලයක්ම මෙහි නැහැ. නගරයක් යෝජනා කළත් එහි ස්ථාන පිළිබඳ තොරතුරු අපට නොතිබිය හැකියි. හෝටලයක නම මෙහි තිබීමෙන් අප සමඟ හවුල්කාරිත්වයක් හෝ ඔබේ දිනය ලබාගත හැකි බවක් අදහස් වෙන්නේ නැහැ.')
+      .replace(/Search 9 provinces and 25 districts. We have listings in (\d+) districts. /,'පළාත් 9 සහ දිස්ත්‍රික්ක 25 පුරාම සොයන්න පුළුවන්. දැනට දිස්ත්‍රික්ක $1ක තොරතුරු තිබෙනවා. ')
       .replace(/(\d+) venues? match(?:es)? your location and filters./,'ගැළපෙන ස්ථාන $1යි.')
-      .replace(/No verified venues match these filters. Ask us to check your preferred location./,'තහවුරු කළ ස්ථාන නැත. අපෙන් විමසන්න.')
-      .replace(/(\d+) potential package match(?:es)? at (\d+) venues? · (\d+) listed venues for this location./,'ස්ථාන $3 අතරින් $2ක පැකේජ $1ක් ගැළපිය හැක.')
+      .replace(/No verified venues match these filters. Ask us to check your preferred location./,'ඔබේ තේරීම්වලට ගැළපෙන තැනක් තවම ලැයිස්තුවේ නැහැ. ඔබ කැමති තැන ගැන අපෙන් විමසන්න.')
+      .replace(/(\d+) potential package match(?:es)? at (\d+) venues? · (\d+) listed venues for this location./,'මේ ප්‍රදේශයේ ස්ථාන $3ක් තිබෙනවා. ඉන් ස්ථාන $2ක පැකේජ $1ක් ඔබ වෙන් කළ මුදලට ගැළපෙන බව පෙනෙනවා.')
       .replace(/(\d+) dated package records for ([\d-]+)\..*/,'$2 සඳහා පැකේජ $1යි. දින සහ ගාස්තු හෝටලයෙන් විමසන්න.')
       .replace(/No verified rates for ([\d-]+) .*/,'$1 සඳහා තහවුරු කළ මිල නැත. වෙනත් වසරක මිල නොපෙන්වයි.')
       .replace(/No verified price for this period\..*/,'මේ කාලයට මිල විමසන්න. ඉඩකඩ තහවුරු කරගන්න.')
       .replace(/Needs confirmation \((\d+) venues, (\d+) additional packages\)/,'තහවුරු කරන්න (ස්ථාන $1, අමතර පැකේජ $2)')
       .replace(/Above your budget \((\d+) packages\)/,'අයවැයට වැඩි පැකේජ ($1)')
-      .replace(/(\d+) of 3 options selected/,'3 න් $1ක් තෝරා ඇත')
+      .replace('Comparison table is below the matching venues.', 'සැසඳීමේ වගුව ප්‍රතිඵලවලට පහළින් බලන්න.')
+      .replace(/(\d+) of 3 options selected/,'3න් $1ක් තෝරාගෙන තිබෙනවා')
       .replace(/(\d+) packages?\b/,'පැකේජ $1')
       .replace(/(\d+) possibilities/,'තේරීම් $1')
       .replace(/^(Possibilities in |Venues in )(.+)/,(_,a,b)=>'ස්ථාන · '+place(b))
@@ -36,7 +49,7 @@
       .replace('Source checked','මූලාශ්‍රය බැලූ දිනය').replace('Checked ','බැලූ දිනය ').replace('Through ','දක්වා ').replace('Not included in budget matches','අයවැය සැසඳීමට ඇතුළත් නැත')
       .replace(' / guest',' / අයෙකුට').replace(' service + taxes',' සේවා හා බදු').replace(/(\d+) guests/,'අමුත්තන් $1')
       .replace(' above your budget',' අයවැයට වැඩියි').replace(' left before unconfirmed costs',' ඉතිරි (තහවුරු නොකළ වියදම්වලට පෙර)')
-      .replace(' still to allocate',' තව වෙන් කළ හැක').replace(' above your total budget',' මුළු අයවැයට වැඩියි')
+      .replace(' still to allocate','  තව වෙන් කරන්න පුළුවන්').replace(' above your total budget',' මුළු අයවැයට වැඩියි')
       .replace(' calculated subtotal',' උප එකතුව')
       .replace(/Venue allowance: (LKR [\d,]+)\..*/,'ස්ථාන අයවැය $1. නව මිල හෝටලයෙන් තහවුරු කරන්න. සබැඳිය ඇති අයට තේරීම් හා සෙවුම් විස්තර පෙනේ.')
       .replace(/Your (\d+) shortlisted selections will be included in your enquiry./,'ඔබේ තේරීම් $1ක් විමසීමට එක් කර ඇත.');
@@ -91,25 +104,74 @@
     drafts.set(a,{source, shown:url.href});
     if (a.href !== url.href) a.href = url.href;
   }
+  // Use local names for city suggestions. Keep arbitrary text typed by the couple intact.
+  const town = document.querySelector('input[name=city][list]');
+  const list = town?.list;
+  const cityOption = new WeakMap();
+  function localiseTown(lang) {
+    if (!list) return;
+    for (const option of list.options) {
+      const canonical = cityOption.get(option) || option.value;
+      cityOption.set(option, canonical);
+      const name = lang === 'si' ? window.serandibSI[canonical] : null;
+      if (town.value === option.value && !town.matches(':focus')) town.value = name || canonical;
+      option.value = name || canonical;
+    }
+  }
   function set(lang) {
+    document.querySelectorAll('input,textarea,select').forEach(resetPrompt);
     root.lang = lang;
     switcher.querySelectorAll('button').forEach(btn => btn.setAttribute('aria-pressed', String(btn.lang === lang)));
     visit(root);
+    localiseTown(lang);
   }
   switcher.hidden = false;
   let lang = 'en';
   try { if (localStorage.getItem('serandib.language') === 'si') lang = 'si'; } catch {}
+  const requested = new URLSearchParams(location.search).get('lang');
+  if (requested === 'en' || requested === 'si') {
+    lang = requested;
+    try { localStorage.setItem('serandib.language', lang); } catch {}
+  }
+  // Translate native validation prompts without changing acceptance rules.
+  const prompts = new WeakSet();
+  function resetPrompt(el) {
+    if (prompts.has(el)) { el.setCustomValidity(''); prompts.delete(el); }
+  }
+  document.addEventListener('invalid', event => {
+    const el = event.target;
+    if (root.lang !== 'si' || !el.validity) return;
+    let msg = window.serandibSI[el.validationMessage];
+    if (!msg && !el.validity.customError) {
+      if (el.validity.valueMissing) msg = el.type === 'checkbox' ? 'ඉදිරියට යාමට ඔබේ එකඟතාව අවශ්‍යයි.' : 'කරුණාකර මේ කොටස පුරවන්න.';
+      else if (el.type === 'email') msg = 'කරුණාකර නිවැරදි ඊමේල් ලිපිනයක් සඳහන් කරන්න.';
+      else if (el.validity.rangeUnderflow) msg = 'අවම අගය ' + el.min + 'යි.';
+      else if (el.validity.rangeOverflow) msg = 'උපරිම අගය ' + el.max + 'යි.';
+      else if (el.type === 'number') msg = 'නිවැරදි සංඛ්‍යාවක් ඇතුළත් කරන්න.';
+    }
+    if (msg) { el.setCustomValidity(msg); prompts.add(el); }
+  },true);
+  document.addEventListener('input', e => resetPrompt(e.target),true);
+  document.addEventListener('reset', e => Array.from(e.target.elements).forEach(resetPrompt));
   set(lang);
   switcher.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
     set(btn.lang);
+    if (requested && location.protocol.startsWith('http')) {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', btn.lang);
+      history.replaceState(history.state, '', url);
+    }
     try { localStorage.setItem('serandib.language',btn.lang); } catch {}
   });
   new MutationObserver(records => {
     if (root.lang !== 'si') return;
     for (const r of records) {
-      if (r.type === 'childList') r.addedNodes.forEach(visit);
+      if (r.type === 'childList') {
+        r.addedNodes.forEach(visit);
+        if (r.target === list) localiseTown(root.lang);
+      }
       else if (r.attributeName === 'href' && r.target.tagName === 'A') localDraft(r.target);
       else if (r.type === 'attributes') update(r.target,r.attributeName);
       else visit(r.target);

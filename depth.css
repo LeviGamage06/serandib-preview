@@ -301,60 +301,6 @@
   width: 90px;
   height: 40px;
 }
-.ring-sculpture {
-  position: absolute;
-  right: -35px;
-  bottom: 155px;
-  width: 285px;
-  height: 260px;
-  z-index: 5;
-  pointer-events: none;
-  filter: drop-shadow(0 15px 10px #82613823);
-  transform: translateZ(80px);
-  --ring-turn: 0deg;
-}
-.ring-sculpture canvas,
-.ring-fallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.ring-sculpture canvas {
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.ring-sculpture[data-renderer="webgl"] canvas {
-  opacity: 1;
-}
-.ring-sculpture[data-renderer="webgl"] .ring-fallback {
-  opacity: 0;
-}
-.ring-fallback {
-  transform: perspective(700px) rotateY(var(--ring-turn)) rotateZ(-12deg);
-  transition: transform 0.7s;
-}
-.turn-rings {
-  position: absolute;
-  right: 23px;
-  bottom: 122px;
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  color: #775333;
-  border: 0;
-  border-bottom: 1px solid #b49b7a;
-  min-height: 40px;
-  padding: 5px 0;
-  font-size: 9px;
-  cursor: pointer;
-}
-.turn-rings span {
-  font-size: 18px;
-}
 .mood-controls {
   position: absolute;
   bottom: 0;
@@ -635,12 +581,6 @@
   .photo-world {
     max-width: 480px;
   }
-  .ring-sculpture {
-    width: 330px;
-    height: 300px;
-    bottom: 190px;
-    right: 0;
-  }
 }
 @media (max-width: 1100px) {
   .immersive-cover {
@@ -715,16 +655,6 @@
     bottom: -45px;
     width: 115px;
     font-size: 23px;
-  }
-  .ring-sculpture {
-    right: -22px;
-    width: 220px;
-    height: 220px;
-    bottom: 165px;
-  }
-  .turn-rings {
-    right: 10px;
-    bottom: 140px;
   }
   .mood-controls {
     padding-left: 2%;
@@ -877,17 +807,6 @@
     left: -40px;
     width: 95px;
     height: 95px;
-  }
-  .ring-sculpture {
-    right: 3%;
-    bottom: 115px;
-    width: 250px;
-    height: 230px;
-  }
-  .turn-rings {
-    right: 9%;
-    bottom: 105px;
-    min-height: 44px;
   }
   .mood-controls {
     padding-left: 0;
@@ -1083,18 +1002,6 @@
     height: 30px;
     margin-left: 25px;
   }
-  .ring-sculpture {
-    width: 180px;
-    height: 170px;
-    right: -5%;
-    bottom: 110px;
-  }
-  .turn-rings {
-    right: 0;
-    bottom: 100px;
-    font-size: 8px;
-    min-height: 38px;
-  }
   .stage-guide {
     top: 16px;
     left: 0;
@@ -1210,11 +1117,6 @@
   .memory-stage {
     min-height: 535px;
   }
-  .ring-sculpture {
-    bottom: 110px;
-    width: 165px;
-    height: 155px;
-  }
   .photo-world {
     top: 42px;
   }
@@ -1273,15 +1175,9 @@ html[data-motion="off"] .depth-edition .journal-image:focus-visible {
 .memory-note {
   color: #795544;
 }
-.ring-sculpture {
-  bottom: 185px;
-}
 @media (min-width: 1700px) {
   .photo-world {
     max-width: 430px;
-  }
-  .ring-sculpture {
-    bottom: 205px;
   }
 }
 @media (max-width: 1100px) {
@@ -1298,9 +1194,6 @@ html[data-motion="off"] .depth-edition .journal-image:focus-visible {
     width: 51%;
     max-width: 330px;
   }
-  .ring-sculpture {
-    bottom: 190px;
-  }
 }
 @media (max-width: 550px) {
   .memory-stage {
@@ -1314,14 +1207,6 @@ html[data-motion="off"] .depth-edition .journal-image:focus-visible {
   }
   .memory-note {
     display: none;
-  }
-  .ring-sculpture {
-    top: 180px;
-    bottom: auto;
-  }
-  .turn-rings {
-    top: 410px;
-    bottom: auto;
   }
   .mood-buttons {
     display: grid;
@@ -1356,14 +1241,6 @@ html[data-motion="off"] .depth-edition .journal-image:focus-visible {
   .memory-stage {
     min-height: 565px;
   }
-  .ring-sculpture {
-    top: 170px;
-    width: 160px;
-    height: 150px;
-  }
-  .turn-rings {
-    top: 385px;
-  }
   .magic-button {
     font-size: 10px;
     padding-inline: 15px;
@@ -1386,11 +1263,39 @@ html[data-motion="off"] .depth-edition .journal-image:focus-visible {
   .memory-note {
     display: none;
   }
-  .ring-sculpture {
-    top: 200px;
-    bottom: auto;
-    right: -30px;
-    width: 185px;
-    height: 180px;
-  }
+}
+
+/* A gold-edged, circular film print resting against the photograph. */
+.memory-stage .ring-sculpture {
+  position: absolute;
+  z-index: 5;
+  pointer-events:none;
+  width: 45%;
+  aspect-ratio: 1;
+  right: -15%;
+  bottom: 16%;
+  transform: translateZ(65px);
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #926328, #ffeac1 25%, #ad8145 52%, #ffedc6 76%, #8a5b23);
+  box-shadow: 0 16px 30px -12px #492a1166, 0 3px 6px #492a111a;
+}
+#ring-film {
+  pointer-events:none;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  background:#211c17 url("assets/media/rings.webp") center/cover;
+}
+@media(max-width:1100px){
+ .memory-stage .ring-sculpture {right:-11%;width:41%}
+}
+@media(max-width:760px){
+ .memory-stage .ring-sculpture {right:-21%;width:48%}
+}
+@media(max-width:550px){
+ .photo-world {max-width:280px;left:50%;margin-left:max(-36.5%,-140px)}
+ .memory-stage .ring-sculpture {right:-14%;width:43%;padding:3px}
 }

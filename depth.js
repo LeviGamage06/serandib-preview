@@ -28,58 +28,20 @@
         { duration: 950, delay: i * 100, easing: "cubic-bezier(.22,1,.36,1)" },
       ),
     );
-  let rings = null,
-    loadPromise = null,
-    visible = true,
-    turns = 0,
-    pendingTurns = 0,
-    loadVersion = 0;
-  const sculpture = document.getElementById("ring-sculpture");
-  const ringButton = document.getElementById("turn-rings");
-  const canvas = document.getElementById("ring-canvas");
-  const fallbackState = (state) => {
-    if (sculpture)
-      sculpture.dataset.renderer = state === "webgl" ? "webgl" : "illustration";
-  };
-  function loadRings() {
-    if (loadPromise || !canvas) return loadPromise;
-    let context;
-    try {
-      context = canvas.getContext("webgl2", {
-        alpha: true,
-        antialias: true,
-        powerPreference: "low-power",
+  const film = document.getElementById("ring-film");
+  if (film) {
+    // Inline playback may be suspended while the tab is in the background.
+    const resumeFilm = () => {
+      if (film.error || document.hidden || !film.paused) return;
+      film.muted = true;
+      film.play().catch(() => {
+        // A browser may require a gesture. Keep the poster visible until then.
+        document.addEventListener("pointerdown", resumeFilm, { once: true });
       });
-    } catch {
-      context = null;
-    }
-    if (!context) {
-      sculpture.dataset.graphicsError = "WebGL2Unavailable";
-      pendingTurns = 0;
-      return Promise.resolve();
-    }
-    const version = ++loadVersion;
-    loadPromise = import("./depth-rings.js")
-      .then((module) => {
-        if (version !== loadVersion) return;
-        // A failed or unavailable WebGL context leaves the complete illustration intact.
-        rings = module.createRingSculpture(canvas, {
-          onState: fallbackState,
-          context,
-        });
-        rings.setMotion(moving());
-        rings.setVisible(visible);
-        while (pendingTurns > 0) {
-          rings.rotate();
-          pendingTurns--;
-        }
-      })
-      .catch((error) => {
-        fallbackState("illustration");
-        sculpture.dataset.graphicsError = error.name;
-        loadPromise = null;
-      });
-    return loadPromise;
+    };
+    resumeFilm();
+    document.addEventListener("visibilitychange", resumeFilm);
+    window.addEventListener("pageshow", resumeFilm);
   }
   if (stage) {
     const moods = {
@@ -170,36 +132,6 @@
         }
       });
     });
-    ringButton.addEventListener("click", () => {
-      turns++;
-      sculpture.style.setProperty("--ring-turn", turns * 45 + "deg");
-      sculpture.dataset.turns = String(turns);
-      if (rings) rings.rotate();
-      else {
-        pendingTurns++;
-        loadRings();
-      }
-    });
-    const heroVisibility = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0].isIntersecting;
-        rings?.setVisible(visible);
-      },
-      { rootMargin: "80px" },
-    );
-    heroVisibility.observe(stage);
-    // The static photographic cover paints first; 3D is deferred and uses local files only.
-    const begin = () => {
-      if (moving() && !navigator.connection?.saveData && fine.matches)
-        loadRings();
-    };
-    const idle = () => {
-      if ("requestIdleCallback" in window)
-        requestIdleCallback(begin, { timeout: 2200 });
-      else setTimeout(begin, 800);
-    };
-    if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, { once: true });
   }
   const surfaces = [
     ...document.querySelectorAll("[data-depth-surface],.service-grid article"),
@@ -213,7 +145,6 @@
       el.style.setProperty("--my", y.toFixed(3));
       el.style.setProperty("--tx", x.toFixed(3));
       el.style.setProperty("--ty", y.toFixed(3));
-      if (el === stage?.querySelector(".photo-world")) rings?.pointer(x, y);
     }
     pending.clear();
   }
@@ -225,7 +156,6 @@
       for (const key of ["--mx", "--my", "--tx", "--ty"])
         el.style.removeProperty(key);
     });
-    rings?.pointer(0, 0);
   }
   for (const el of surfaces) {
     el.addEventListener(
@@ -252,7 +182,6 @@
     });
   }
   function sync() {
-    rings?.setMotion(moving());
     if (!moving()) {
       for (const a of liveAnimations) a.cancel();
       liveAnimations.clear();
@@ -267,12 +196,9 @@
   fine.addEventListener("change", reset);
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("pagehide", () => {
-    sync();
     reset();
-    rings?.setVisible(false);
   });
   window.addEventListener("pageshow", () => {
-    rings?.setVisible(visible);
     sync();
   });
 })();

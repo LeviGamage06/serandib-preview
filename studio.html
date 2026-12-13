@@ -34,8 +34,7 @@
     <noscript
       ><style>
         .depth-edition .menu,
-        .mood-buttons,
-        .turn-rings {
+        .mood-buttons {
           display: none !important;
         }
         .depth-edition > header {
@@ -256,51 +255,23 @@
                 />
               </svg>
             </div>
+            <div class="ring-sculpture" id="ring-sculpture">
+              <video
+                id="ring-film"
+                width="270"
+                height="270"
+                muted
+                loop
+                playsinline
+                autoplay
+                preload="auto"
+                poster="assets/media/rings.webp"
+                src="assets/media/rings.mp4"
+                aria-hidden="true"
+                disablepictureinpicture
+              ></video>
+            </div>
           </div>
-          <div
-            class="ring-sculpture"
-            id="ring-sculpture"
-            data-renderer="illustration"
-            aria-hidden="true"
-          >
-            <svg class="ring-fallback" viewBox="0 0 300 250" fill="none">
-              <defs>
-                <linearGradient id="ring-gold">
-                  <stop stop-color="#8b5e32" />
-                  <stop offset=".25" stop-color="#f6ddad" />
-                  <stop offset=".5" stop-color="#b88d53" />
-                  <stop offset=".8" stop-color="#f3d8a4" />
-                  <stop offset="1" stop-color="#8b5e32" />
-                </linearGradient>
-              </defs>
-              <ellipse
-                cx="118"
-                cy="125"
-                rx="73"
-                ry="78"
-                transform="rotate(-29 118 125)"
-                stroke="url(#ring-gold)"
-                stroke-width="12"
-              />
-              <ellipse
-                cx="190"
-                cy="140"
-                rx="56"
-                ry="82"
-                transform="rotate(32 190 140)"
-                stroke="url(#ring-gold)"
-                stroke-width="10"
-              /></svg
-            ><canvas id="ring-canvas" tabindex="-1"></canvas>
-          </div>
-          <button
-            class="turn-rings"
-            id="turn-rings"
-            type="button"
-            aria-label="Turn the decorative wedding rings"
-          >
-            <span aria-hidden="true">⟳</span> Turn the rings
-          </button>
           <div class="mood-controls">
             <div class="mood-heading">
               <span>EXPLORE A FEELING</span

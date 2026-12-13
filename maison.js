@@ -172,11 +172,8 @@
         return;
       }
       const budget = brief.elements.custom_budget.value;
-      const text = document.documentElement.lang === 'si'
-        ? "මගේ ඇරයුමට අවශ්‍ය දේ: " + features.map(f => window.serandibSI[f] || f).join(", ")
-          + (budget ? ". අයවැය LKR " + Number(budget).toLocaleString("en-LK") : "")
-          + ". කරුණාකර තේරීම් හා මිල දන්වන්න."
-        : "My custom invitation brief: " +
+      const text =
+        "My custom invitation brief: " +
         features.join(", ") +
         (budget
           ? ". Preferred budget: LKR " + Number(budget).toLocaleString("en-LK")

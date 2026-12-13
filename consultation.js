@@ -66,18 +66,12 @@ window.addEventListener('hashchange', () => location.reload());
     sending = false;
     sendButton.disabled = false;
     sendButton.textContent = 'Send enquiry';
-    if (status.textContent.startsWith('Continuing to') || status.textContent.startsWith('යැවීමේ සේවාව')) status.textContent = 'If your previous submission did not finish, you can try again or contact us below.';
+    if (status.textContent.startsWith('Continuing to')) status.textContent = 'If your previous submission did not finish, you can try again or contact us below.';
   });
   function draft(channel) {
     if (!valid()) return;
     const b = Object.fromEntries(new FormData(form));
-    const lines = document.documentElement.lang === 'si' ? [
-      'ආයුබෝවන් චාමි සහ ලෙවි, අපේ මංගල උත්සවය ගැන කතා කරන්න කැමතියි.',
-      'නම්: ' + b.names, 'ඊමේල්: ' + b.email, 'දුරකථන: ' + (b.phone || '—'),
-      'දිනය: ' + (b.date || '—'), 'ස්ථානය: ' + (b.location || '—'),
-      'අමුත්තන්: ' + (b.guests || '—'), 'සේවය: ' + form.elements.service.selectedOptions[0].text,
-      'භාෂාව: ' + form.elements.language.selectedOptions[0].text, b.vision || ''
-    ] : ['Hello Chami & Levi, we would love to discuss our wedding.',
+    const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',
       `Names: ${b.names}`, `Email: ${b.email}`, `Phone / WhatsApp: ${b.phone || 'Not provided'}`,
       `Date: ${b.date || 'Still deciding'}`, `Location: ${b.location || 'Open to ideas'}`,
       `Guests: ${b.guests || 'Still deciding'}`, `Support: ${b.service}`,

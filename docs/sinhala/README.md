@@ -1,3 +1,5 @@
+> Historical screenshots and results. Only Digital Invitations now supports switching languages. See [current tests](../BILINGUAL-QA.md).
+
 # Sinhala layout and language review
 
 13 December 2026 · Serandib Wedding Planning

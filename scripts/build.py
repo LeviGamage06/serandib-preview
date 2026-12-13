@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from html import escape
 import argparse
+import hashlib
 import shutil
 import re
 
@@ -30,8 +31,10 @@ shutil.copytree(ROOT / 'assets', out / 'assets', ignore=shutil.ignore_patterns('
 if (ROOT / 'CNAME').is_file():
     shutil.copy2(ROOT / 'CNAME', out / 'CNAME')
 public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'privacy.html', 'invitations.html', 'studio.html']
+# Invalidate cached responsive styles on every page only when the CSS changes.
+layout_version = hashlib.sha256((out / 'arrival-brand.css').read_bytes()).hexdigest()[:12]
 for path in out.glob('*.html'):
-    content = path.read_text()
+    content = path.read_text().replace('href="arrival-brand.css"', f'href="arrival-brand.css?v={layout_version}"')
     if path.name == 'invitations.html' and args.invitation_base_url:
         invitation_base = args.invitation_base_url.rstrip('/') + '/'
         invite_url = urlsplit(invitation_base)

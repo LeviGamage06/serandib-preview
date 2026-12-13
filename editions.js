@@ -22,7 +22,12 @@
     if (quoted || !header.every((key,i) => rows[0]?.[i] === key)) throw Error('Invalid publishing header');
     return rows.slice(1);
   }
+  // Date-only ends include the whole final day in Sri Lanka (UTC+05:30).
+  function dateOnly(value) {
+    return /^\d{4}([.-])\d\d\1\d\d$/.test(value);
+  }
   function localTime(value) {
+    if (dateOnly(value)) value=value.replaceAll('.','-')+' 00:00';
     if (!/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
     const date = Date.parse(value.replace(' ','T')+':00+05:30');
     if (!Number.isFinite(date) || new Date(date+19800000).toISOString().slice(0,16).replace('T',' ') !== value) return NaN;
@@ -46,9 +51,9 @@
       if (title.length>100 || copy.length>550) continue;
       if (type==='Testimonial' && key==='Home' && title && copy) letters.push({title,copy,image});
       if (type!=='Offer' || !packages.includes(key) || !title || !/^\d{1,3}(\.\d{0,2})?$/.test(rate) ||
-        !['YES','NO'].includes(clock) || !['YES','NO'].includes(home) || +rate<1 || +rate>100 || copy.length>220) continue;
-      const from=localTime(start), until=localTime(end);
-      if (from<until) offers.push({key,title,rate:+rate,from,until,end,clock:clock==='YES',home:home==='YES',image,copy});
+        !['','YES','NO'].includes(clock) || !['YES','NO'].includes(home) || +rate<1 || +rate>100 || copy.length>220) continue;
+      const from=localTime(start), until=localTime(end)+(dateOnly(end)?86400000:0);
+      if (from<until) offers.push({key,title,rate:+rate,from,until,end,clock:clock!=='NO',home:home==='YES',image,copy});
     }
     return {offers,letters,images};
   }
@@ -195,8 +200,9 @@
     if(large)box.append(el('h3','',o.title));
     if(o.copy)box.append(el('p','',o.copy));
     const deadline=new Intl.DateTimeFormat(si?'si-LK':'en-GB',{
-      timeZone:'Asia/Colombo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'
-    }).format(o.until);
+      timeZone:'Asia/Colombo',year:'numeric',month:'short',day:'numeric',
+      ...(dateOnly(o.end)?{}:{hour:'2-digit',minute:'2-digit'})
+    }).format(o.until-(dateOnly(o.end)?1:0));
     box.append(el('small','',(si?'අවසන් වන්නේ ':'Ends ')+deadline+' · '+(si?'ශ්‍රී ලංකා වේලාව':'Sri Lanka time')));
     if(o.clock){
       const timer=el('time','edition-time');

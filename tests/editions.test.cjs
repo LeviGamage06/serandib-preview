@@ -37,7 +37,7 @@ test('Google Sheets number formats and required switches',()=>{
   const data=read(header+row.replace(',10,',','+raw+','));
   assert.equal(data.offers[0].rate,Number(raw));
  }
- for (const sw of ['YES,','NO,MAYBE',',YES'])assert.equal(read(header+row.replace('YES,NO',sw)).offers.length,0);
+ for (const sw of ['YES,','NO,MAYBE','MAYBE,YES'])assert.equal(read(header+row.replace('YES,NO',sw)).offers.length,0);
 });
 test('the first matching campaign wins until expiration, with independent clocks and ads',()=>{
  const data=read(header+row+'\n'+row.replace(',10,',',25,').replace('2028-02-29','2028-03-01').replace('YES,NO','NO,YES'));
@@ -45,4 +45,16 @@ test('the first matching campaign wins until expiration, with independent clocks
  assert.equal(active(data.offers,at-1)[0].rate,10);
  const after=active(data.offers,at)[0];
  assert.equal(after.rate,25);assert.equal(after.home,true);assert.equal(after.clock,false);
+});
+test('date-only offers run through the final day and count down by default',()=>{
+ const scheduled=(s,e)=>read(header+row.replace('2028-02-01 00:00,2028-02-29 12:30,YES',s+','+e+',')).offers;
+ const start=Date.parse('2026-12-13T18:30:00Z'),end=Date.parse('2026-12-14T18:30:00Z');
+ for(const date of ['2026.12.14','2026-12-14']){
+   const offers=scheduled(date,date);
+   assert.equal(offers[0].clock,true);
+   for(const [time,n] of [[start-1,0],[start,1],[end-1,1],[end,0]])assert.equal(active(offers,time).length,n);
+ }
+ assert.equal(scheduled('2028-02-28','2028-02-29')[0].until,Date.parse('2028-02-29T18:30:00Z'));
+ assert.equal(scheduled('2026-12-31','2027-01-01')[0].until,Date.parse('2027-01-01T18:30:00Z'));
+ for(const e of ['','2026-12-12','2027-02-29','2026.12-14'])assert.equal(scheduled('2026-12-14',e).length,0);
 });

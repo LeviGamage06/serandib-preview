@@ -88,9 +88,19 @@
     >
     <link rel="stylesheet" href="brand-system.css?v=20261212-remove-dance" />
     <meta property="og:site_name" content="Serandib Wedding Planning" />
+    <link rel="stylesheet" href="language.css">
+    <script>
+      try {
+        if (!sessionStorage.getItem('serandib.arrived')) {
+          document.documentElement.classList.add('arriving');
+          sessionStorage.setItem('serandib.arrived','1');
+        }
+      } catch {}
+    </script>
   </head>
   <body class="platform-page maison-edition page-privacy">
     <a class="skip" href="#main">Skip to content</a>
+    <div id="unveil" aria-hidden="true"><img src="assets/brand/serandib-wordmark-navy.svg" alt=""></div>
     <header>
       <a
         class="brand"
@@ -102,7 +112,10 @@
           width="300"
           height="100"
           alt="Serandib Wedding Planning" /></a
-      ><button class="menu" aria-expanded="false" aria-controls="nav">
+      ><div id="languages" translate="no" hidden role="group" aria-label="Language · භාෂාව">
+        <button type="button" lang="en" aria-label="English">EN</button>
+        <button type="button" lang="si">සිංහල</button>
+      </div><button class="menu" aria-expanded="false" aria-controls="nav">
         Menu
       </button>
       <nav id="nav" aria-label="Main navigation">
@@ -129,14 +142,7 @@
       <article class="content-width reading">
         <h2>When you enquire</h2>
         <p>
-          When you select Send enquiry, your names, email address, optional
-          phone number, wedding preferences, consent and any attached shortlist
-          are sent to FormSubmit, which processes the form and emails it to
-          serandib.enquiries@gmail.com. FormSubmit may ask you to complete a
-          spam-prevention check. We use your enquiry to respond and discuss your
-          wedding. Contact details are not saved in this website’s browser
-          storage. FormSubmit says it retains submissions for 30 days; enquiry
-          emails are also held in our mailbox. See
+          When you select Send enquiry, FormSubmit processes your names, email, phone, wedding details, consent and shortlist and emails them to serandib.enquiries@gmail.com and levi.quidedge@gmail.com. With JavaScript enabled, an Excel copy is included in the request. A spam check may be required. We use these details to respond and keep enquiries in our mailboxes. This site does not save contact details in browser storage. FormSubmit reports a 30-day submission retention period. See
           <a
             href="https://formsubmit.co/privacy.pdf"
             target="_blank"
@@ -151,7 +157,7 @@
         </p>
         <h2>Saved plans and shortlists</h2>
         <p>
-          Your motion preference, budget allocations, checklist progress and up
+          Your language and motion preferences, budget allocations, checklist progress and up
           to 30 saved shortlists are stored in this browser using local storage.
           They are not synced to an account. Clearing site data removes them. If
           storage is blocked, you can still use the tools, print your budget and
@@ -192,7 +198,7 @@
           To remove saved plans from your device, use the clear controls or
           clear this website’s browser data.
         </p>
-        <p class="small-note">Last updated 5 October 2026.</p>
+        <p class="small-note">Last updated 13 December 2026.</p>
       </article>
     </main>
     <footer>
@@ -243,5 +249,7 @@
     <script src="serandib.js" defer></script>
     <script src="depth.js" defer></script>
     <script src="maison.js?v=20261212-remove-dance" defer></script>
+    <script defer src="si.js"></script>
+    <script defer src="language.js"></script>
   </body>
 </html>

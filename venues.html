@@ -81,9 +81,19 @@
     >
     <link rel="stylesheet" href="brand-system.css?v=20261212-remove-dance" />
     <meta property="og:site_name" content="Serandib Wedding Planning" />
+    <link rel="stylesheet" href="language.css">
+    <script>
+      try {
+        if (!sessionStorage.getItem('serandib.arrived')) {
+          document.documentElement.classList.add('arriving');
+          sessionStorage.setItem('serandib.arrived','1');
+        }
+      } catch {}
+    </script>
   </head>
   <body class="venue-page maison-edition page-venues">
     <a class="skip" href="#finder">Skip to venue finder</a>
+    <div id="unveil" aria-hidden="true"><img src="assets/brand/serandib-wordmark-navy.svg" alt=""></div>
     <header>
       <a
         class="brand"
@@ -95,7 +105,10 @@
           width="300"
           height="100"
           alt="Serandib Wedding Planning" /></a
-      ><button class="menu" aria-expanded="false" aria-controls="nav">
+      ><div id="languages" translate="no" hidden role="group" aria-label="Language · භාෂාව">
+        <button type="button" lang="en" aria-label="English">EN</button>
+        <button type="button" lang="si">සිංහල</button>
+      </div><button class="menu" aria-expanded="false" aria-controls="nav">
         Menu
       </button>
       <nav id="nav" aria-label="Main navigation">
@@ -405,5 +418,7 @@
     <script src="serandib.js" defer></script>
     <script src="depth.js" defer></script>
     <script src="maison.js?v=20261212-remove-dance" defer></script>
+    <script defer src="si.js"></script>
+    <script defer src="language.js"></script>
   </body>
 </html>

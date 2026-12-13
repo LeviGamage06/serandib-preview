@@ -1,0 +1,31 @@
+#languages:not([hidden]) {display:flex; align-items:center; border:1px solid #b5c3c4; border-radius:32px; padding:2px; background:#fffdf9; flex:none; margin-left:auto; margin-right:1.5vw}
+#languages button {font:500 12px/1.6 Inter,'Noto Serif Sinhala',sans-serif; letter-spacing:normal; text-transform:none; padding:0 10px; min-height:36px; min-width:39px; cursor:pointer; border:none; color:#073346; background:transparent; border-radius:32px}
+#languages button[aria-pressed=true] {background:#073346;color:#fff}
+#languages button:focus-visible {outline:2px solid #a06633; outline-offset:3px}
+@media(max-width:500px){
+ .maison-edition>header {padding-inline:3vw;gap:1vw}
+ .maison-edition>header .brand {min-width:0; width:35vw}
+ .maison-edition>header .menu {padding:4px; font-size:12px}
+ #languages button {padding:0 7px}
+}
+html[lang=si] body :is(h1,h2,h3,h4,p,a,span,em,li,button,label,summary,small,strong,th,td,select,input,textarea,legend,output,div,option,figure,figcaption,blockquote):not(#languages *) {
+ letter-spacing:normal!important; line-height:1.75!important; font-family:Inter,'Noto Serif Sinhala',sans-serif!important; font-style:normal!important; overflow-wrap:anywhere;
+}
+html[lang=si] body :is(h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *) {
+ font-family:'Noto Serif Sinhala',serif!important;line-height:1.5!important;font-weight:400!important;
+}
+html[lang=si] .maison-edition h1 {font-size:clamp(30px,5vw,82px)!important}
+html[lang=si] .maison-edition h2 {font-size:clamp(24px,3.4vw,60px)!important}
+html[lang=si] .maison-edition h3 {font-size:clamp(20px,2vw,36px)!important}
+html[lang=si] .maison-edition h1 :is(span,em),html[lang=si] .maison-edition h2 :is(span,em){font-size:inherit!important}
+html[lang=si] .maison-edition :is(nav a,.eyebrow,label,.button,.small-note) {font-size:13px!important}
+html[lang=si] .maison-edition >header nav {gap:1.1vw}
+#unveil {display:none}
+@media screen and (prefers-reduced-motion:no-preference){
+ html.arriving:not([data-motion=off]) #unveil {position:fixed; inset:0; background:#f7f5f0; z-index:10000;pointer-events:none;display:grid;place-items:center;animation:open-curtain .55s .95s cubic-bezier(.65,0,.35,1) both}
+ #unveil img {width:min(66vw,390px);animation:inscribe 1s ease-out both}
+ #unveil:after {content:""; position:absolute; top:calc(50% + min(12vw,75px));width:min(52vw,310px);height:1px;background:#b38c58;animation:rule 1s ease both}
+}
+@keyframes inscribe {from{opacity:0;transform:translateY(12px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes rule {from{transform:scaleX(0)}}
+@keyframes open-curtain {to{opacity:0;visibility:hidden;transform:translateY(-5%)}}

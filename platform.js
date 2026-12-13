@@ -31,7 +31,9 @@
     const s = payload.settings;
     if (!s || typeof s.city !== 'string' || !s.city.trim() || s.city.length > 100 || !Number.isInteger(s.year) || s.year < 2027 || s.year > 2030 || !Number.isInteger(s.guests) || s.guests < 1 || s.guests > 10000 || !Number.isFinite(s.budget) || s.budget <= 0 || s.budget > 1e9 || !Number.isFinite(s.reserve) || s.reserve < 0 || s.reserve > s.budget || typeof s.date !== 'string' || (s.date && (!/^\d{4}-\d{2}-\d{2}$/.test(s.date) || !Number.isFinite(Date.parse(s.date)) || new Date(s.date).toISOString().slice(0,10) !== s.date || Number(s.date.slice(0,4)) !== s.year))) throw new Error('This shortlist contains invalid search details.');
     // Explicit allowlist: never put contact details in share links.
-    return {v:1, ids, settings:{city:s.city.trim(), year:s.year, guests:s.guests, budget:s.budget, reserve:s.reserve, date:s.date, allowSpecialDays:s.allowSpecialDays === true, setting:['indoor','outdoor'].includes(s.setting)?s.setting:'', facility:['parking','accommodation','accessible','ceremony'].includes(s.facility)?s.facility:'', sort:s.sort==='name'?'name':'price'}};
+    return {v:1, ids, settings:{city:s.city.trim(),
+      province:typeof s.province==='string'?s.province.slice(0,40):'',
+      district:typeof s.district==='string'?s.district.slice(0,40):'', year:s.year, guests:s.guests, budget:s.budget, reserve:s.reserve, date:s.date, allowSpecialDays:s.allowSpecialDays === true, setting:['indoor','outdoor'].includes(s.setting)?s.setting:'', facility:['parking','accommodation','accessible','ceremony'].includes(s.facility)?s.facility:'', sort:s.sort==='name'?'name':'price'}};
   }
   function encode(payload) {
     const bytes = new TextEncoder().encode(JSON.stringify(normalize(payload)));

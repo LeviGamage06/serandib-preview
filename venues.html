@@ -136,16 +136,25 @@
       </div>
       <section class="finder-shell" id="finder" aria-label="Venue finder">
         <form id="venue-filters" novalidate>
+          <div class="region-fields">
+            <label>Province<select id="province" name="province"><option value="">All provinces</option></select></label>
+            <label>District<select id="district" name="district"><option value="">All districts</option></select></label>
+            <label>Wedding setting<select id="venue-setting" name="setting">
+              <option value="">Any setting</option>
+              <option value="indoor">Indoor</option>
+              <option value="outdoor">Outdoor</option>
+            </select></label>
+          </div>
+          <p id="coverage-note" class="filter-helper" role="status"></p>
           <div class="filter-grid">
             <label for="city"
               >Wedding city or town<input
                 id="city"
                 name="city"
                 list="city-options"
-                value="Colombo"
+                value="All Sri Lanka"
                 maxlength="100"
                 autocomplete="off"
-                required
                 aria-describedby="city-help" /><datalist
                 id="city-options"
               ></datalist></label
@@ -204,12 +213,6 @@
             </div>
             <div class="extra-preferences">
               <label
-                >Venue setting mentioned in source<select id="venue-setting">
-                  <option value="">Any setting</option>
-                  <option value="indoor">Indoor / ballroom</option>
-                  <option value="outdoor">Outdoor / garden / beach</option>
-                </select></label
-              ><label
                 >Required facility<select id="venue-facility">
                   <option value="">No facility filter</option>
                   <option value="parking">Verified parking</option>
@@ -226,10 +229,8 @@
             </div>
           </details>
           <p class="filter-helper" id="city-help">
-            Choose a suggested location, type any Sri Lankan city or town, or
-            choose “All Sri Lanka” to browse the directory. Nearby towns are
-            listed separately. Setting filters use published descriptions;
-            missing features are not assumed. Facility filters only match
+            Leave the town blank to search your whole area. Select all provinces and districts to browse nationwide. Nearby towns are
+            listed separately. A setting filter shows prices only when the package covers that setting. Other venues require a quote. Facility filters only match
             details explicitly verified in a venue record.
           </p>
           <p class="filter-helper">

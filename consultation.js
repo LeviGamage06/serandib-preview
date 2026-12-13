@@ -17,7 +17,7 @@ window.addEventListener('hashchange', () => location.reload());
     if (shortlist) {
       const s = shortlist.settings;
       form.elements.service.value = 'Venue shortlisting';
-      form.elements.location.value = s.city;
+      form.elements.location.value = [s.city==='All Sri Lanka' && (s.province||s.district)?'':s.city,s.district,s.province,s.setting].filter(Boolean).join(' · ');
       form.elements.guests.value = s.guests;
       form.elements.date.value = s.date || String(s.year);
       const names = shortlist.ids.map(id => {

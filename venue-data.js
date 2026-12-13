@@ -12,7 +12,13 @@
       "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "radisson",
@@ -38,7 +44,9 @@
             "The hotel gives an end date only. Coverage begins on our verification date."
           ],
           "taxNote": "10% service included in subtotal; government taxes are additional and not yet calculated.",
-          "validFrom": "2026-12-13"
+          "validFrom": "2026-12-13",
+          "setting": "unspecified",
+          "settingLabel": "Hotel rate · confirm the room with Radisson"
         },
         {
           "id": "radisson-emerald",
@@ -56,7 +64,9 @@
             "The hotel gives an end date only. Coverage begins on our verification date."
           ],
           "taxNote": "10% service included in subtotal; government taxes are additional and not yet calculated.",
-          "validFrom": "2026-12-13"
+          "validFrom": "2026-12-13",
+          "setting": "unspecified",
+          "settingLabel": "Hotel rate · confirm the room with Radisson"
         },
         {
           "id": "radisson-diamond",
@@ -74,17 +84,24 @@
             "The hotel gives an end date only. Coverage begins on our verification date."
           ],
           "taxNote": "10% service included in subtotal; government taxes are additional and not yet calculated.",
-          "validFrom": "2026-12-13"
+          "validFrom": "2026-12-13",
+          "setting": "unspecified",
+          "settingLabel": "Hotel rate · confirm the room with Radisson"
         }
       ],
       "maxGuests": null,
-      "quoteReason": null
+      "quoteReason": null,
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "galle-face",
       "name": "Galle Face Hotel",
       "city": "Colombo",
-      "description": "The Jubilee and Grand ballrooms on the Colombo seafront.",
+      "description": "Jubilee and Grand ballrooms. The outdoor Chequerboard requires a separate quote.",
       "source": "https://gallefacehotel.com/weddings/wedding-packages/",
       "checkedAt": "2026-12-13",
       "packages": [
@@ -100,9 +117,12 @@
             "Suite stay with breakfast, subject to package terms"
           ],
           "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
+            "Capacity depends on seating. Jubilee holds up to 200 and Grand up to 280. Selected benefits require 150 guests in Jubilee or 250 in Grand. Check the minimum for your event."
           ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
+          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel.",
+          "setting": "indoor",
+          "maxGuests": 280,
+          "settingLabel": "Indoor · Jubilee / Grand Ballroom"
         },
         {
           "id": "gfh-2027-16900",
@@ -116,9 +136,12 @@
             "Suite stay with breakfast, subject to package terms"
           ],
           "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
+            "Capacity depends on seating. Jubilee holds up to 200 and Grand up to 280. Selected benefits require 150 guests in Jubilee or 250 in Grand. Check the minimum for your event."
           ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
+          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel.",
+          "setting": "indoor",
+          "maxGuests": 280,
+          "settingLabel": "Indoor · Jubilee / Grand Ballroom"
         },
         {
           "id": "gfh-2027-20900",
@@ -132,10 +155,20 @@
             "Suite stay with breakfast, subject to package terms"
           ],
           "conditions": [
-            "Selected benefits require 150 guests in the Jubilee Ballroom or 250 in the Grand Ballroom. Check the minimum for your event."
+            "Capacity depends on seating. Jubilee holds up to 200 and Grand up to 280. Selected benefits require 150 guests in Jubilee or 250 in Grand. Check the minimum for your event."
           ],
-          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel."
+          "taxNote": "Net price per guest. Confirm optional extras, room charges and any changes with the hotel.",
+          "setting": "indoor",
+          "maxGuests": 280,
+          "settingLabel": "Indoor · Jubilee / Grand Ballroom"
         }
+      ],
+      "district": "Colombo",
+      "province": "Western",
+      "outdoorSource": "https://gallefacehotel.com/weddings/chequerboard/",
+      "settings": [
+        "indoor",
+        "outdoor"
       ]
     },
     {
@@ -144,10 +177,15 @@
       "city": "Colombo",
       "source": "https://www.hilton.com/en-gb/hotels/colhitw-hilton-colombo/events/",
       "description": "Ballroom and other event spaces in central Colombo.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "ramada",
@@ -155,10 +193,15 @@
       "city": "Colombo",
       "source": "https://www.ramadacolombo.com/banquets/",
       "description": "The Liberty Ballroom and other banquet spaces.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "itc",
@@ -166,10 +209,16 @@
       "city": "Colombo",
       "source": "https://www.marriott.com/en-us/hotels/cmblc-itc-ratnadipa-a-luxury-collection-hotel-colombo/events/",
       "description": "Sangam Ballroom and Panorama Deck; banquet layouts up to 800 and 450 respectively.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": 800,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "sheraton",
@@ -177,10 +226,15 @@
       "city": "Colombo",
       "source": "https://www.marriott.com/en-us/hotels/cmbsi-sheraton-colombo-hotel/events/",
       "description": "Emerald ballroom, with a published banquet capacity of 140.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": 140,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "thilanka",
@@ -188,10 +242,16 @@
       "city": "Kandy",
       "source": "https://www.thilankahotel.com/wedding",
       "description": "Indoor banquet spaces and a mountain-view lawn. Venue selection affects the final total.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kandy",
+      "province": "Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "mahaweli",
@@ -199,21 +259,32 @@
       "city": "Kandy",
       "source": "https://www.mahaweli.com/events/weddings/",
       "description": "Banquet, garden and riverside settings; local wedding options include ceremony elements and catering.",
-      "checkedAt": "2026-10-02",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kandy",
+      "province": "Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "jetwing-blue",
       "name": "Jetwing Blue",
       "city": "Negombo",
       "source": "https://www.jetwinghotels.com/jetwingblue/weddings/",
-      "description": "Beach ceremonies and a ballroom for up to 500 guests.",
-      "checkedAt": "2026-10-02",
+      "description": "Ballroom, beach and garden weddings. Confirm capacity for your chosen layout.",
+      "checkedAt": "2026-12-13",
       "packages": [],
-      "maxGuests": 500,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Gampaha",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "laya",
@@ -224,7 +295,13 @@
       "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kalutara",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "waters-edge",
@@ -232,21 +309,16 @@
       "city": "Battaramulla",
       "source": "https://www.watersedge.lk/wedding/",
       "description": "Indoor halls and waterside outdoor wedding spaces.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
-    },
-    {
-      "id": "gnanam",
-      "name": "Gnanam Hotel",
-      "city": "Jaffna",
-      "source": "https://gnanams.com/",
-      "description": "Hotel with wedding and celebration facilities in Jaffna.",
-      "checkedAt": "2026-10-03",
-      "packages": [],
-      "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Colombo",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "chelva",
@@ -254,10 +326,13 @@
       "city": "Jaffna",
       "source": "https://www.chelvamahal.com/",
       "description": "Dedicated wedding and reception venue in Jaffna.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Jaffna",
+      "province": "Northern",
+      "settings": []
     },
     {
       "id": "green-grass",
@@ -265,10 +340,15 @@
       "city": "Jaffna",
       "source": "https://greengrass.lk/sangilian-hall/",
       "description": "A hall for wedding ceremonies and receptions.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Jaffna",
+      "province": "Northern",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "fox-jaffna",
@@ -276,10 +356,16 @@
       "city": "Kokkuvil",
       "source": "https://www.foxresorts.com/fox-jaffna/private-events/",
       "description": "Private celebrations in Kokkuvil, in the Jaffna area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Jaffna",
+      "province": "Northern",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "fg-golden",
@@ -287,10 +373,15 @@
       "city": "Batticaloa",
       "source": "https://hotelfggoldenriver.lk/",
       "description": "Wedding hall and accommodation in Batticaloa.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Batticaloa",
+      "province": "Eastern",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "batti-beach",
@@ -298,21 +389,16 @@
       "city": "Batticaloa",
       "source": "https://www.batticaloabeachresort.com/",
       "description": "Indoor and outdoor function facilities in Kallady.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
-    },
-    {
-      "id": "trinco-blu",
-      "name": "Trinco Blu by Cinnamon",
-      "city": "Trincomalee",
-      "source": "https://www.cinnamonhotels.com/trinco-blu-by-cinnamon/meetings-events",
-      "description": "Beach and garden spaces for weddings and receptions.",
-      "checkedAt": "2026-10-03",
-      "packages": [],
-      "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Batticaloa",
+      "province": "Eastern",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "heritage-anura",
@@ -320,10 +406,16 @@
       "city": "Anuradhapura",
       "source": "https://heritagehotel.lk/BanquetHalls.html",
       "description": "Two ballrooms and garden settings for weddings.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Anuradhapura",
+      "province": "North Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "sooriya",
@@ -331,10 +423,15 @@
       "city": "Anuradhapura",
       "source": "https://sooriyawessagiriresort.com/",
       "description": "Two air-conditioned function halls for weddings and events.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Anuradhapura",
+      "province": "North Central",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "rajarata",
@@ -342,10 +439,15 @@
       "city": "Anuradhapura",
       "source": "https://rajaratahotel.lk/contact",
       "description": "Margosa Garden is an open-air venue for wedding celebrations.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Anuradhapura",
+      "province": "North Central",
+      "settings": [
+        "outdoor"
+      ]
     },
     {
       "id": "crown-badulla",
@@ -353,10 +455,15 @@
       "city": "Badulla",
       "source": "https://crownregencybadulla.com/",
       "description": "Golden Crown banquet hall and hotel accommodation.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Badulla",
+      "province": "Uva",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "heritage-badulla",
@@ -364,10 +471,15 @@
       "city": "Badulla",
       "source": "https://www.heritagebadulla.com/index.html",
       "description": "Banquet halls for weddings and homecoming celebrations.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Badulla",
+      "province": "Uva",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "kethumathee",
@@ -375,10 +487,15 @@
       "city": "Ratnapura",
       "source": "https://kethumatheehotel.lk/",
       "description": "Air-conditioned wedding banquet facilities near New Town.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Ratnapura",
+      "province": "Sabaragamuwa",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "grand-amanee",
@@ -386,10 +503,15 @@
       "city": "Ratnapura",
       "source": "https://grandamanee.com/",
       "description": "Amanee Grand Ballroom and Sapphire Hall for celebrations.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Ratnapura",
+      "province": "Sabaragamuwa",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "silver-ray",
@@ -397,10 +519,15 @@
       "city": "Lellopitiya",
       "source": "https://www.silverray.lk/",
       "description": "Cat’s Eye banquet halls in Lellopitiya, in the Ratnapura area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Ratnapura",
+      "province": "Sabaragamuwa",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "shans",
@@ -408,21 +535,15 @@
       "city": "Galigamuwa",
       "source": "https://hotelshans.lk/",
       "description": "Silver, Gold and Platinum wedding options in the Kegalle area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
-    },
-    {
-      "id": "kynrock",
-      "name": "Kynrock Airport Hotel",
-      "city": "Katunayake",
-      "source": "https://kynrockhotels.com/kynrock-katunayake/wedding",
-      "description": "Gold wedding package and customised celebration arrangements.",
-      "checkedAt": "2026-10-03",
-      "packages": [],
-      "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kegalle",
+      "province": "Sabaragamuwa",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "soba",
@@ -430,10 +551,15 @@
       "city": "Melsiripura",
       "source": "https://sobalanka.com/packages/wedding",
       "description": "Grand Ballroom wedding packages. Sapphire Ballroom is listed as under construction.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kurunegala",
+      "province": "North Western",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "ahas",
@@ -441,32 +567,32 @@
       "city": "Barandana",
       "source": "https://ahaspokunaholidayresort.com/wedding/",
       "description": "Wedding halls and gardens in Barandana, in the Kurunegala area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
-    },
-    {
-      "id": "sisila",
-      "name": "Sisila Inn Hotel",
-      "city": "Ambepussa",
-      "source": "https://sisilahotels.com/wedding",
-      "description": "Indoor wedding and event halls in Ambepussa.",
-      "checkedAt": "2026-10-03",
-      "packages": [],
-      "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kurunegala",
+      "province": "North Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "shangri-hamb",
       "name": "Shangri-La Hambantota",
       "city": "Hambantota",
       "source": "https://www.shangri-la.com/hambantota/shangrila/weddings-celebrations/event-spaces/",
-      "description": "Grand Ballroom and outdoor celebration spaces.",
-      "checkedAt": "2026-10-03",
+      "description": "Grand Ballroom at Shangri-La Hambantota.",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Hambantota",
+      "province": "Southern",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "jetwing-light",
@@ -474,10 +600,16 @@
       "city": "Galle",
       "source": "https://www.jetwinghotels.com/jetwinglighthouse/weddings/",
       "description": "Eddystone Hall and seaside wedding settings.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Galle",
+      "province": "Southern",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "jetwing-beach",
@@ -485,10 +617,15 @@
       "city": "Negombo",
       "source": "https://www.jetwinghotels.com/jetwingbeach/weddings/",
       "description": "Beachside wedding arrangements and outdoor celebrations.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Gampaha",
+      "province": "Western",
+      "settings": [
+        "outdoor"
+      ]
     },
     {
       "id": "kandalama",
@@ -496,10 +633,16 @@
       "city": "Dambulla",
       "source": "https://www.heritancehotels.com/kandalama/weddings/",
       "description": "Banquet, intimate and destination wedding options in the Kandalama area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Matale",
+      "province": "Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "taj-bentota",
@@ -507,10 +650,16 @@
       "city": "Bentota",
       "source": "https://www.tajhotels.com/en-in/hotels/taj-bentota-sri-lanka/meetings-and-event-venues",
       "description": "Seaside celebration settings and event spaces.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Galle",
+      "province": "Southern",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "anantara-kalutara",
@@ -518,10 +667,16 @@
       "city": "Kalutara",
       "source": "https://www.anantara.com/en/kalutara/weddings",
       "description": "Ballroom, garden and beach wedding settings.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Kalutara",
+      "province": "Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "anantara-tangalle",
@@ -529,10 +684,13 @@
       "city": "Tangalle",
       "source": "https://www.anantara.com/en/peace-haven-tangalle/weddings",
       "description": "Clifftop wedding celebrations at Peace Haven Bungalow.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Hambantota",
+      "province": "Southern",
+      "settings": []
     },
     {
       "id": "anantaya-chilaw",
@@ -540,10 +698,16 @@
       "city": "Chilaw",
       "source": "https://www.anantaya.lk/chilaw/weddings.html",
       "description": "Beach and indoor wedding spaces in the Chilaw area.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Puttalam",
+      "province": "North Western",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "anantaya-passikudah",
@@ -551,10 +715,16 @@
       "city": "Passikudah",
       "source": "https://www.anantaya.lk/passikudah/weddings.html",
       "description": "Beach ceremonies and indoor wedding celebrations.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Batticaloa",
+      "province": "Eastern",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "araliya-unawatuna",
@@ -562,21 +732,32 @@
       "city": "Unawatuna",
       "source": "https://www.araliyaresorts.com/araliya-beach-resort/weddings/",
       "description": "Empire and Araliya ballrooms with coastal views.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Galle",
+      "province": "Southern",
+      "settings": [
+        "indoor"
+      ]
     },
     {
       "id": "araliya-red",
       "name": "Araliya Red",
       "city": "Nuwara Eliya",
-      "source": "https://www.araliyaresorts.com/araliya-red/",
-      "description": "Wedding venues and catering in Nuwara Eliya.",
+      "source": "https://www.araliyaresorts.com/araliya-red/weddings/",
+      "description": "Victoria and Gregory ballrooms and outdoor wedding spaces.",
       "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Nuwara Eliya",
+      "province": "Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
     },
     {
       "id": "sudu-araliya",
@@ -584,10 +765,120 @@
       "city": "Polonnaruwa",
       "source": "https://www.araliyaresorts.com/hotel-sudu-araliya/weddings/",
       "description": "Lake View Hall and outdoor wedding spaces.",
-      "checkedAt": "2026-10-03",
+      "checkedAt": "2026-12-13",
       "packages": [],
       "maxGuests": null,
-      "quoteReason": "Request a dated quote from the hotel. No verified package price is on file for this period."
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting.",
+      "district": "Polonnaruwa",
+      "province": "North Central",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ]
+    },
+    {
+      "id": "marriott-weligama",
+      "name": "Weligama Bay Marriott Resort & Spa",
+      "city": "Weligama",
+      "source": "https://www.marriott.com/en-us/hotels/cmbmc-weligama-bay-marriott-resort-and-spa/events/",
+      "description": "Pearl Ballroom, beach weddings and open-air receptions.",
+      "packages": [],
+      "district": "Matara",
+      "province": "Southern",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "indoor",
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "hideaway",
+      "name": "Hideaway Arugam Bay",
+      "city": "Arugam Bay",
+      "source": "https://www.hideawayarugambay.com/weddings-and-events/",
+      "description": "Outdoor destination weddings in Arugam Bay.",
+      "packages": [],
+      "district": "Ampara",
+      "province": "Eastern",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "jungle-beach",
+      "name": "Uga Jungle Beach",
+      "city": "Kuchchaveli",
+      "source": "https://www.ugaresorts.com/junglebeach/weddings-honeymoons/",
+      "description": "Beach weddings and outdoor poolside celebrations.",
+      "packages": [],
+      "district": "Trincomalee",
+      "province": "Eastern",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "rosen",
+      "name": "Mandara Rosen",
+      "city": "Kataragama",
+      "source": "https://www.mandarahotels.com/mandararosenyalakataragama/weddings/",
+      "description": "Outdoor weddings in Kataragama.",
+      "packages": [],
+      "district": "Monaragala",
+      "province": "Uva",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "jetwing-lake",
+      "name": "Jetwing Lake",
+      "city": "Dambulla",
+      "source": "https://www.jetwinghotels.com/jetwinglake/weddings/",
+      "description": "Wedding banquets on the lawn in Dambulla.",
+      "packages": [],
+      "district": "Matale",
+      "province": "Central",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "saman",
+      "name": "Jetwing Saman Villas",
+      "city": "Bentota",
+      "source": "https://www.jetwinghotels.com/jetwingsamanvillas/weddings/",
+      "description": "Destination beach weddings near Bentota.",
+      "packages": [],
+      "district": "Galle",
+      "province": "Southern",
+      "checkedAt": "2026-12-13",
+      "settings": [
+        "outdoor"
+      ],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
+    },
+    {
+      "id": "vil-uyana",
+      "name": "Jetwing Vil Uyana",
+      "city": "Sigiriya",
+      "source": "https://www.jetwinghotels.com/jetwing-vil-uyana/weddings/",
+      "description": "Intimate wedding ceremonies in Sigiriya. Contact the hotel for reception arrangements.",
+      "packages": [],
+      "district": "Matale",
+      "province": "Central",
+      "checkedAt": "2026-12-13",
+      "settings": [],
+      "quoteReason": "Ask the hotel for a dated quote for your chosen setting."
     }
   ],
   "cityAliases": {
@@ -646,6 +937,7 @@
     "Kalmunai",
     "Kalutara",
     "Kandy",
+    "Kataragama",
     "Katugastota",
     "Katunayake",
     "Kegalle",
@@ -654,6 +946,7 @@
     "Kiribathgoda",
     "Kokkuvil",
     "Kottawa",
+    "Kuchchaveli",
     "Kuliyapitiya",
     "Kundasale",
     "Kurunegala",
@@ -698,7 +991,52 @@
     "Wattala",
     "Weligama",
     "Wennappuwa"
-  ]
+  ],
+  "regions": {
+    "Central": [
+      "Kandy",
+      "Matale",
+      "Nuwara Eliya"
+    ],
+    "Eastern": [
+      "Ampara",
+      "Batticaloa",
+      "Trincomalee"
+    ],
+    "North Central": [
+      "Anuradhapura",
+      "Polonnaruwa"
+    ],
+    "North Western": [
+      "Kurunegala",
+      "Puttalam"
+    ],
+    "Northern": [
+      "Jaffna",
+      "Kilinochchi",
+      "Mannar",
+      "Mullaitivu",
+      "Vavuniya"
+    ],
+    "Sabaragamuwa": [
+      "Kegalle",
+      "Ratnapura"
+    ],
+    "Southern": [
+      "Galle",
+      "Hambantota",
+      "Matara"
+    ],
+    "Uva": [
+      "Badulla",
+      "Monaragala"
+    ],
+    "Western": [
+      "Colombo",
+      "Gampaha",
+      "Kalutara"
+    ]
+  }
 };
  if(typeof module!=="undefined"&&module.exports)module.exports=data;else root.SerandibVenueData=data;
 })(typeof globalThis!=="undefined"?globalThis:this);

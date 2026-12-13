@@ -100,3 +100,39 @@ test('2027 hotel rates and 150-person subtotals agree with the reviewed sources'
  }
  assert.deepEqual(actual,expected);
 });
+test('each province and district has an isolated result set, including coverage gaps',()=>{
+ const districts=Object.values(data.regions).flat();
+ assert.equal(Object.keys(data.regions).length,9);
+ assert.equal(new Set(districts).size,25);
+ const found=[];
+ for(const [province,area] of Object.entries(data.regions)){
+  for(const district of area){
+   const input={...settings,city:'All Sri Lanka',province,district};
+   const rows=engine.search(data,input).cityVenues;
+   assert.ok(rows.every(v=>v.district===district&&v.province===province));
+   found.push(...rows);
+  }
+ }
+ assert.equal(found.length,data.venues.length);
+ assert.equal(new Set(found.map(v=>v.id)).size,found.length);
+});
+test('setting prices cannot leak into other settings, shortlists or other districts',()=>{
+ const input={...settings,city:'All Sri Lanka',province:'Western',district:'Colombo',setting:'outdoor',today:'2026-12-13'};
+ const g=data.venues.find(v=>v.id==='galle-face');
+ const result=engine.search(data,input);
+ assert.ok(result.quoteVenues.includes(g));
+ assert.equal(result.matching.length+result.over.length+result.unconfirmed.length,0);
+ assert.equal(engine.estimate(g,g.packages[0],input).subtotal,null);
+ assert.equal(engine.search(data,{...input,setting:'indoor'}).over.length,3);
+ assert.equal(engine.search(data,{...input,setting:'indoor',guests:281}).unconfirmed.length,3);
+ const saved=platform().decode(platform().encode({v:1,ids:['venue__galle-face'],settings:input})).settings;
+ assert.equal(saved.province,'Western');assert.equal(saved.district,'Colombo');assert.equal(saved.setting,'outdoor');
+ for(const setting of ['indoor','outdoor']){
+  for(const year of [2027,2028,2029,2030]){
+   const rows=engine.search(data,{...input,year,setting,province:'',district:''});
+   for(const row of [...rows.matching,...rows.over,...rows.unconfirmed]){
+    assert.equal(row.package.setting,setting);assert.equal(year,2027);
+   }
+  }
+ }
+});

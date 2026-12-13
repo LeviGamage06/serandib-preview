@@ -13,6 +13,7 @@ function validate(input){
 }
 // Require an explicit price year or a bounded period, never infer years from PDF upload dates.
 function covers(p,input){
+ if(input.setting && p.setting!==input.setting)return false;
  const year=input.year||Number((input.date||input.today||today()).slice(0,4));
  if((input.date&&Number(input.date.slice(0,4))!==year)||year<2027||year>2030||p.requiresYearConfirmation)return false;
  if(p.priceYear!==year && (p.priceYear||!p.validFrom||!p.validUntil))return false;
@@ -44,6 +45,12 @@ function estimate(venue,p,input){
  return {venue,package:p,id:p.id,base,fixed,service,subtotal,planningTotal,status,reasons,needsDayConfirmation,remaining:planningTotal===null?null:input.budget-planningTotal};
 }
 function canonicalCity(data,city){const key=city.trim().replace(/\s+/g,' ').toLowerCase();if(key==='all sri lanka')return 'All Sri Lanka';return data.cityAliases?.[key]||data.venues.find(v=>v.city.toLowerCase()===key)?.city||city.trim();}
-function search(data,input){validate(input);const city=canonicalCity(data,input.city);const cityVenues=data.venues.filter(v=>city==='All Sri Lanka'||v.city===city);const packages=cityVenues.flatMap(v=>v.packages.filter(p=>covers(p,input)).map(p=>estimate(v,p,input)));const order=(a,b)=>(a.planningTotal??Infinity)-(b.planningTotal??Infinity)||a.venue.name.localeCompare(b.venue.name)||a.package.name.localeCompare(b.package.name);return {cityVenues,matching:packages.filter(p=>p.status==='potential').sort(order),over:packages.filter(p=>p.status==='over').sort(order),unconfirmed:packages.filter(p=>p.status==='quote').sort(order),quoteVenues:cityVenues.filter(v=>!v.packages.some(p=>covers(p,input)))};}
+function search(data,input){validate(input);const city=canonicalCity(data,input.city);const cityVenues=data.venues.filter(v=>
+ (city==='All Sri Lanka'||v.city===city) &&
+ (!input.province||input.province===v.province) &&
+ (!input.district||input.district===v.district) &&
+ (!input.setting||v.settings.includes(input.setting)) &&
+ (!input.facility||v.facilities?.[input.facility]===true)
+ );const packages=cityVenues.flatMap(v=>v.packages.filter(p=>covers(p,input)).map(p=>estimate(v,p,input)));const order=(a,b)=>(a.planningTotal??Infinity)-(b.planningTotal??Infinity)||a.venue.name.localeCompare(b.venue.name)||a.package.name.localeCompare(b.package.name);return {cityVenues,matching:packages.filter(p=>p.status==='potential').sort(order),over:packages.filter(p=>p.status==='over').sort(order),unconfirmed:packages.filter(p=>p.status==='quote').sort(order),quoteVenues:cityVenues.filter(v=>!v.packages.some(p=>covers(p,input)))};}
 const api={covers,search,estimate,validate,today,canonicalCity};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SerandibVenueEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

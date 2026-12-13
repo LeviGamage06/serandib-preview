@@ -1,7 +1,7 @@
 // Read only the two public publishing tabs. Never fetch enquiry data.
 (() => {
   'use strict';
-  const source = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?tqx=out:csv&gid=730261&range=A1:L100&headers=1';
+  const source = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?tqx=out:csv&gid=730261&range=A1:R100&headers=1';
   const header = ['Publish','Type','Target','Headline or name','Discount %','Starts (SL)','Ends (SL)','Countdown','Home ad','Image URL','Image description','Terms or quote'];
   const packages = ['Bridal','Essential','Signature','Luxury','Custom'];
   function csv(text,columns=header) {
@@ -42,20 +42,55 @@
       return {url:u.href,alt};
     } catch {return null;}
   }
+  const defaults={Essential:[19900,25900],Signature:[25900,39900],Luxury:[39900,72900],Custom:[10900]};
+  function range(key,min,max) {
+    const values=key==='Custom'&&!max?[min]:[min,max];
+    if(values.length!==defaults[key].length || !values.every(v=>/^[1-9]\d{0,8}$/.test(v)&&+v<=100000000))return null;
+    return +min>+max && max ? null : values.map(Number);
+  }
+  function savings(regular,sale){
+    const rates=regular.map((v,i)=>Math.round((v-sale[i])*10000/v)/100).sort((a,b)=>a-b);
+    const label=n=>n===0?'<0.01':n===100?'>99.99':String(n);
+    return [...new Set(rates.map(label))].join('–');
+  }
   function read(text) {
     const offers=[], letters=[], images=new Map();
-    for (const [on,type,key,title,rate,start,end,clock,home,url,alt,copy] of csv(text)) {
+    const rows=csv(text),prices={...defaults},seen=new Set(),invalid=new Set();
+    let recommended;
+    // Regular prices and the recommendation are independent of campaign dates.
+    for(const [,type,key,,,,,,,,,,,low,high,,,pick] of rows){
+      if(type!=='Offer'||!Object.hasOwn(defaults,key))continue;
+      if(pick==='YES'&&!recommended)recommended=key;
+      else if(pick==='NO')recommended??='';
+      if(seen.has(key)||(!low&&!high))continue;
+      seen.add(key);
+      const base=range(key,low,high);
+      if(base)prices[key]=base;
+      else invalid.add(key);
+    }
+    for (const [on,type,key,title,rate,start,end,clock,home,url,alt,copy,,,,low,high] of rows) {
       if (on!=='ON' || copy==null) continue;
       const image=photo(url,alt);
       if (type==='Image' && image && !images.has(key)) images.set(key,image);
       if (title.length>100 || copy.length>550) continue;
       if (type==='Testimonial' && key==='Home' && title && copy) letters.push({title,copy,image});
-      if (type!=='Offer' || !packages.includes(key) || !title || !/^\d{1,3}(\.\d{0,2})?$/.test(rate) ||
-        !['','YES','NO'].includes(clock) || !['YES','NO'].includes(home) || +rate<1 || +rate>100 || copy.length>220) continue;
-      const from=localTime(start), until=localTime(end)+(dateOnly(end)?86400000:0);
-      if (from<until) offers.push({key,title,rate:+rate,from,until,end,clock:clock!=='NO',home:home==='YES',image,copy});
+      if(type!=='Offer'||!packages.includes(key)||invalid.has(key)||copy.length>220||
+        !['','YES','NO'].includes(clock)||!['YES','NO'].includes(home))continue;
+      const base=prices[key],direct=base && !!(low||high);
+      let sale,discount;
+      if(direct){
+        sale=range(key,low,high);
+        if(!sale||sale.some((v,i)=>v>=base[i]))continue;
+        discount=savings(base,sale);
+      }else{
+        if(!title||!/^\d{1,3}(\.\d{0,2})?$/.test(rate)||+rate<1||+rate>100)continue;
+        discount=+rate;
+        if(base)sale=base.map(v=>Math.round(v*(10000-Math.round(discount*100))/10000));
+      }
+      const from=direct&&!start?0:localTime(start),until=localTime(end)+(dateOnly(end)?86400000:0);
+      if(from<until)offers.push({key,title:title||key+' digital invitation',rate:discount,sale,from,until,end,clock:clock!=='NO',home:home==='YES',image,copy});
     }
-    return {offers,letters,images};
+    return {offers,letters,images,prices,recommended};
   }
   function active(offers,now) {
     return packages.map(key=>offers.find(o=>o.key===key && o.from<=now && now<o.until)).filter(Boolean);
@@ -231,11 +266,55 @@
     card.append(el('blockquote','','“'+item.copy+'”'),el('figcaption','',item.title));
     return card;
   }
+  function renderPrices(offers){
+    if(!$('.invitation-tiers'))return;
+    const si=document.documentElement.lang==='si';
+    const prices=content.prices||defaults;
+    const selected=content.recommended??'Signature';
+    const format=values=>values.map(v=>v.toLocaleString('en-US')).join(' – ');
+    function paint(node,key,prefix='LKR '){
+      const sale=offers.find(o=>o.key===key)?.sale;
+      node.setAttribute('translate','no');
+      const regular=prefix+format(prices[key]);
+      if(sale)node.replaceChildren(el('del','was-price',regular),el('ins','now-price',prefix+format(sale)));
+      else node.textContent=regular;
+    }
+    function recommend(card,key,anchor){
+      const featured=selected===key;
+      card.classList.toggle('is-recommended',featured);
+      card.querySelector('.tier-pick')?.remove();
+      if(featured){
+        const badge=el('span','tier-pick',si?'වඩාත්ම නිර්දේශිතයි':'Most recommended');
+        badge.setAttribute('translate','no');
+        anchor.before(badge);
+      }
+    }
+    const cells=document.querySelectorAll('.package-comparison tbody tr:first-child td');
+    document.querySelectorAll('.invitation-tier').forEach((card,i)=>{
+      const key=packages[i+1];
+      paint(card.querySelector('.tier-price'),key);
+      recommend(card,key,card.querySelector('h2'));
+      paint(cells[i],key,'');
+      cells[i].classList.toggle('recommended-price',key===selected);
+    });
+    const custom=$('.invitation-custom');
+    recommend(custom,'Custom',custom.querySelector('h2'));
+    paint(custom.querySelector('strong'),'Custom',si?'ආරම්භක මිල රු. ':'Starting from LKR ');
+    paint($('.custom-builder strong'),'Custom');
+    const min=(offers.find(o=>o.key==='Custom')?.sale||prices.Custom)[0];
+    $('[name="custom_budget"]').min=min;
+    const note=$('.package-comparison .small-note');
+    note.setAttribute('translate','no');
+    note.textContent=si
+      ? 'මෙහි දැක්වෙන්නේ ප්‍රධාන අංග පමණයි. ඔබේ පැකේජයට ඇතුළත් සියලු සේවා ලිඛිතව දන්වමු. Custom ඇරයුම් සඳහා රු. '+format([min])+' සිට වෙනම මිලක් ලබා දෙනවා.'
+      : 'Selected highlights. Package scope and final requirements are confirmed in your proposal. Custom starts from LKR '+format([min])+' and is quoted separately.';
+  }
   function tick(){
     const offers=active(content.offers,Date.now());
     const next=JSON.stringify([offers,select?.value,document.documentElement.lang]);
     if(signature!==next){
       signature=next;
+      renderPrices(offers);
       gallery(slots,offers.filter(o=>o.home),banner,true);
       document.querySelectorAll('.offer-note').forEach(n=>n.remove());
       for(const o of offers){
@@ -253,7 +332,7 @@
   let busy=false,lastSuccess=0;
   function discardStale(){
     if(!last || Date.now()-lastSuccess<180000)return;
-    last='';content={images:new Map(),offers:[],letters:[]};
+    last='';signature='';content={images:new Map(),offers:[],letters:[]};
     syncImages();gallery(letters,[],quote,false);tick();
   }
   async function refresh(){
@@ -385,6 +464,7 @@
     setInterval(loadReviews,60000);
     document.addEventListener('visibilitychange',loadReviews);
   }
+  tick();
   refresh();
   setInterval(refresh,60000);
   setInterval(()=>{if(!document.hidden){discardStale();tick();}},1000);

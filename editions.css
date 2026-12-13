@@ -60,3 +60,33 @@ html[lang=si] .offer-note strong {font:500 22px/1.7 var(--reading)}
  @keyframes appear-frame {from{opacity:.6;clip-path:inset(0 4% 0 0)}to{opacity:1;clip-path:inset(0)}}
 }
 html[lang=si] .edition-time {font-family:var(--reading)}
+
+/* Invitation pricing */
+.maison-edition .invitation-tier.is-recommended,
+.maison-edition .invitation-custom.is-recommended {
+  outline:2px solid #ad8045;
+  outline-offset:-2px;
+  box-shadow:0 12px 36px #573b1517;
+}
+.maison-edition .is-recommended .tier-copy {background:linear-gradient(135deg,#fff5e3,#fffefa 66%)}
+.maison-edition .tier-pick {
+  display:inline-block;
+  margin:12px 0 4px;
+  padding:9px 15px;
+  border-radius:24px;
+  background:#073044;
+  color:#ffdfab;
+  font:600 12px/1.4 var(--sans);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.tier-pick::before {content:"✦";margin-right:.65em}
+.was-price,.now-price {display:block;font-variant-numeric:tabular-nums}
+.was-price {opacity:.76;font-size:.85em;text-decoration-thickness:1.5px}
+.now-price {font-weight:700;text-decoration:none}
+.tier-price .now-price {color:#08604f;font-size:clamp(21px,2vw,30px);line-height:1.35}
+.package-comparison .now-price {color:#08604f}
+.package-comparison td.recommended-price {background:#fff0d5;color:#073044}
+.maison-edition .invitation-tier .offer-note strong {font:700 clamp(21px,2vw,29px)/1.3 var(--sans);color:#075749}
+.maison-edition .invitation-tier .offer-note {padding:16px;gap:5px}
+.invitation-tier .offer-note .edition-time {font-weight:600;word-spacing:0}

@@ -58,3 +58,26 @@ test('date-only offers run through the final day and count down by default',()=>
  assert.equal(scheduled('2026-12-31','2027-01-01')[0].until,Date.parse('2027-01-01T18:30:00Z'));
  for(const e of ['','2026-12-12','2027-02-29','2026.12-14'])assert.equal(scheduled('2026-12-14',e).length,0);
 });
+
+const priceHeader=header.trimEnd()+',Input check,Default min,Default max,Deal min,Deal max,Recommended\n';
+const priced=(values,on='ON')=>read(priceHeader+on+',Offer,Signature,,50,,2028-02-29,YES,YES,,,,,'+values);
+test('price overrides, endpoint savings and independent recommendation',()=>{
+ const data=priced('30000,40000,24000,30000,YES');
+ assert.equal(data.recommended,'Signature');
+ assert.deepEqual(data.prices.Signature,[30000,40000]);
+ assert.deepEqual(data.offers[0].sale,[24000,30000]);
+ assert.equal(data.offers[0].rate,'20–25');
+ assert.equal(priced('25900,39900,20720,31920,YES').offers[0].rate,'20');
+ const idle=priced('30000,40000,,,YES','OFF');
+ assert.equal(idle.recommended,'Signature');
+ assert.equal(idle.offers.length,0);
+ assert.deepEqual(idle.prices.Signature,[30000,40000]);
+ assert.equal(priced('30000,40000,,,NO','OFF').recommended,'');
+});
+test('bad ranges cannot activate a stale percentage',()=>{
+ for(const pair of ['22000,','22000,41000','0,20000','25000,20000','30000,35000','20000.50,30000']){
+  const input=priceHeader+'ON,Offer,Signature,Sale,50,2028-02-01,2028-02-29,YES,YES,,,,,30000,40000,'+pair+',YES';
+  assert.equal(read(input).offers.length,0);
+ }
+ assert.deepEqual(read(header+row).offers[0].sale,[17910,23310]);
+});

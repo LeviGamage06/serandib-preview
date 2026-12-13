@@ -32,3 +32,17 @@ test('booking menu limits enquiries to bridal dressing and the four invitation c
  for(const page of ['index.html','studio.html'])assert.equal(file(page).match(/class="reserved"/g).length,3);
  for(const fileName of ['venue-finder.js','venue-detail.js','shortlist.js','consultation.js'])assert.doesNotMatch(file(fileName),/Venue%20shortlisting|service.value = 'Venue shortlisting'|Ask Serandib to help|enquiry\(\[/);
 });
+test('Google Sheets number formats and required switches',()=>{
+ for (const raw of ['50.', '50.00','50','50.25']) {
+  const data=read(header+row.replace(',10,',','+raw+','));
+  assert.equal(data.offers[0].rate,Number(raw));
+ }
+ for (const sw of ['YES,','NO,MAYBE',',YES'])assert.equal(read(header+row.replace('YES,NO',sw)).offers.length,0);
+});
+test('the first matching campaign wins until expiration, with independent clocks and ads',()=>{
+ const data=read(header+row+'\n'+row.replace(',10,',',25,').replace('2028-02-29','2028-03-01').replace('YES,NO','NO,YES'));
+ const at=data.offers[0].until;
+ assert.equal(active(data.offers,at-1)[0].rate,10);
+ const after=active(data.offers,at)[0];
+ assert.equal(after.rate,25);assert.equal(after.home,true);assert.equal(after.clock,false);
+});

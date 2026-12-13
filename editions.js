@@ -40,12 +40,13 @@
   function read(text) {
     const offers=[], letters=[], images=new Map();
     for (const [on,type,key,title,rate,start,end,clock,home,url,alt,copy] of csv(text)) {
-      if (on!=='ON' || copy==null || title.length>100 || copy.length>550) continue;
+      if (on!=='ON' || copy==null) continue;
       const image=photo(url,alt);
       if (type==='Image' && image && !images.has(key)) images.set(key,image);
+      if (title.length>100 || copy.length>550) continue;
       if (type==='Testimonial' && key==='Home' && title && copy) letters.push({title,copy,image});
-      if (type!=='Offer' || !packages.includes(key) || !title || !/^\d{1,3}(\.\d{1,2})?$/.test(rate) ||
-        +rate<1 || +rate>100 || copy.length>220) continue;
+      if (type!=='Offer' || !packages.includes(key) || !title || !/^\d{1,3}(\.\d{0,2})?$/.test(rate) ||
+        !['YES','NO'].includes(clock) || !['YES','NO'].includes(home) || +rate<1 || +rate>100 || copy.length>220) continue;
       const from=localTime(start), until=localTime(end);
       if (from<until) offers.push({key,title,rate:+rate,from,until,end,clock:clock==='YES',home:home==='YES',image,copy});
     }
@@ -64,10 +65,10 @@
   }
   const originals=new Map();
   function register(img) {
-    const key=img.getAttribute('src')?.match(/^assets\/(?:portfolio|editorial|invitations)\/(.+?)(?:-\d+)?\.(jpg|webp)$/)?.[1];
+    const key=img.src.match(/\/assets\/(?:portfolio|editorial|invitations)\/(.+?)(?:-\d+)?\.(jpg|webp)$/)?.[1];
     if(!key)return;
     const link=img.closest('.folio-open');
-    originals.set(img,{key,src:img.src,set:img.srcset,alt:img.alt,link,caption:link?.dataset.caption,href:link?.href});
+    originals.set(img,{key,src:img.src,set:img.srcset,alt:img.alt,link,aria:link?.getAttribute('aria-label'),caption:link?.dataset.caption,href:link?.href});
   }
   document.querySelectorAll('img').forEach(register);
   const film=$('[data-arrival-film]');
@@ -75,10 +76,12 @@
     for (const [img,b] of originals) {
       const replacement=content.images.get(b.key);
       const src=replacement?.url||b.src;
-      if(img.dataset.pending===src && img.alt===(replacement?.alt??b.alt))continue;
-      img.dataset.pending=src;
+      const pending=JSON.stringify([src,replacement?.alt]);
+      if(img.dataset.pending===pending)continue;
+      img.dataset.pending=pending;
       function commit(ok) {
-        if (img.dataset.pending!==src || originals.get(img)!==b) return;
+        if (img.dataset.pending!==pending || originals.get(img)!==b) return;
+        if(!ok && replacement)delete img.dataset.pending;
         img.referrerPolicy='no-referrer';
         img.srcset=ok?'':b.set;
         img.src=ok?src:b.src;
@@ -86,6 +89,8 @@
         if(b.link) {
           b.link.href=ok?src:b.href;
           b.link.dataset.caption=ok?replacement.alt:b.caption;
+          b.link.setAttribute('aria-label',ok?'View photograph: '+replacement.alt:b.aria);
+          b.link.dispatchEvent(new Event('photochange'));
         }
       }
       if(!replacement){commit(false);continue;}
@@ -105,6 +110,8 @@
       film.dispatchEvent(new Event('coverchange'));
     };
     if(!hero){if(film.hidden)swap(null);return;}
+    const current=$('.cover-still');
+    if(current?.src===hero.url && current.alt===hero.alt)return;
     const img=el('img','arrival-film cover-still');
     img.alt=hero.alt;
     img.referrerPolicy='no-referrer';
@@ -238,6 +245,11 @@
   select?.addEventListener('change',tick);
   new MutationObserver(tick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   let busy=false,lastSuccess=0;
+  function discardStale(){
+    if(!last || Date.now()-lastSuccess<180000)return;
+    last='';content={images:new Map(),offers:[],letters:[]};
+    syncImages();gallery(letters,[],quote,false);tick();
+  }
   async function refresh(){
     if(busy||document.hidden)return;
     busy=true;
@@ -254,17 +266,15 @@
         tick();
         last=text;
       }
+      else syncImages();
       lastSuccess=Date.now();
     } catch {
-      if(last && Date.now()-lastSuccess>=180000){
-        last='';content={images:new Map(),offers:[],letters:[]};
-        syncImages();gallery(letters,[],quote,false);tick();
-      }
+      discardStale();
       console.warn('Serandib website updates unavailable. Retrying in one minute.');
     } finally {busy=false;clearTimeout(timeout);}
   }
   refresh();
   setInterval(refresh,60000);
-  setInterval(()=>{if(!document.hidden)tick();},1000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refresh();}});
+  setInterval(()=>{if(!document.hidden){discardStale();tick();}},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){discardStale();tick();refresh();}});
 })();

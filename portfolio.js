@@ -15,6 +15,9 @@
     caption.textContent = link.dataset.caption;
     counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
   }
+  links.forEach(link => link.addEventListener('photochange', () => {
+    if (dialog.open && links[current] === link) show(current);
+  }));
   if (typeof dialog.showModal === 'function') {
     links.forEach((link, index) => link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

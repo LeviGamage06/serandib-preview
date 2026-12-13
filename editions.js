@@ -279,10 +279,10 @@
       console.warn('Serandib website updates unavailable. Retrying in one minute.');
     } finally {busy=false;clearTimeout(timeout);}
   }
-  // Separate public feed: only approved rows for the featured couple.
+  // Separate public feed: only approved rows, grouped by the displayed client name.
   const feedback=$('#testimonials .rn-feedback');
   if(feedback){
-    const columns=['Publish','Project ID','Client name','Client feedback','Comment','Screenshot 1','Screenshot 2','Screenshot 3'];
+    const columns=['Publish','Client / Couple','Feedback','Comment','Image 1','Image 2','Image 3','Image 4'];
     const feed=source.split('&gid=')[0]+'&gid=2094481040&range=A1:H1000&headers=1';
     let previous='',pending=false,success=0;
     function screenshot(url,name){
@@ -300,24 +300,29 @@
       img.src=file.url;return img;
     }
     function renderFeedback(raw){
-      const cards=[];
-      for(const [on,id,client,quote,comment,...links] of csv(raw,columns)){
-        if(on?.toUpperCase()!=='YES'||id?.toUpperCase()!=='RN')continue;
-        const name=client||'Rajitha & Nelum';
-        const card=el('article'),shots=el('div','rn-shots');
-        if(quote)card.append(el('blockquote','',quote));
-        if(comment)card.append(el('p','',comment));
-        for(const url of links.slice(0,3)){
+      const groups=new Map();
+      for(const [on,client,quote,comment,...links] of csv(raw,columns)){
+        if(on?.toUpperCase()!=='YES'||!client)continue;
+        const name=client.normalize('NFC').replace(/\s+/g,' ');
+        const key=name.toLowerCase();
+        const shots=el('div','rn-shots');
+        for(const url of links.slice(0,4)){
           const image=screenshot(url,name);
           if(image)shots.append(image);
         }
-        if(!card.childElementCount&&!shots.childElementCount)continue;
-        card.append(el('cite','',name));
+        if(!quote&&!comment&&!shots.childElementCount)continue;
+        if(!groups.has(key)){
+          const article=el('article');
+          article.append(el('h4','',name));
+          groups.set(key,article);
+        }
+        const card=groups.get(key);
+        if(quote)card.append(el('blockquote','',quote));
+        if(comment)card.append(el('p','',comment));
         if(shots.childElementCount)card.append(shots);
-        cards.push(card);
       }
-      feedback.replaceChildren(el('h3','eyebrow','CLIENT TESTIMONIALS'),...cards);
-      feedback.hidden=!cards.length;
+      feedback.replaceChildren(el('h3','eyebrow','CLIENT TESTIMONIALS'),...groups.values());
+      feedback.hidden=!groups.size;
     }
     async function loadReviews(){
       if(pending||document.hidden)return;

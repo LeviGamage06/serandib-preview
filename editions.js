@@ -461,8 +461,20 @@
       }else if(!details)return null;
       return card;
     }
+    // Route after grouping so review-only rows stay with their couple.
+    const invitationPage=feedback.dataset.projects==='invitations';
+    function isInvitation(project){
+      const details=project.details;
+      return details?.url==='Built-in: Rajitha & Nelum' ||
+        /\binvitations?\b/i.test(details?.service || '');
+    }
     function renderFeedback(raw){
-      const cards=projects(raw).map(projectCard).filter(Boolean);
+      const all=projects(raw);
+      const cards=all.filter(p=>isInvitation(p)===invitationPage).map(projectCard).filter(Boolean);
+      if(!invitationPage && !previous && !cards.length && all.some(isInvitation) && location.hash==='#testimonials'){
+        location.replace('invitations.html#testimonials');
+        return;
+      }
       feedback.replaceChildren(...cards);
       feedback.hidden=!cards.length;
       if(!previous&&cards.length&&location.hash==='#testimonials')feedback.scrollIntoView({block:'start'});

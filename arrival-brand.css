@@ -280,3 +280,19 @@
   .maison-edition .arrival-kicker {line-height:1.55}
   .maison-edition .welcome-languages {gap:5px}
 }
+
+/* Preserve the phone viewport while editing a custom invitation budget. */
+@media screen and (max-width:1150px), screen and (pointer:coarse) {
+  .maison-edition #custom-brief input[name="custom_budget"] {font-size:16px;min-height:44px}
+  .maison-edition > header #languages button {min-height:44px;min-width:44px}
+  .maison-edition :is(.comparison-scroll,.table-scroll):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+}
+@media screen and (max-width:760px) {
+  /* Let portraits use more of the phone width without clipping landscape photos. */
+  .maison-edition #editions .edition-card .edition-photo {
+    height:auto;aspect-ratio:auto 4/5;max-height:min(120vw,65vh);max-height:min(120vw,65svh);
+    object-fit:contain;object-position:center;
+  }
+  .maison-edition #editions .edition-copy {min-width:0;overflow-wrap:anywhere}
+  .maison-edition #editions:not(:has(.edition-nav)) .edition-card .edition-copy {padding-bottom:48px}
+}

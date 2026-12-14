@@ -70,7 +70,7 @@
     }
     for (const [on,type,key,title,rate,start,end,clock,home,url,alt,copy,,,,low,high] of rows) {
       if (on!=='ON' || copy==null) continue;
-      const image=photo(url,alt);
+      const image=photo(url,alt || (type==='Offer' ? key+' wedding offer' : ''));
       if (type==='Image' && image && !images.has(key)) images.set(key,image);
       if (title.length>100 || copy.length>550) continue;
       if (type==='Testimonial' && key==='Home' && title && copy) letters.push({title,copy,image});
@@ -162,12 +162,35 @@
   $('#mood-image')?.addEventListener('moodchange',e=>{
     register(e.target);delete e.target.dataset.pending;syncImages();
   });
+  // Use a full-size Drive rendition first. Keep shared-resource keys on Drive URLs.
+  function offerSources(url) {
+    if(!url)return [];
+    const u=new URL(url);
+    if(!['drive.google.com','drive.usercontent.google.com','docs.google.com'].includes(u.hostname))return [url];
+    const id=u.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/)?.[1] || u.searchParams.get('id');
+    if(!/^[-\w]{10,}$/.test(id||''))return [];
+    const key=u.searchParams.get('resourcekey');
+    const suffix=key?'&resourcekey='+encodeURIComponent(key):'';
+    const original='https://drive.usercontent.google.com/download?id='+id+'&export=download'+suffix;
+    const full='https://lh3.googleusercontent.com/d/'+id+'=s0'+(key?'?'+suffix.slice(1):'');
+    return [original,full,'https://drive.google.com/thumbnail?id='+id+'&sz=w8192'+suffix];
+  }
   function picture(image,fallback) {
     const img=el('img','edition-photo');
     img.alt=image?.alt||'';
     img.referrerPolicy='no-referrer';
-    img.onerror=()=>{img.onerror=null;img.alt='';if(fallback)img.src=fallback;else img.remove();};
-    img.src=image?.url||fallback;
+    if(fallback){
+      Object.assign(img.style,{objectFit:'contain',objectPosition:'center',alignSelf:'center',minWidth:'0'});
+      const sources=offerSources(image?.url);
+      img.onerror=()=>{
+        if(sources.length){img.src=sources.shift();return;}
+        img.onerror=null;img.alt='';img.src=fallback;
+      };
+      img.onerror();
+    }else{
+      img.onerror=()=>img.remove();
+      img.src=image.url;
+    }
     return img;
   }
   const canMove=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion!=='off';

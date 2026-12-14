@@ -15,15 +15,23 @@
   const cover = document.querySelector(".arrival-cover[data-welcome-cover]");
   const welcome = cover?.querySelector(".arrival-welcome");
   const homePath = location.pathname.replace(/\/index\.html$/, "/");
-  if (welcome && (homePath === "/" || homePath === "/serandib-preview/")) {
+  if (welcome && window.top === window && (homePath === "/" || homePath === "/serandib-preview/")) {
     const audio = welcome.querySelector("#welcome-voice");
     const stopButton = welcome.querySelector("[data-voice-stop]");
     const status = welcome.querySelector(".voice-status");
-    const onCover = () => {
-      const rect = cover.getBoundingClientRect();
-      return !document.hidden && !location.hash && rect.bottom > 0 && rect.top < innerHeight;
-    };
     let active = false;
+    let pending = true;
+    function startWelcome() {
+      if (!pending || document.hidden) return;
+      pending = false;
+      active = true;
+      audio.currentTime = 0;
+      audio.play().catch((error) => {
+        if (!active || !audio.paused) return;
+        stop();
+        if (error.name === "NotAllowedError") welcome.dataset.voiceState = "blocked";
+      });
+    }
     function stop() {
       active = false;
       audio.pause();
@@ -33,10 +41,10 @@
     }
     stopButton.addEventListener("click", stop);
     audio.addEventListener("play", () => {
-      if (!active || !onCover()) stop();
+      if (!active || document.hidden) stop();
     });
     audio.addEventListener("playing", () => {
-      if (!active || !onCover()) return stop();
+      if (!active || document.hidden) return stop();
       claimSound(audio);
       stopButton.hidden = false;
       welcome.dataset.voiceState = "playing";
@@ -47,18 +55,19 @@
         welcome.style.setProperty("--voice-progress", Math.min(100, audio.currentTime / audio.duration * 100) + "%");
     });
     for (const event of ["ended", "error", "pause"]) audio.addEventListener(event, stop);
-    for (const event of ["pagehide", "hashchange"]) window.addEventListener(event, stop);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-    new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) stop();
-    }).observe(cover);
-
-    if (window.top === window && onCover() && window.scrollY < 2 &&
-        performance.getEntriesByType?.("navigation")?.[0]?.type !== "back_forward") {
-      active = true;
-      // Only request sound on initial homepage display. Never retry on input.
-      audio.play().catch(stop);
-    }
+    window.addEventListener("pagehide", () => {
+      pending = false;
+      stop();
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) pending = true;
+      startWelcome();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else startWelcome();
+    });
+    startWelcome();
   }
   const arrival = document.querySelector("[data-arrival-film]");
   if (arrival) {

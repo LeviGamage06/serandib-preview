@@ -14,7 +14,6 @@
   };
   const cover = document.querySelector(".arrival-cover[data-welcome-cover]");
   const welcome = cover?.querySelector(".arrival-welcome");
-  // One attempt during initial homepage rendering. Never resume or retry on input.
   if (welcome) {
     const audio = welcome.querySelector("#welcome-voice");
     const stopButton = welcome.querySelector("[data-voice-stop]");
@@ -24,14 +23,18 @@
       return !document.hidden && !location.hash && rect.bottom > 0 && rect.top < innerHeight;
     };
     let active = false;
-    let deadline;
-    let started = false;
-    // A pending mobile playback request must never turn into a tap-to-play fallback.
-    const cancelPending = () => { if (active && !started) stop(); };
-    const inputs = ["pointerdown", "touchstart", "click", "keydown", "scroll"];
+    // Try immediately, then retry within a user gesture if autoplay is blocked.
+    const inputs = ["click", "keydown", "touchend"];
+    function tryWelcome(event) {
+      if (!active || !onCover()) return stop();
+      if (!audio.paused || event?.target?.closest?.("button, a, input, select, textarea")) return;
+      if (event?.type === "keydown" && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
+      audio.play().catch((error) => {
+        if (error.name !== "NotAllowedError" && audio.paused) stop();
+      });
+    }
     function clearPending() {
-      clearTimeout(deadline);
-      for (const event of inputs) window.removeEventListener(event, cancelPending, true);
+      for (const event of inputs) window.removeEventListener(event, tryWelcome, true);
     }
     function stop() {
       active = false;
@@ -47,7 +50,7 @@
     });
     audio.addEventListener("playing", () => {
       if (!active || !onCover()) return stop();
-      started = true;
+      claimSound(audio);
       clearPending();
       stopButton.hidden = false;
       welcome.dataset.voiceState = "playing";
@@ -65,18 +68,11 @@
     }).observe(cover);
 
     if (window.top === window && onCover() && window.scrollY < 2 &&
-        !navigator.userActivation?.hasBeenActive &&
         performance.getEntriesByType?.("navigation")?.[0]?.type !== "back_forward") {
       active = true;
       for (const event of inputs)
-        window.addEventListener(event, cancelPending, { capture: true, passive: true });
-      claimSound(audio);
-      deadline = setTimeout(stop, 4000);
-      try {
-        audio.play()?.catch(stop);
-      } catch {
-        stop();
-      }
+        window.addEventListener(event, tryWelcome, { capture: true, passive: true });
+      tryWelcome();
     }
   }
   const arrival = document.querySelector("[data-arrival-film]");

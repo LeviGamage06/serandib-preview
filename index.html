@@ -252,11 +252,45 @@
                 fill="none"
                 aria-hidden="true"
               >
-                <path
-                  d="M60 138V70M60 103C19 101 14 71 60 90M60 119C100 117 108 84 60 108M60 70C20 90 1 48 41 46C7 14 55 2 60 34C72-6 115 21 83 46C124 48 105 91 60 70Z"
-                  stroke="currentColor"
-                  stroke-width="1"
-                />
+                <style>
+                  @media (prefers-reduced-motion: no-preference) {
+                    .love-flower .stem-sway {
+                      transform-origin: 60px 138px;
+                      animation: serandib-sway 8s ease-in-out infinite;
+                    }
+                    .love-flower .bloom-nod {
+                      transform-origin: 60px 70px;
+                      animation: serandib-nod 8s ease-in-out -7.6s infinite;
+                    }
+                    .love-flower .leaf-lift {
+                      transform-origin: 60px 0;
+                      animation: serandib-lift 4s ease-in-out infinite alternate;
+                    }
+                    .love-flower .leaf-right { animation-delay: -3s; }
+                  }
+                  @keyframes serandib-sway {
+                    0%, 100% { transform: rotate(-3deg); }
+                    32% { transform: rotate(4deg); }
+                    58% { transform: rotate(-1deg); }
+                    72% { transform: rotate(1deg); }
+                  }
+                  @keyframes serandib-nod {
+                    0%, 100% { transform: rotate(-4deg) scale(.98); }
+                    32% { transform: rotate(5deg) scale(1.035); }
+                    58% { transform: rotate(-2deg) scale(1); }
+                    72% { transform: rotate(2deg) scale(1.015); }
+                  }
+                  @keyframes serandib-lift {
+                    from { transform: skewY(-5deg); }
+                    to { transform: skewY(5deg); }
+                  }
+                </style>
+                <g class="stem-sway" stroke="currentColor" stroke-width="1">
+                  <path d="M60 138V70" />
+                  <path class="leaf-lift" d="M60 103C19 101 14 71 60 90" />
+                  <path class="leaf-lift leaf-right" d="M60 119C100 117 108 84 60 108" />
+                  <path class="bloom-nod" d="M60 70C20 90 1 48 41 46C7 14 55 2 60 34C72-6 115 21 83 46C124 48 105 91 60 70Z" />
+                </g>
               </svg>
               <div>
                 <p>

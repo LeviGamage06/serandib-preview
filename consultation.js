@@ -5,35 +5,37 @@ window.addEventListener('hashchange', () => location.reload());
   const status = document.getElementById('consultation-status');
   const sendButton = form.querySelector('[type="submit"]');
   const params = new URLSearchParams(location.search);
-  const referralRow = document.createElement('div');
-  referralRow.className = 'form-row';
-  referralRow.innerHTML = `
-    <label>Did someone you know refer you to us? <small>(optional)</small>
-      <select name="referral" aria-controls="referrer-field">
-        <option value="">Select an answer</option>
-        <option>Yes</option>
-        <option>No</option>
-      </select>
-    </label>
-    <label id="referrer-field" hidden>Who referred you?
-      <input name="referrer_name" type="text" maxlength="120" autocomplete="off"
-        placeholder="Their name" pattern=".*\\S.*" title="Please enter the person's name." disabled>
-    </label>`;
-  form.elements.vision.closest('label').before(referralRow);
-  const referral = form.elements.referral;
-  const referrer = form.elements.referrer_name;
-  function syncReferral() {
-    const yes = referral.value === 'Yes';
-    referrer.parentElement.hidden = !yes;
-    referrer.parentElement.style.display = yes ? '' : 'none';
-    referrer.disabled = !yes;
-    referrer.required = yes;
-    if (!yes) referrer.value = '';
+  if (form.elements.vision) {
+    const referralRow = document.createElement('div');
+    referralRow.className = 'form-row';
+    referralRow.innerHTML = `
+      <label>Did someone you know refer you to us? <small>(optional)</small>
+        <select name="referral" aria-controls="referrer-field">
+          <option value="">Select an answer</option>
+          <option>Yes</option>
+          <option>No</option>
+        </select>
+      </label>
+      <label id="referrer-field" hidden>Who referred you?
+        <input name="referrer_name" type="text" maxlength="120" autocomplete="off"
+          placeholder="Their name" pattern=".*\\S.*" title="Please enter the person's name." disabled>
+      </label>`;
+    form.elements.vision.closest('label').before(referralRow);
+    const referral = form.elements.referral;
+    const referrer = form.elements.referrer_name;
+    function syncReferral() {
+      const yes = referral.value === 'Yes';
+      referrer.parentElement.hidden = !yes;
+      referrer.parentElement.style.display = yes ? '' : 'none';
+      referrer.disabled = !yes;
+      referrer.required = yes;
+      if (!yes) referrer.value = '';
+    }
+    referral.addEventListener('change', syncReferral);
+    window.addEventListener('pageshow', syncReferral);
+    form.addEventListener('reset', () => queueMicrotask(syncReferral));
+    syncReferral();
   }
-  referral.addEventListener('change', syncReferral);
-  window.addEventListener('pageshow', syncReferral);
-  form.addEventListener('reset', () => queueMicrotask(syncReferral));
-  syncReferral();
   let sending = false;
   let shortlist = null;
   form.querySelectorAll('button').forEach(button => button.disabled = false);
@@ -71,7 +73,8 @@ window.addEventListener('hashchange', () => location.reload());
     form.elements[name].addEventListener('input', () => form.elements[name].setCustomValidity(''));
   }
   function valid() {
-    referrer.value = referrer.value.trim();
+    const referrer = form.elements.referrer_name;
+    if (referrer) referrer.value = referrer.value.trim();
     for (const name of ['names', 'email']) {
       form.elements[name].value = form.elements[name].value.trim();
       form.elements[name].setCustomValidity(form.elements[name].value ? '' : 'Please enter your details.');

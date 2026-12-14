@@ -14,7 +14,8 @@
   };
   const cover = document.querySelector(".arrival-cover[data-welcome-cover]");
   const welcome = cover?.querySelector(".arrival-welcome");
-  if (welcome) {
+  const homePath = location.pathname.replace(/\/index\.html$/, "/");
+  if (welcome && (homePath === "/" || homePath === "/serandib-preview/")) {
     const audio = welcome.querySelector("#welcome-voice");
     const stopButton = welcome.querySelector("[data-voice-stop]");
     const status = welcome.querySelector(".voice-status");
@@ -23,22 +24,8 @@
       return !document.hidden && !location.hash && rect.bottom > 0 && rect.top < innerHeight;
     };
     let active = false;
-    // Try immediately, then retry within a user gesture if autoplay is blocked.
-    const inputs = ["click", "keydown", "touchend"];
-    function tryWelcome(event) {
-      if (!active || !onCover()) return stop();
-      if (!audio.paused || event?.target?.closest?.("button, a, input, select, textarea")) return;
-      if (event?.type === "keydown" && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
-      audio.play().catch((error) => {
-        if (error.name !== "NotAllowedError" && audio.paused) stop();
-      });
-    }
-    function clearPending() {
-      for (const event of inputs) window.removeEventListener(event, tryWelcome, true);
-    }
     function stop() {
       active = false;
-      clearPending();
       audio.pause();
       stopButton.hidden = true;
       welcome.dataset.voiceState = "silent";
@@ -51,7 +38,6 @@
     audio.addEventListener("playing", () => {
       if (!active || !onCover()) return stop();
       claimSound(audio);
-      clearPending();
       stopButton.hidden = false;
       welcome.dataset.voiceState = "playing";
       status.textContent = "Welcome to Serandib.";
@@ -70,9 +56,8 @@
     if (window.top === window && onCover() && window.scrollY < 2 &&
         performance.getEntriesByType?.("navigation")?.[0]?.type !== "back_forward") {
       active = true;
-      for (const event of inputs)
-        window.addEventListener(event, tryWelcome, { capture: true, passive: true });
-      tryWelcome();
+      // Only request sound on initial homepage display. Never retry on input.
+      audio.play().catch(stop);
     }
   }
   const arrival = document.querySelector("[data-arrival-film]");

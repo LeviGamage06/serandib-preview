@@ -97,6 +97,13 @@
     <link rel="stylesheet" href="project-reel.css?v=6">
     <script defer src="editions.js?v=project-routing-1"></script>
     <script defer src="project-reel.js?v=6"></script>
+    <style>
+      html[lang="si"] #invitation-answers [lang="en"],
+      html:not([lang="si"]) #invitation-answers [lang="si"] { display: none; }
+      #invitation-answers { margin: 2rem auto; max-width: 48rem; text-align: left; line-height: 1.7; }
+      #invitation-answers p { margin: 0.4rem 0 1.35rem; }
+      #invitation-answers strong { display: block; }
+    </style>
   </head>
   <body class="platform-page maison-edition page-invitations">
     <a class="skip" href="#main">Skip to content</a>
@@ -632,6 +639,20 @@
       >
         <p class="eyebrow">FIND YOUR FIT</p>
         <h2 id="comparison-title">A considered <em>comparison.</em></h2>
+        <div id="invitation-answers" translate="no">
+          <div lang="en">
+            <strong>Can I send one wedding invitation in both Sinhala and English?</strong>
+            <p>Yes. Signature and Luxury include both languages. With Essential, choose either Sinhala or English.</p>
+            <strong>How will guests confirm they are coming?</strong>
+            <p>Essential uses WhatsApp for replies. Signature includes an RSVP form and a basic dashboard for tracking replies. Luxury adds dietary questions and reporting.</p>
+          </div>
+          <div lang="si">
+            <strong>එකම විවාහ ආරාධනා පත්‍රය සිංහලෙන් සහ ඉංග්‍රීසියෙන් යවන්න පුළුවන්ද?</strong>
+            <p>ඔව්. Signature සහ Luxury පැකේජ දෙකේම භාෂා දෙකම ඇතුළත්. Essential පැකේජය සඳහා සිංහල හෝ ඉංග්‍රීසි තෝරාගන්න පුළුවන්.</p>
+            <strong>අමුත්තන් සහභාගී වෙන බව දැනුම් දෙන්නේ කොහොමද?</strong>
+            <p>Essential පැකේජයේදී අමුත්තන්ට WhatsApp හරහා පිළිතුරු දෙන්න පුළුවන්. Signature පැකේජයට පිළිතුරු එවන්න පෝරමයක් සහ ඒවා බලන්න පුවරුවක් ඇතුළත්. Luxury පැකේජයේදී ආහාර අවශ්‍යතා ගැන අහන්නත් වාර්තා ලබාගන්නත් පුළුවන්.</p>
+          </div>
+        </div>
         <div
           class="comparison-scroll"
           role="region"

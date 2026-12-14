@@ -97,6 +97,22 @@
     <script defer src="editions.js?v=project-routing-1"></script>
     <link rel="stylesheet" href="project-reel.css?v=6">
     <script defer src="project-reel.js?v=6"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Serandib Wedding Planning",
+        "areaServed": {"@type": "Country", "name": "Sri Lanka"},
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Wedding enquiries in Sri Lanka",
+          "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Bridal dressing", "url": "consultation.html?service=Bridal%20dressing"}},
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Digital wedding invitations", "url": "invitations.html"}}
+          ]
+        }
+      }
+    </script>
   </head>
   <body
     class="serandib-home love-edition depth-edition maison-edition page-index"
@@ -664,6 +680,11 @@
           <details>
             <summary>Which services can we book?</summary>
             <p>We welcome enquiries for bridal dressing and digital wedding invitations. All other services are fully booked. Our venue directory and planning tools remain available for you to use independently.</p>
+          </details>
+          <details id="bridal-dressing-enquiry">
+            <summary>What should I include in a bridal dressing enquiry?</summary>
+            <p>Tell us your wedding date, where you plan to get ready and the time you need to be ready for photos or the ceremony. For example, “I’m getting ready in Colombo and need to be ready by 8 am.” If the venue is undecided, the town or district is enough to start.</p>
+            <p><a href="consultation.html?service=Bridal%20dressing">Ask about bridal dressing availability</a></p>
           </details>
           <details>
             <summary>What happens after we get in touch?</summary>

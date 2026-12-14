@@ -16,6 +16,19 @@ base = args.base_url.rstrip('/') + '/'
 parsed = urlsplit(base)
 if parsed.scheme not in ('http', 'https') or not parsed.netloc or parsed.query or parsed.fragment:
     parser.error('--base-url must be an absolute http(s) URL without a query or fragment')
+
+# Both production builds share one public origin. Keep local and test builds independent.
+production = "https://www.serandibweddingplanning.web.lk/"
+github_pages = parsed.hostname == "levigamage06.github.io" and parsed.path == "/serandib-preview/"
+cloudflare_pages = parsed.hostname in ("serandibweddingplanning.web.lk", "www.serandibweddingplanning.web.lk", "serandib-preview.pages.dev")
+if github_pages or cloudflare_pages:
+    base = production
+
+def public_url(name):
+    if base == production:
+        return base + ("" if name == "index.html" else name.removesuffix(".html"))
+    return base + name
+
 out = ROOT / '_site'
 if out.is_symlink():
     parser.error('_site must not be a symlink')
@@ -44,14 +57,37 @@ for path in out.glob('*.html'):
         content = re.sub(r'<p class="demo-availability">.*?</p>', '<p class="demo-availability">Private review: interactive demos open the separately hosted invitation application. Sample guest data is fictional; these demos require the running backend. Screens below remain available as static previews.</p>', content, flags=re.S)
     if path.name == 'consultation.html':
         for field, page in [('next', 'thank-you.html'), ('url', 'consultation.html')]:
-            content = re.sub(r'(data-form-' + field + r'\s+value=")[^"]*(")', lambda m: m[1] + escape(base + page, quote=True) + m[2], content)
+            content = re.sub(r'(data-form-' + field + r'\s+value=")[^"]*(")', lambda m: m[1] + escape(public_url(page), quote=True) + m[2], content)
     if path.name == '404.html':
         # A 404 may be served at /project/missing/deep/path. Resolve all links at the deployment root.
         content = content.replace('<head>', '<head><base href="' + escape(base, quote=True) + '">', 1)
     if path.name in public:
-        url = base + path.name
+        url = public_url(path.name)
         content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'assets/brand/serandib-social.jpg', quote=True) + '"></head>')
     path.write_text(content)
-(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(base + name) + '</loc></url>\n' for name in public) + '</urlset>\n')
+(out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(public_url(name)) + '</loc></url>\n' for name in public) + '</urlset>\n')
 (out / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
+
+if cloudflare_pages:
+    # Pages keeps the original query string when the destination has none.
+    (out / "_redirects").write_text(
+        "https://serandib-preview.pages.dev/* " + production + ":splat 301\n"
+        "https://serandibweddingplanning.web.lk/* " + production + ":splat 301\n"
+    )
+elif github_pages:
+    # GitHub Pages has no per-path HTTP redirects. Publish only a forwarding page
+    # for each HTML route, retaining venue filters, campaign queries and fragments.
+    for path in out.glob("*.html"):
+        destination = public_url("index.html" if path.name == "404.html" else path.name)
+        path.write_text(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<title>Serandib Wedding Planning</title>'
+            '<link rel="canonical" href="' + destination + '">'
+            '<script>const p=location.pathname.replace(/^\\/serandib-preview(?:\\/|$)/i,"")'
+            '.replace(/(^|\\/)index\\.html$/i,"$1").replace(/\\.html$/i,"");'
+            'location.replace("' + production + '"+p+location.search+location.hash);</script>'
+            '<noscript><meta http-equiv="refresh" content="0;url=' + destination + '"></noscript>'
+            '</head><body><a href="' + destination + '">Continue to Serandib Wedding Planning</a></body></html>'
+        )
+
 print(f'Built {len(list(out.rglob("*")))} files/directories in {out} for {base}')

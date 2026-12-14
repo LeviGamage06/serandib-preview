@@ -1,11 +1,30 @@
 (() => {
   'use strict';
+  // Skip links must not replace the #list payload or reload a partly filled form.
+  const skip = document.querySelector('a.skip[href^="#"]');
+  const destination = skip && document.getElementById(skip.hash.slice(1));
+  if (destination && (document.getElementById('shortlist-content') || document.getElementById('consultation-form'))) {
+    skip.addEventListener('click', event => {
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+      event.preventDefault();
+      if (!destination.hasAttribute('tabindex')) destination.tabIndex = -1;
+      destination.focus({preventScroll:true});
+      destination.scrollIntoView({block:'start'});
+    });
+  }
   const menu = document.querySelector('.menu'), nav = document.getElementById('nav');
   if (menu && nav) {
     menu.addEventListener('click', () => {
       const open = menu.getAttribute('aria-expanded') !== 'true';
       menu.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('open', open);
+    });
+    // Do not leave an expanded mobile menu covering the next keyboard target.
+    document.addEventListener('focusin', event => {
+      if (nav.classList.contains('open') && !nav.contains(event.target) && !menu.contains(event.target)) {
+        nav.classList.remove('open');
+        menu.setAttribute('aria-expanded', 'false');
+      }
     });
     nav.querySelectorAll('a').forEach(a => {
       if (a.getAttribute('href') === (location.pathname.split('/').pop() || 'index.html')) a.setAttribute('aria-current', 'page');

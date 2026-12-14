@@ -69,11 +69,17 @@ for path in out.glob('*.html'):
 (out / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
 
 if cloudflare_pages:
-    # Pages keeps the original query string when the destination has none.
-    (out / "_redirects").write_text(
-        "https://serandib-preview.pages.dev/* " + production + ":splat 301\n"
-        "https://serandibweddingplanning.web.lk/* " + production + ":splat 301\n"
+    # Cloudflare Bulk Redirects normally handles these hosts before page load.
+    # Keep a browser fallback for propagation and direct deployment aliases.
+    forward = (
+        '<script>if(location.hostname==="serandibweddingplanning.web.lk"||'
+        'location.hostname==="serandib-preview.pages.dev"||'
+        'location.hostname.endsWith(".serandib-preview.pages.dev")){'
+        'location.replace("https://www.serandibweddingplanning.web.lk"'
+        '+location.pathname+location.search+location.hash)}</script>'
     )
+    for path in out.glob("*.html"):
+        path.write_text(path.read_text().replace("<head>", "<head>" + forward, 1))
 elif github_pages:
     # GitHub Pages has no per-path HTTP redirects. Publish only a forwarding page
     # for each HTML route, retaining venue filters, campaign queries and fragments.

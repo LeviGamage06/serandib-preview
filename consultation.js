@@ -142,6 +142,7 @@ window.addEventListener('hashchange', () => location.reload());
   function valid() {
     syncGuests();
     if (picker && !picker.valid()) return false;
+    form.elements.email.value = form.elements.email.value.trim();
     for (const name of ['names', 'phone']) {
       form.elements[name].value = form.elements[name].value.trim();
       form.elements[name].setCustomValidity(form.elements[name].value ? '' : 'Please enter your details.');

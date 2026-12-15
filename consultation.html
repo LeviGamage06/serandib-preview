@@ -164,7 +164,7 @@
             <li>
               <strong>Share a little about your plans.</strong
               ><span
-                >Tell us your names and the email address we can reply to.</span
+                >Tell us your names and a phone or WhatsApp number we can reach you on.</span
               >
             </li>
             <li>
@@ -235,18 +235,19 @@
           /></label>
           <div class="form-row">
             <label
-              >Your email<input
+              >Your email <small>(optional)</small
+              ><input
                 type="email"
                 name="email"
-                required
                 autocomplete="email"
                 maxlength="200"
                 placeholder="you@example.com" /></label
             ><label
-              >Phone / WhatsApp <small>(optional)</small
-              ><input
+              >Phone / WhatsApp<input
                 type="tel"
                 name="phone"
+                required
+                pattern=".*\S.*"
                 autocomplete="tel"
                 maxlength="40"
                 placeholder="+94 …"
@@ -385,7 +386,7 @@
     </div>
     <script src="platform.js" defer></script>
     <script src="venue-data.js" defer></script>
-    <script src="consultation.js?v=20261216-guests" defer></script>
+    <script src="consultation.js?v=20261216-phone" defer></script>
     <script src="elegance.js?v=20261005-forever" defer></script>
     <script src="serandib.js" defer></script>
     <script src="depth.js" defer></script>

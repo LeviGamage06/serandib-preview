@@ -197,15 +197,40 @@
   const slots=$('#editions'), letters=$('#letters'), select=$('[name=service]');
   let content={images:new Map(),offers:[],letters:[]},signature='',last='';
   let rotation=null;
+function atelier(host,items,build){
+ if(!items.length)return;
+ const stage=el('div','ser-stage'),rail=el('div','ser-rail');
+ const slides=items.map((o,i)=>{
+ const card=build(o),frame=el('div','ser-frame'),photo=card.querySelector('.edition-photo');
+ photo.decoding='async';frame.append(photo);card.prepend(frame);card.inert=!!i;card.classList.toggle('shown',i===0);
+ stage.append(card);
+ const tab=el('button','ser-tab',o.key);tab.type='button';tab.onclick=()=>{locked=true;show(i)};
+ tab.setAttribute('aria-pressed',String(!i));rail.append(tab);return card});
+ host.append(stage);clocks();if(items.length<2)return;
+ host.append(rail);let n=0,elapsed=0,prev=performance.now(),locked=false;
+ const play=el('button','ser-hold','Hold');play.hidden=!canMove();play.type='button';rail.append(play);
+ function sync(){play.textContent=locked?'Play':'Hold';play.setAttribute('aria-label',locked?'Play offers':'Hold this offer')}
+ function show(i){slides[n].inert=true;slides[n].classList.remove('shown');rail.children[n].setAttribute('aria-pressed','false');
+ n=i;slides[n].inert=false;slides[n].classList.add('shown');rail.children[n].setAttribute('aria-pressed','true');elapsed=0;rail.style.setProperty('--sw-progress',0);sync();clocks()}
+ play.onclick=()=>{locked=!locked;sync()};sync();
+ rotation=setInterval(()=>{
+ const now=performance.now(),dt=Math.min(now-prev,150);prev=now;
+ play.hidden=!canMove();
+ if(!canMove()||locked||document.hidden||stage.matches(':focus-within')||stage.querySelector('.edition-link:hover'))return;
+ elapsed+=dt;rail.style.setProperty('--sw-progress',elapsed/5200);
+ if(elapsed>=5200)show((n+1)%items.length)
+ },65);
+}
   function gallery(host,items,build,auto) {
     if(!host)return;
     if(host===slots){clearInterval(rotation);rotation=null;}
     host.replaceChildren();
     host.hidden=!items.length;
     if(!items.length)return;
+    if(host===slots)return atelier(host,items,build);
     const stage=el('div','edition-stage');
     host.append(stage);
-    let current=0,paused=false,explicitPlay=false;
+    let current=0;
     const label=el('span','edition-count');
     function show(index) {
       current=(index+items.length)%items.length;
@@ -225,20 +250,6 @@
     control('Previous slide','←',()=>show(current-1));
     nav.append(label);
     control('Next slide','→',()=>show(current+1));
-    if(auto){
-      const pause=control('Pause automatic rotation','Ⅱ',()=>{
-        paused=!paused;
-        explicitPlay=!paused;
-        pause.textContent=paused?'▷':'Ⅱ';
-        pause.setAttribute('aria-label',paused?'Resume automatic rotation':'Pause automatic rotation');
-      });
-      host.onfocusin=host.onpointerenter=()=>{explicitPlay=false;};
-      rotation=setInterval(()=>{
-        pause.hidden=!canMove();
-        if(!paused && canMove() && !document.hidden && (explicitPlay || !host.matches(':hover,:focus-within')))show(current+1);
-      },8500);
-      pause.hidden=!canMove();
-    }
   }
   function clocks(){
     for(const node of document.querySelectorAll('[data-until]')){

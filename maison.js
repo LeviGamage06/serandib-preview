@@ -196,6 +196,110 @@
   }
 })();
 
+/* Shared by consultation and the WhatsApp panel. Only the public code list
+   is requested. Customer input never goes to the spreadsheet. */
+(() => {
+  let pending;
+  function activeCodes() {
+    if (pending) return pending;
+    pending = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const callback = 'serandibCoupons' + Date.now();
+      const finish = codes => {
+        clearTimeout(timer);
+        script.remove();
+        delete window[callback];
+        if (codes) resolve(codes);
+        else reject(new Error('Coupon list unavailable'));
+      };
+      const timer = setTimeout(() => finish(), 9000);
+      window[callback] = result => {
+        const table = result?.table;
+        if (result?.status !== 'ok' || table?.cols?.[0]?.label !== 'Coupon code' ||
+            table.cols[1]?.label !== 'Status') return finish();
+        const codes = new Set();
+        for (const {c} of table.rows) {
+          if (String(c[1]?.v).trim().toUpperCase() === 'ON')
+            codes.add(String(c[0]?.f ?? c[0]?.v ?? '').trim());
+        }
+        finish(codes);
+      };
+      script.onerror = () => finish();
+      script.referrerPolicy = 'no-referrer';
+      script.src = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?gid=2134105916&headers=1&range=A:B&tqx=responseHandler:' + callback;
+      document.head.append(script);
+    }).finally(() => { pending = null; });
+    return pending;
+  }
+
+  window.serandibCoupon = box => {
+    box.innerHTML = `
+      <label>Coupon code (optional)
+        <input name="coupon_code" type="text" autocomplete="off" spellcheck="false"
+          autocapitalize="characters" placeholder="Enter coupon code" aria-describedby="coupon-note">
+      </label>
+      <div id="coupon-note" role="status" aria-live="polite" style="font:500 14px/1.5 system-ui;text-transform:none;letter-spacing:normal;margin:4px 0 12px"></div>`;
+    const field = box.querySelector('input'), note = box.querySelector('#coupon-note');
+    let timer, revision = 0, accepted = '', checked = '', busy = false, until = 0;
+    function display(text, good = false) {
+      note.style.color = good ? '#086249' : '#983921';
+      note.textContent = text;
+      field.setAttribute('aria-invalid', String(Boolean(text && !good && !busy)));
+    }
+    function reset() {
+      clearTimeout(timer);
+      revision++;
+      checked = accepted = '';
+      busy = false;
+      display('');
+    }
+    async function check() {
+      const code = field.value.trim();
+      if (busy && checked === code) return;
+      reset();
+      if (!code) return;
+      checked = code;
+      const ticket = revision;
+      busy = true;
+      display('Checking coupon…');
+      try {
+        const list = await activeCodes();
+        if (ticket !== revision || code !== field.value.trim()) return;
+        busy = false;
+        if (!list.has(code)) return display('Invalid coupon code. Check the code or clear it to continue.');
+        accepted = code;
+        until = Date.now() + 60000;
+        display('Congratulations! Your discount has been applied. Serandib will contact you with more details after you send your enquiry.', true);
+      } catch {
+        if (ticket !== revision) return;
+        busy = false;
+        display('Unable to check this code. Press Enter to retry or clear it to continue.');
+      }
+    }
+    field.addEventListener('input', () => {
+      reset();
+      if (field.value.trim()) timer = setTimeout(check, 350);
+    });
+    field.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        check();
+      }
+    });
+    field.form?.addEventListener('reset', reset);
+    return () => {
+      const code = field.value.trim();
+      if (!code || (accepted === code && Date.now() < until)) {
+        field.value = code;
+        return true;
+      }
+      field.focus();
+      if (checked !== code || accepted || !busy && !note.textContent.startsWith('Invalid')) check();
+      return false;
+    };
+  };
+})();
+
 /* Website WhatsApp enquiries. Only the final action submits the form. */
 (() => {
   if (window.self !== window.top || document.getElementById('serandib-wa') ||
@@ -237,6 +341,7 @@
         <label>Your name<input autocomplete="name" maxlength="80" placeholder="Your name"></label>
         <label hidden>WhatsApp or contact number<input type="tel" autocomplete="tel" maxlength="24" placeholder="077 123 4567 or +94…"></label>
         <label hidden>Your message<textarea rows="3" maxlength="800" placeholder="How can we help?"></textarea></label>
+        <div hidden id="coupon"></div>
         <p id="error" role="alert"></p>
         <p hidden id="notice">Continuing saves your name, number and message with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
         <footer><button hidden id="back" type="button">Back</button><button id="next">Next</button></footer>
@@ -244,6 +349,7 @@
     </section>`;
   const $ = s => ui.querySelector(s);
   const controls = [...ui.querySelectorAll('input,textarea')];
+  const couponReady = window.serandibCoupon($('#coupon'));
   const panel = $('#panel'), toggle = $('#toggle'), error = $('#error');
   let step = 0, last = '';
   function show(i) {
@@ -251,6 +357,7 @@
     controls.forEach((c,k) => c.parentElement.hidden = k !== i);
     $('progress').value = i + 1;
     $('#back').hidden = !i;
+    $('#coupon').hidden = i !== 2;
     $('#notice').hidden = i !== 2;
     $('#next').textContent = i === 2 ? 'Open WhatsApp' : 'Next';
     error.textContent = '';
@@ -273,7 +380,7 @@
   $('#back').onclick = () => show(step - 1);
   $('form').onsubmit = e => {
     e.preventDefault();
-    const [name, phone, message] = controls.map(c => c.value.trim());
+    const [name, phone, original] = controls.map(c => c.value.trim());
     const digits = phone.replace(/[\s()-]/g,'');
     if (!controls[step].value.trim() || (step === 1 &&
         !/^(?:0\d{9}|94\d{9}|\+[1-9]\d{7,14})$/.test(digits))) {
@@ -282,6 +389,9 @@
       return;
     }
     if (step < 2) return show(step + 1);
+    if (!couponReady()) return;
+    const code = $('#coupon input').value;
+    const message = original + (code ? '\nCoupon code: ' + code : '');
     if (!navigator.onLine) { error.textContent = 'Check your connection and try again.'; return; }
     const body = new URLSearchParams({
       'entry.1989784498': name,

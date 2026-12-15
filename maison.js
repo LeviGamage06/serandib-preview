@@ -195,3 +195,108 @@
       });
   }
 })();
+
+/* Website WhatsApp enquiries. Only the final action submits the form. */
+(() => {
+  if (window.self !== window.top || document.getElementById('serandib-wa') ||
+      /\/(?:admin|404)\.html$/.test(location.pathname)) return;
+  const host = document.createElement('div');
+  host.id = 'serandib-wa';
+  document.body.append(host);
+  const ui = host.attachShadow({mode:'open'});
+  ui.innerHTML = `
+    <style>
+      :host{all:initial;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;font:15px/1.45 system-ui,sans-serif;color:#102e30}
+      *{box-sizing:border-box}
+      [hidden]{display:none!important}
+      button,a{cursor:pointer;font:inherit}
+      button{border:0;background:none;color:inherit}
+      #toggle{display:grid;place-items:center;border-radius:50%;background:#18bd60;color:white;width:56px;height:56px;box-shadow:0 5px 20px #102e3033}
+      #toggle[aria-expanded=true] svg,#toggle[aria-expanded=false] span{display:none}
+      #toggle span{font-size:29px}
+      section{position:absolute;bottom:68px;right:0;width:min(336px,calc(100vw - 32px));max-height:calc(100dvh - 108px);overflow:auto;background:white;border:1px solid #dfe7e4;border-radius:18px;box-shadow:0 10px 42px #102e3029;padding:20px}
+      h2{font-size:18px;margin:0 0 3px;font-weight:650}
+      small,p{display:block;color:#516465;font-size:13px;margin:0 0 14px}
+      progress{display:block;width:100%;height:6px;accent-color:#09865c;margin:14px 0}
+      label{font-weight:600;display:block}
+      input,textarea{font:400 16px/1.4 system-ui;width:100%;padding:12px;margin:7px 0 13px;border:1px solid #adbfba;border-radius:10px;color:#112e30;resize:vertical}
+      :focus-visible{outline:2px solid #087c66;outline-offset:2px}
+      footer{display:flex;gap:8px}
+      #next,a{background:#087459;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
+      #error{color:#a03125;margin-bottom:9px}
+      #error:empty{display:none}
+    </style>
+    <button type="button" id="toggle" aria-label="Chat with us on WhatsApp" aria-expanded="false" aria-controls="panel">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 23a13 13 0 1 1 5 5l-7 1.5z"/><path stroke="none" fill="currentColor" d="M11 8.7c-1 0-2.6 1.9-2.6 4 0 4.2 6.6 11 12.1 10.6 2.1-.2 3.5-2.1 3.1-3.6l-4.2-2.1c-.9-.2-1.6 2.2-2.5 2-2.1-.8-4.4-3.1-4.9-4.5-.2-.6 1.7-1.6 1.5-2.4l-1.4-3.6z"/></svg><span>×</span>
+    </button>
+    <section hidden id="panel" aria-label="WhatsApp enquiry">
+      <h2>Chat with us on WhatsApp</h2>
+      <small>Serandib Wedding Planning</small>
+      <progress max="3" value="1"></progress>
+      <form novalidate>
+        <label>Your name<input autocomplete="name" maxlength="80" placeholder="Your name"></label>
+        <label hidden>WhatsApp or contact number<input type="tel" autocomplete="tel" maxlength="24" placeholder="077 123 4567 or +94…"></label>
+        <label hidden>Your message<textarea rows="3" maxlength="800" placeholder="How can we help?"></textarea></label>
+        <p id="error" role="alert"></p>
+        <p hidden id="notice">Continuing saves your name, number and message with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
+        <footer><button hidden id="back" type="button">Back</button><button id="next">Next</button></footer>
+      </form>
+    </section>`;
+  const $ = s => ui.querySelector(s);
+  const controls = [...ui.querySelectorAll('input,textarea')];
+  const panel = $('#panel'), toggle = $('#toggle'), error = $('#error');
+  let step = 0, last = '';
+  function show(i) {
+    step = i;
+    controls.forEach((c,k) => c.parentElement.hidden = k !== i);
+    $('progress').value = i + 1;
+    $('#back').hidden = !i;
+    $('#notice').hidden = i !== 2;
+    $('#next').textContent = i === 2 ? 'Open WhatsApp' : 'Next';
+    error.textContent = '';
+    controls[i].focus();
+  }
+  function openChat() {
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded','true');
+    toggle.setAttribute('aria-label','Close WhatsApp chat');
+    show(step);
+  }
+  function closeChat() {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded','false');
+    toggle.setAttribute('aria-label','Chat with us on WhatsApp');
+    toggle.focus();
+  }
+  toggle.onclick = () => panel.hidden ? openChat() : closeChat();
+  ui.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
+  $('#back').onclick = () => show(step - 1);
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const [name, phone, message] = controls.map(c => c.value.trim());
+    const digits = phone.replace(/[\s()-]/g,'');
+    if (!controls[step].value.trim() || (step === 1 &&
+        !/^(?:0\d{9}|94\d{9}|\+[1-9]\d{7,14})$/.test(digits))) {
+      error.textContent = ['Enter your name.','Use a 10-digit local number or include + and your country code.','Enter your message.'][step];
+      controls[step].focus();
+      return;
+    }
+    if (step < 2) return show(step + 1);
+    if (!navigator.onLine) { error.textContent = 'Check your connection and try again.'; return; }
+    const body = new URLSearchParams({
+      'entry.1989784498': name,
+      'entry.1359640738': phone,
+      'entry.1681446491': message
+    });
+    const text = ['Hello Serandib Wedding Planning!', 'Name: ' + name, 'Contact: ' + phone, '', message].join('\n');
+    if (last !== body.toString()) {
+      last = body.toString();
+      fetch('https://docs.google.com/forms/d/e/1FAIpQLScB0bx8WstvHxcuMTEOqIjZMXTIpu-Q0Z9X3ZwimqzxJJQc1Q/formResponse',
+        {method:'POST', body, mode:'no-cors', credentials:'omit', keepalive:true, referrerPolicy:'no-referrer'})
+        .catch(() => { last = ''; error.textContent = 'Could not save. You can still send in WhatsApp.'; });
+    }
+    window.open('https://wa.me/94707675485?text=' + encodeURIComponent(text),'_blank','noopener,noreferrer');
+  };
+  document.querySelectorAll('a[href="https://wa.me/94707675485"]').forEach(a =>
+    a.addEventListener('click', e => { e.preventDefault(); openChat(); }));
+})();

@@ -63,6 +63,8 @@ for path in out.glob('*.html'):
         content = content.replace('<head>', '<head><base href="' + escape(base, quote=True) + '">', 1)
     if path.name in public:
         url = public_url(path.name)
+        # Replace the static fallback with the canonical for this build's base URL.
+        content = re.sub(r'(?m)^    <link rel="canonical" href="[^"]+" />\n', '', content)
         content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'assets/brand/serandib-social.jpg', quote=True) + '"></head>')
     path.write_text(content)
 (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(public_url(name)) + '</loc></url>\n' for name in public) + '</urlset>\n')

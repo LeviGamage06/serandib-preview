@@ -348,8 +348,11 @@
       #next,a{background:#087459;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
       #services{border:0;padding:0;margin:0 0 12px;min-width:0}
       #services legend{padding:0;font-weight:650;margin-bottom:6px}
-      #services label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:450;min-height:38px;cursor:pointer}
-      #services input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:#087459}
+      #services > label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:450;min-height:38px;cursor:pointer}
+      #services > label > input[type="checkbox"]{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:#087459}
+      #coupon label{display:block;font-size:14px;font-weight:600}
+      #coupon input{display:block;width:100%;min-height:46px;margin:7px 0 0}
+      #coupon input[aria-invalid="true"]{border-color:#983921}
       #error{color:#a03125;margin-bottom:9px}
       #error:empty{display:none}
     </style>

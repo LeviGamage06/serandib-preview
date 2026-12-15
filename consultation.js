@@ -24,7 +24,14 @@ window.addEventListener('hashchange', () => location.reload());
     if (!form.elements.consent?.checked || form.elements._honey.value) return;
     const b = Object.fromEntries(new FormData(form));
     const message = [b.vision, b.shortlisted_venues, b.shortlist_link].filter(Boolean).join('\n');
+    const custom = b.service === 'Custom digital invitation';
+    const allowed = ['Personalised design','Photo & video','Animations','RSVP form','Guest management','Bilingual invitation'];
+    const chosen = (params.get('features') || '').split(', ');
+    const budget = params.get('budget') || '';
     const payload = new URLSearchParams({
+      'entry.427814898': (b.service || '').endsWith(' digital invitation') ? b.service.split(' ')[0] : '',
+      'entry.227290243': custom ? allowed.filter(f=>chosen.includes(f)).join(', ') : '',
+      'entry.531066937': custom && /^\d{1,9}$/.test(budget) ? budget : '',
       'entry.1204836107': b.names || '',
       'entry.236080911': b.email || '',
       'entry.1969684539': b.phone || '',

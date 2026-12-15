@@ -204,20 +204,14 @@ function atelier(host,items,build){
  const card=build(o),frame=el('div','ser-frame'),photo=card.querySelector('.edition-photo');
  photo.decoding='async';frame.append(photo);card.prepend(frame);card.inert=!!i;card.classList.toggle('shown',i===0);
  stage.append(card);
- const tab=el('button','ser-tab',o.key);tab.type='button';tab.onclick=()=>{locked=true;show(i)};
+ const tab=el('button','ser-tab',o.key);tab.type='button';tab.onclick=()=>show(i);
  tab.setAttribute('aria-pressed',String(!i));rail.append(tab);return card});
  host.append(stage);clocks();if(items.length<2)return;
- host.append(rail);let n=0,elapsed=0,prev=performance.now(),locked=false;
- const play=el('button','ser-hold','Hold');play.hidden=!canMove();play.type='button';rail.append(play);
- function sync(){play.textContent=locked?'Play':'Hold';play.setAttribute('aria-label',locked?'Play offers':'Hold this offer')}
+ host.append(rail);let n=0,started=performance.now();
  function show(i){slides[n].inert=true;slides[n].classList.remove('shown');rail.children[n].setAttribute('aria-pressed','false');
- n=i;slides[n].inert=false;slides[n].classList.add('shown');rail.children[n].setAttribute('aria-pressed','true');elapsed=0;rail.style.setProperty('--sw-progress',0);sync();clocks()}
- play.onclick=()=>{locked=!locked;sync()};sync();
+ n=i;slides[n].inert=false;slides[n].classList.add('shown');rail.children[n].setAttribute('aria-pressed','true');started=performance.now();rail.style.setProperty('--sw-progress',0);clocks()}
  rotation=setInterval(()=>{
- const now=performance.now(),dt=Math.min(now-prev,150);prev=now;
- play.hidden=!canMove();
- if(!canMove()||locked||document.hidden||stage.matches(':focus-within')||stage.querySelector('.edition-link:hover'))return;
- elapsed+=dt;rail.style.setProperty('--sw-progress',elapsed/5200);
+ const elapsed=performance.now()-started;rail.style.setProperty('--sw-progress',elapsed/5200);
  if(elapsed>=5200)show((n+1)%items.length)
  },65);
 }

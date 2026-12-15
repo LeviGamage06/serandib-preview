@@ -5,36 +5,15 @@ window.addEventListener('hashchange', () => location.reload());
   const status = document.getElementById('consultation-status');
   const sendButton = form.querySelector('[type="submit"]');
   const params = new URLSearchParams(location.search);
+  let couponReady;
   if (form.elements.vision) {
-    const referralRow = document.createElement('div');
-    referralRow.className = 'form-row';
-    referralRow.innerHTML = `
-      <label>Did someone you know refer you to us? <small>(optional)</small>
-        <select name="referral" aria-controls="referrer-field">
-          <option value="">Select an answer</option>
-          <option>Yes</option>
-          <option>No</option>
-        </select>
-      </label>
-      <label id="referrer-field" hidden>Who referred you?
-        <input name="referrer_name" type="text" maxlength="120" autocomplete="off"
-          placeholder="Their name" pattern=".*\\S.*" title="Please enter the person's name." disabled>
-      </label>`;
-    form.elements.vision.closest('label').before(referralRow);
-    const referral = form.elements.referral;
-    const referrer = form.elements.referrer_name;
-    function syncReferral() {
-      const yes = referral.value === 'Yes';
-      referrer.parentElement.hidden = !yes;
-      referrer.parentElement.style.display = yes ? '' : 'none';
-      referrer.disabled = !yes;
-      referrer.required = yes;
-      if (!yes) referrer.value = '';
+    const row = document.createElement('div');
+    form.elements.vision.closest('label').before(row);
+    function mountCoupon() {
+      if (!couponReady && window.serandibCoupon) couponReady = window.serandibCoupon(row);
     }
-    referral.addEventListener('change', syncReferral);
-    window.addEventListener('pageshow', syncReferral);
-    form.addEventListener('reset', () => queueMicrotask(syncReferral));
-    syncReferral();
+    mountCoupon();
+    document.addEventListener('DOMContentLoaded', mountCoupon, {once:true});
   }
   let sending = false;
   let shortlist = null;
@@ -73,8 +52,7 @@ window.addEventListener('hashchange', () => location.reload());
     form.elements[name].addEventListener('input', () => form.elements[name].setCustomValidity(''));
   }
   function valid() {
-    const referrer = form.elements.referrer_name;
-    if (referrer) referrer.value = referrer.value.trim();
+    if (couponReady && !couponReady()) return false;
     for (const name of ['names', 'email']) {
       form.elements[name].value = form.elements[name].value.trim();
       form.elements[name].setCustomValidity(form.elements[name].value ? '' : 'Please enter your details.');
@@ -109,8 +87,7 @@ window.addEventListener('hashchange', () => location.reload());
       `Date: ${b.date || 'Still deciding'}`, `Location: ${b.location || 'Open to ideas'}`,
       `Guests: ${b.guests || 'Still deciding'}`, `Support: ${b.service}`,
       `Preferred language: ${b.language}`,
-      b.referral && 'Referred by someone: ' + b.referral,
-      b.referrer_name && 'Referred by: ' + b.referrer_name, b.vision || ''];
+      b.coupon_code && 'Coupon code: ' + b.coupon_code, b.vision || ''];
     if (b.shortlisted_venues) lines.push('Shortlist: ' + b.shortlisted_venues, b.shortlist_link);
     const message = lines.filter(Boolean).join('\n');
     const url = channel === 'email'

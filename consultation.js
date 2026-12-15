@@ -15,6 +15,32 @@ window.addEventListener('hashchange', () => location.reload());
     mountCoupon();
     document.addEventListener('DOMContentLoaded', mountCoupon, {once:true});
   }
+  // This private Google Forms copy is independent of FormSubmit email delivery.
+  const consentText = form.elements.consent?.closest('label')?.querySelector('span');
+  if (consentText?.firstChild?.nodeType === 3) {
+    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. On submission, a copy is sent to our private records via Google Forms, and FormSubmit handles email delivery. ';
+  }
+  function recordWebsiteEnquiry() {
+    if (!form.elements.consent?.checked || form.elements._honey.value) return;
+    const b = Object.fromEntries(new FormData(form));
+    const message = [b.vision, b.shortlisted_venues, b.shortlist_link].filter(Boolean).join('\n');
+    const payload = new URLSearchParams({
+      'entry.1204836107': b.names || '',
+      'entry.236080911': b.email || '',
+      'entry.1969684539': b.phone || '',
+      'entry.99424861': b.service || '',
+      'entry.1179713667': b.service === 'Bridal dressing' ? (b.coupon_code || '') : '',
+      'entry.1766454496': b.date || '',
+      'entry.1495782867': b.location || '',
+      'entry.2093234247': b.guests || '',
+      'entry.968243322': b.language || '',
+      'entry.1874064472': message
+    });
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', body: payload,
+      keepalive: true, referrerPolicy: 'no-referrer'
+    }).catch(() => console.warn('Website record unavailable. Email submission continues.'));
+  }
   let sending = false;
   let shortlist = null;
   form.querySelectorAll('button').forEach(button => button.disabled = false);
@@ -67,6 +93,7 @@ window.addEventListener('hashchange', () => location.reload());
       return;
     }
     sending = true;
+    try { recordWebsiteEnquiry(); } catch { /* Keep email delivery available. */ }
     sendButton.disabled = true;
     sendButton.textContent = 'Sending enquiry…';
     status.textContent = 'Continuing to the secure submission service. Complete the spam-prevention check if asked. Your enquiry is not confirmed until submission completes.';

@@ -136,13 +136,13 @@ window.addEventListener('hashchange', () => location.reload());
       status.textContent = 'This older shortlist link cannot be loaded. Please describe your chosen venues in the message.';
     }
   } catch (error) { status.textContent = error.message; }
-  for (const name of ['names', 'email']) {
+  for (const name of ['names', 'phone']) {
     form.elements[name].addEventListener('input', () => form.elements[name].setCustomValidity(''));
   }
   function valid() {
     syncGuests();
     if (picker && !picker.valid()) return false;
-    for (const name of ['names', 'email']) {
+    for (const name of ['names', 'phone']) {
       form.elements[name].value = form.elements[name].value.trim();
       form.elements[name].setCustomValidity(form.elements[name].value ? '' : 'Please enter your details.');
     }
@@ -210,7 +210,7 @@ window.addEventListener('hashchange', () => location.reload());
     if (!valid()) return;
     const b = details();
     const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',
-      `Names: ${b.names}`, `Email: ${b.email}`, `Phone / WhatsApp: ${b.phone || 'Not provided'}`,
+      `Names: ${b.names}`, `Email: ${b.email || 'Not provided'}`, `Phone / WhatsApp: ${b.phone}`,
       `Date: ${b.date || 'Still deciding'}`, `Location: ${b.location || 'Open to ideas'}`,
       !guests.disabled && `Guests: ${b.guests || 'Still deciding'}`, `Services: ${b.service}`,
       b.coupon_code && '*Coupon code: ' + b.coupon_code + '* — ' + picker.target + ' only', b.vision || ''];

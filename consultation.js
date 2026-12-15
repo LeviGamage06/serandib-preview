@@ -5,48 +5,58 @@ window.addEventListener('hashchange', () => location.reload());
   const status = document.getElementById('consultation-status');
   const sendButton = form.querySelector('[type="submit"]');
   const params = new URLSearchParams(location.search);
-  let couponReady;
-  if (form.elements.vision) {
-    const row = document.createElement('div');
-    form.elements.vision.closest('label').before(row);
-    function mountCoupon() {
-      if (!couponReady && window.serandibCoupon) couponReady = window.serandibCoupon(row);
-    }
-    mountCoupon();
-    document.addEventListener('DOMContentLoaded', mountCoupon, {once:true});
+  let picker;
+  function mountServices(){
+    const original=form.elements.service;
+    if(picker||!original||!window.serandibServices)return;
+    const row=document.createElement('div');
+    const label=original.closest('label');
+    label.before(row);
+    picker=window.serandibServices(row,false,params.get('service')||original.value);
+    original.required=false;original.disabled=true;
+    label.hidden=true;label.style.display='none';
+    const notice=form.querySelector('.notice');
+    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation.';
   }
-  // This private Google Forms copy is independent of FormSubmit email delivery.
+  document.addEventListener('DOMContentLoaded',mountServices,{once:true});
+  const details=()=>{
+    const b=Object.fromEntries(new FormData(form));
+    b.services=picker?picker.selected():[b.service].filter(Boolean);
+    b.service=b.services.join(', ');
+    b.coupon_code=picker?.code||'';
+    return b;
+  };
   const consentText = form.elements.consent?.closest('label')?.querySelector('span');
   if (consentText?.firstChild?.nodeType === 3) {
-    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. On submission, a copy is sent to our private records via Google Forms, and FormSubmit handles email delivery. ';
+    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My details will be recorded privately via Google Forms and emailed to Serandib. ';
   }
   function recordWebsiteEnquiry() {
     if (!form.elements.consent?.checked || form.elements._honey.value) return;
-    const b = Object.fromEntries(new FormData(form));
+    const b = details();
     const message = [b.vision, b.shortlisted_venues, b.shortlist_link].filter(Boolean).join('\n');
-    const custom = b.service === 'Custom digital invitation';
+    const custom = b.services.includes('Custom digital invitation');
     const allowed = ['Personalised design','Photo & video','Animations','RSVP form','Guest management','Bilingual invitation'];
     const chosen = (params.get('features') || '').split(', ');
     const budget = params.get('budget') || '';
     const payload = new URLSearchParams({
-      'entry.427814898': (b.service || '').endsWith(' digital invitation') ? b.service.split(' ')[0] : '',
+      'entry.427814898': b.services.filter(n=>n.endsWith(' digital invitation')).map(n=>n.split(' ')[0]).join(', '),
       'entry.227290243': custom ? allowed.filter(f=>chosen.includes(f)).join(', ') : '',
       'entry.531066937': custom && /^\d{1,9}$/.test(budget) ? budget : '',
       'entry.1204836107': b.names || '',
       'entry.236080911': b.email || '',
       'entry.1969684539': b.phone || '',
       'entry.99424861': b.service || '',
-      'entry.1179713667': b.service === 'Bridal dressing' ? (b.coupon_code || '') : '',
+      'entry.1179713667': b.coupon_code,
       'entry.1766454496': b.date || '',
       'entry.1495782867': b.location || '',
       'entry.2093234247': b.guests || '',
       'entry.968243322': b.language || '',
       'entry.1874064472': message
     });
-    fetch('https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse', {
+    return fetch('https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse', {
       method: 'POST', mode: 'no-cors', credentials: 'omit', body: payload,
       keepalive: true, referrerPolicy: 'no-referrer'
-    }).catch(() => console.warn('Website record unavailable. Email submission continues.'));
+    });
   }
   let sending = false;
   let shortlist = null;
@@ -85,27 +95,36 @@ window.addEventListener('hashchange', () => location.reload());
     form.elements[name].addEventListener('input', () => form.elements[name].setCustomValidity(''));
   }
   function valid() {
-    if (couponReady && !couponReady()) return false;
+    if (picker && !picker.valid()) return false;
     for (const name of ['names', 'email']) {
       form.elements[name].value = form.elements[name].value.trim();
       form.elements[name].setCustomValidity(form.elements[name].value ? '' : 'Please enter your details.');
     }
     return form.reportValidity() && !form.elements._honey.value;
   }
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     if (sending || !valid()) { event.preventDefault(); return; }
     if (!['http:', 'https:'].includes(location.protocol)) {
       event.preventDefault();
       status.textContent = 'Please open the hosted website to send an enquiry, or use WhatsApp or email below.';
       return;
     }
-    sending = true;
-    try { recordWebsiteEnquiry(); } catch { /* Keep email delivery available. */ }
-    sendButton.disabled = true;
-    sendButton.textContent = 'Sending enquiry…';
-    status.textContent = 'Continuing to the secure submission service. Complete the spam-prevention check if asked. Your enquiry is not confirmed until submission completes.';
-    // Allow the browser's standard HTTPS POST. FormSubmit handles verification,
-    // delivery and errors, then returns to thank-you.html. No mail client required.
+    event.preventDefault();
+    if(!navigator.onLine){status.textContent='Check your connection and try again.';return}
+    sending=true;
+    sendButton.disabled=true;
+    sendButton.textContent='Sending enquiry…';
+    status.textContent='Sending your details to Serandib…';
+    try {
+      await recordWebsiteEnquiry();
+      status.textContent='Enquiry submitted. Please wait for confirmation from Serandib.';
+      location.assign(form.elements._next.value);
+    } catch {
+      sending=false;
+      sendButton.disabled=false;
+      sendButton.textContent='Send enquiry';
+      status.textContent='We could not send your enquiry. Please try again or prepare a WhatsApp message below.';
+    }
   });
   window.addEventListener('pageshow', () => {
     sending = false;
@@ -115,13 +134,13 @@ window.addEventListener('hashchange', () => location.reload());
   });
   function draft(channel) {
     if (!valid()) return;
-    const b = Object.fromEntries(new FormData(form));
+    const b = details();
     const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',
       `Names: ${b.names}`, `Email: ${b.email}`, `Phone / WhatsApp: ${b.phone || 'Not provided'}`,
       `Date: ${b.date || 'Still deciding'}`, `Location: ${b.location || 'Open to ideas'}`,
-      `Guests: ${b.guests || 'Still deciding'}`, `Support: ${b.service}`,
+      `Guests: ${b.guests || 'Still deciding'}`, `Services: ${b.service}`,
       `Preferred language: ${b.language}`,
-      b.coupon_code && 'Coupon code: ' + b.coupon_code, b.vision || ''];
+      b.coupon_code && '*Coupon code: ' + b.coupon_code + '* — ' + picker.target + ' only', b.vision || ''];
     if (b.shortlisted_venues) lines.push('Shortlist: ' + b.shortlisted_venues, b.shortlist_link);
     const message = lines.filter(Boolean).join('\n');
     const url = channel === 'email'

@@ -6,6 +6,17 @@ window.addEventListener('hashchange', () => location.reload());
   const sendButton = form.querySelector('[type="submit"]');
   const params = new URLSearchParams(location.search);
   let picker;
+  const guests = form.elements.guests;
+  const guestField = guests.closest('label');
+  function syncGuests() {
+    const services = picker ? picker.selected() : [form.elements.service.value];
+    const bridalOnly = services.length === 1 && services[0] === 'Bridal dressing';
+    guests.disabled = bridalOnly;
+    guestField.hidden = bridalOnly;
+    guestField.style.display = bridalOnly ? 'none' : '';
+  }
+  form.elements.service.addEventListener('change', syncGuests);
+  window.addEventListener('pageshow', syncGuests);
   function mountServices(){
     const original=form.elements.service;
     if(picker||!original||!window.serandibServices)return;
@@ -13,6 +24,10 @@ window.addEventListener('hashchange', () => location.reload());
     const label=original.closest('label');
     label.before(row);
     picker=window.serandibServices(row,false,params.get('service')||original.value);
+    row.addEventListener('servicechange', syncGuests);
+    // Recheck when the live service list replaces the checkboxes.
+    new MutationObserver(syncGuests).observe(row, {childList:true, subtree:true});
+    syncGuests();
     original.required=false;original.disabled=true;
     label.hidden=true;label.style.display='none';
     const notice=form.querySelector('.notice');
@@ -23,6 +38,7 @@ window.addEventListener('hashchange', () => location.reload());
     window.addEventListener('DOMContentLoaded',mountServices,{once:true});
   }
   const details=()=>{
+    syncGuests();
     const b=Object.fromEntries(new FormData(form));
     b.services=picker?picker.selected():[b.service].filter(Boolean);
     b.service=b.services.join(', ');
@@ -53,7 +69,6 @@ window.addEventListener('hashchange', () => location.reload());
       'entry.1766454496': b.date || '',
       'entry.1495782867': b.location || '',
       'entry.2093234247': b.guests || '',
-      'entry.968243322': b.language || '',
       'entry.1874064472': message
     });
     return fetch('https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse', {
@@ -68,6 +83,7 @@ window.addEventListener('hashchange', () => location.reload());
   form.elements._next.value = new URL('thank-you.html', location.href).href;
   form.elements._url.value = new URL('consultation.html', location.href).href;
   if ([...form.elements.service.options].some(o => o.value === params.get('service'))) form.elements.service.value = params.get('service');
+  syncGuests();
   try {
     shortlist = Serandib.readShared();
     if (shortlist) {
@@ -98,6 +114,7 @@ window.addEventListener('hashchange', () => location.reload());
     form.elements[name].addEventListener('input', () => form.elements[name].setCustomValidity(''));
   }
   function valid() {
+    syncGuests();
     if (picker && !picker.valid()) return false;
     for (const name of ['names', 'email']) {
       form.elements[name].value = form.elements[name].value.trim();
@@ -148,8 +165,7 @@ window.addEventListener('hashchange', () => location.reload());
     const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',
       `Names: ${b.names}`, `Email: ${b.email}`, `Phone / WhatsApp: ${b.phone || 'Not provided'}`,
       `Date: ${b.date || 'Still deciding'}`, `Location: ${b.location || 'Open to ideas'}`,
-      `Guests: ${b.guests || 'Still deciding'}`, `Services: ${b.service}`,
-      `Preferred language: ${b.language}`,
+      !guests.disabled && `Guests: ${b.guests || 'Still deciding'}`, `Services: ${b.service}`,
       b.coupon_code && '*Coupon code: ' + b.coupon_code + '* — ' + picker.target + ' only', b.vision || ''];
     if (b.shortlisted_venues) lines.push('Shortlist: ' + b.shortlisted_venues, b.shortlist_link);
     const message = lines.filter(Boolean).join('\n');

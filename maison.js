@@ -232,9 +232,9 @@
     return pending;
   }
 
-  window.serandibCoupon = box => {
+  window.serandibCoupon = (box, bridalChoice) => {
     box.innerHTML = `
-      <label>Coupon code (optional)
+      <label>Bridal dressing coupon code (optional)
         <input name="coupon_code" type="text" autocomplete="off" spellcheck="false"
           autocapitalize="characters" placeholder="Enter coupon code" aria-describedby="coupon-note">
       </label>
@@ -269,7 +269,7 @@
         if (!list.has(code)) return display('Invalid coupon code. Check the code or clear it to continue.');
         accepted = code;
         until = Date.now() + 60000;
-        display('Congratulations! Your discount has been applied. Serandib will contact you with more details after you send your enquiry.', true);
+        display('Congratulations! Your discount has been applied to bridal dressing only. Serandib will contact you with more details after you send your enquiry.', true);
       } catch {
         if (ticket !== revision) return;
         busy = false;
@@ -286,8 +286,27 @@
         check();
       }
     });
-    field.form?.addEventListener('reset', reset);
+    const service = bridalChoice || field.form?.elements.service;
+    function syncEligibility() {
+      const eligible = bridalChoice ? bridalChoice.checked : service?.value === 'Bridal dressing';
+      field.disabled = !eligible;
+      box.hidden = !eligible;
+      box.style.display = eligible ? '' : 'none';
+      if (!eligible) {
+        field.value = '';
+        reset();
+      }
+      return eligible;
+    }
+    service?.addEventListener('change', syncEligibility);
+    window.addEventListener('pageshow', syncEligibility);
+    field.form?.addEventListener('reset', () => {
+      reset();
+      queueMicrotask(syncEligibility);
+    });
+    syncEligibility();
     return () => {
+      if (!syncEligibility()) return true;
       const code = field.value.trim();
       if (!code || (accepted === code && Date.now() < until)) {
         field.value = code;
@@ -327,6 +346,10 @@
       :focus-visible{outline:2px solid #087c66;outline-offset:2px}
       footer{display:flex;gap:8px}
       #next,a{background:#087459;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
+      #services{border:0;padding:0;margin:0 0 12px;min-width:0}
+      #services legend{padding:0;font-weight:650;margin-bottom:6px}
+      #services label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:450;min-height:38px;cursor:pointer}
+      #services input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:#087459}
       #error{color:#a03125;margin-bottom:9px}
       #error:empty{display:none}
     </style>
@@ -341,15 +364,24 @@
         <label>Your name<input autocomplete="name" maxlength="80" placeholder="Your name"></label>
         <label hidden>WhatsApp or contact number<input type="tel" autocomplete="tel" maxlength="24" placeholder="077 123 4567 or +94…"></label>
         <label hidden>Your message<textarea rows="3" maxlength="800" placeholder="How can we help?"></textarea></label>
-        <div hidden id="coupon"></div>
+        <fieldset hidden id="services">
+          <legend>How can we help?</legend>
+          <small style="margin-bottom:4px">Select all that apply. Coupons are for bridal dressing only.</small>
+          <label><input type="checkbox" id="bridal" value="Bridal dressing">Bridal dressing</label>
+          <label><input type="checkbox" value="Essential digital invitation">Essential digital invitation</label>
+          <label><input type="checkbox" value="Signature digital invitation">Signature digital invitation</label>
+          <label><input type="checkbox" value="Luxury digital invitation">Luxury digital invitation</label>
+          <label><input type="checkbox" value="Custom digital invitation">Custom digital invitation</label>
+          <div id="coupon" hidden style="margin-top:10px"></div>
+        </fieldset>
         <p id="error" role="alert"></p>
-        <p hidden id="notice">Continuing saves your name, number and message with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
+        <p hidden id="notice">Continuing saves your name, number, message, selected services and any applied coupon with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
         <footer><button hidden id="back" type="button">Back</button><button id="next">Next</button></footer>
       </form>
     </section>`;
   const $ = s => ui.querySelector(s);
-  const controls = [...ui.querySelectorAll('input,textarea')];
-  const couponReady = window.serandibCoupon($('#coupon'));
+  const controls = [...ui.querySelectorAll('form > label > input, form > label > textarea')];
+  const couponReady = window.serandibCoupon($('#coupon'), $('#bridal'));
   const panel = $('#panel'), toggle = $('#toggle'), error = $('#error');
   let step = 0, last = '';
   function show(i) {
@@ -357,7 +389,7 @@
     controls.forEach((c,k) => c.parentElement.hidden = k !== i);
     $('progress').value = i + 1;
     $('#back').hidden = !i;
-    $('#coupon').hidden = i !== 2;
+    $('#services').hidden = i !== 2;
     $('#notice').hidden = i !== 2;
     $('#next').textContent = i === 2 ? 'Open WhatsApp' : 'Next';
     error.textContent = '';
@@ -390,13 +422,17 @@
     }
     if (step < 2) return show(step + 1);
     if (!couponReady()) return;
-    const code = $('#coupon input').value;
-    const message = original + (code ? '\nCoupon code: ' + code : '');
+    const services = [...ui.querySelectorAll('#services input:checked')].map(c => c.value).join(', ');
+    const code = $('#bridal').checked ? $('#coupon input').value : '';
+    const message = [original, services && 'Services: ' + services,
+      code && 'Coupon code (bridal dressing only): ' + code].filter(Boolean).join('\n');
     if (!navigator.onLine) { error.textContent = 'Check your connection and try again.'; return; }
     const body = new URLSearchParams({
       'entry.1989784498': name,
       'entry.1359640738': phone,
-      'entry.1681446491': message
+      'entry.1681446491': original,
+      'entry.1445007639': services,
+      'entry.880652112': code
     });
     const text = ['Hello Serandib Wedding Planning!', 'Name: ' + name, 'Contact: ' + phone, '', message].join('\n');
     if (last !== body.toString()) {

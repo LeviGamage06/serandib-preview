@@ -39,6 +39,18 @@ out.mkdir(parents=True)
 for pattern in ('*.html', '*.css', '*.js', '*.jpg'):
     for path in ROOT.glob(pattern):
         shutil.copy2(path, out / path.name)
+# Production reads only the values-only website feed, never the private master.
+if base == production:
+    for script in ('editions.js', 'maison.js'):
+        asset_path = out / script
+        content = asset_path.read_text()
+        content = content.replace('1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg',
+                                  '1zcKWfBtlvQ9iwdFA9o5vTF8k8hk3INWOq7Ugo_8T7Tk')
+        content = content.replace('gid=730261&', 'gid=0&')
+        content = content.replace('gid=2094481040&', 'gid=357211173&')
+        content = content.replace('gid=2134105916&', 'gid=1757109721&')
+        asset_path.write_text(content)
+
 shutil.copytree(ROOT / 'assets', out / 'assets', ignore=shutil.ignore_patterns('.DS_Store'))
 (out / '.nojekyll').touch()
 if (ROOT / 'CNAME').is_file():
@@ -67,7 +79,7 @@ for path in out.glob('*.html'):
         content = re.sub(r'(?m)^    <link rel="canonical" href="[^"]+" />\n', '', content)
         content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'assets/brand/serandib-social.jpg', quote=True) + '"></head>')
     # Keep the shared coupon validator and its form in sync across releases.
-    for asset in ('maison.js', 'consultation.js'):
+    for asset in ('maison.js', 'consultation.js', 'editions.js'):
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
         content = re.sub(r'src="' + re.escape(asset) + r'(?:\?[^"]*)?"',
                          f'src="{asset}?v={version}"', content)

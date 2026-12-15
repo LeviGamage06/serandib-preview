@@ -196,126 +196,139 @@
   }
 })();
 
-/* Shared by consultation and the WhatsApp panel. Only the public code list
-   is requested. Customer input never goes to the spreadsheet. */
+// Both enquiry paths use the same published catalog. No client details go to this feed.
 (() => {
-  let pending;
-  function activeCodes() {
-    if (pending) return pending;
-    pending = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      const callback = 'serandibCoupons' + Date.now();
-      const finish = codes => {
-        clearTimeout(timer);
-        script.remove();
-        delete window[callback];
-        if (codes) resolve(codes);
-        else reject(new Error('Coupon list unavailable'));
+  const defaults=['Bridal dressing','Essential digital invitation','Signature digital invitation','Luxury digital invitation','Custom digital invitation'];
+  const subscribers=new Set();
+  let catalog=null,pending,updated=0,serial=0;
+  function refresh(){
+    if(pending)return pending;
+    const key='serandibCatalog'+Date.now()+'_'+(++serial);
+    pending=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const finish=data=>{
+        clearTimeout(timer);script.remove();delete window[key];
+        if(!data){reject(Error('Services unavailable'));return}
+        catalog=data;updated=Date.now();resolve(data);
+        subscribers.forEach(fn=>fn());
       };
-      const timer = setTimeout(() => finish(), 9000);
-      window[callback] = result => {
-        const table = result?.table;
-        if (result?.status !== 'ok' || table?.cols?.[0]?.label !== 'Coupon code' ||
-            table.cols[1]?.label !== 'Status') return finish();
-        const codes = new Set();
-        for (const {c} of table.rows) {
-          if (String(c[1]?.v).trim().toUpperCase() === 'ON')
-            codes.add(String(c[0]?.f ?? c[0]?.v ?? '').trim());
+      const timer=setTimeout(()=>finish(),9500);
+      window[key]=result=>{
+        const table=result?.table;
+        if(result?.status!=='ok'||table?.cols?.[3]?.label!=='Service name'||table.cols[2].label!=='Applies to')return finish();
+        const names=[],codes=new Map();
+        for(const {c} of table.rows){
+          const [code,status,target,name]=[0,1,2,3].map(i=>String(c[i]?.f??c[i]?.v??'').trim());
+          if(name&&!names.includes(name))names.push(name);
+          if(code&&status==='ON'&&target)codes.set(code,target);
         }
-        finish(codes);
+        finish({names,codes});
       };
-      script.onerror = () => finish();
-      script.referrerPolicy = 'no-referrer';
-      script.src = 'https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?gid=2134105916&headers=1&range=A:B&tqx=responseHandler:' + callback;
+      script.onerror=()=>finish();script.referrerPolicy='no-referrer';
+      script.src='https://docs.google.com/spreadsheets/d/1x13lRS9uviFvbHqYbvgcQex_rnBZ6vsebuLo6SKLpTg/gviz/tq?gid=2134105916&headers=1&range=A:D&tqx=responseHandler:'+key;
       document.head.append(script);
-    }).finally(() => { pending = null; });
+    }).finally(()=>{pending=null});
     return pending;
   }
-
-  window.serandibCoupon = (box, bridalChoice) => {
-    box.innerHTML = `
-      <label>Bridal dressing coupon code (optional)
-        <input name="coupon_code" type="text" autocomplete="off" spellcheck="false"
-          autocapitalize="characters" placeholder="Enter coupon code" aria-describedby="coupon-note">
-      </label>
-      <div id="coupon-note" role="status" aria-live="polite" style="font:500 14px/1.5 system-ui;text-transform:none;letter-spacing:normal;margin:4px 0 12px"></div>`;
-    const field = box.querySelector('input'), note = box.querySelector('#coupon-note');
-    let timer, revision = 0, accepted = '', checked = '', busy = false, until = 0;
-    function display(text, good = false) {
-      note.style.color = good ? '#086249' : '#983921';
-      note.textContent = text;
-      field.setAttribute('aria-invalid', String(Boolean(text && !good && !busy)));
+  function updateIfNeeded(){
+    if(document.visibilityState==='visible'&&Date.now()-updated>45000)refresh().catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',updateIfNeeded);
+  setInterval(()=>{if([...subscribers].length&&(document.querySelector('#consultation-form') || document.querySelector('#serandib-wa')?.shadowRoot?.querySelector('#toggle[aria-expanded=true]')))updateIfNeeded()},60000);
+  window.serandibServices=(host, compact=false, initial='')=>{
+    const root=host.attachShadow({mode:'open'});
+    root.innerHTML=`<style>
+      :host{display:block;margin:0 0 18px;font:15px/1.48 system-ui,sans-serif;color:#113540;letter-spacing:0;text-transform:none}
+      :host([hidden]),[hidden]{display:none!important}
+      *{box-sizing:border-box}
+      fieldset{border:0;margin:0;min-width:0;padding:0}
+      legend{font-size:17px;font-weight:600;letter-spacing:-.02em;padding:0}
+      .hint{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#53686a;margin:4px 0 12px}
+      .count{color:#735124;white-space:nowrap}
+      .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:9px}
+      .choices label{background:#fffefa;border:1px solid #d8d9cf;border-radius:12px;min-height:52px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;cursor:pointer;overflow-wrap:anywhere;transition:background .16s,border-color .16s}
+      .choices label:hover{border-color:#a28b61}
+      .choices label:has(:checked){background:#f8f2e5;border-color:#b89b63;color:#103743}
+      input[type=checkbox]{width:18px;height:18px;accent-color:#10443c;flex:none;margin:0}
+      input:focus-visible,button:focus-visible{outline:2px solid #10725f;outline-offset:3px}
+      .promo{margin-top:14px;padding:14px 16px;border-radius:13px;background:#f1f5f2}
+      .promo label{font-size:14px;font-weight:600;display:block}
+      .promo small{font-size:13px;font-weight:400;color:#47605b}
+      .line{display:flex;gap:8px;margin:9px 0 0}
+      input[type=text]{flex:1;min-width:0;width:100%;background:white;border:1px solid #becdc8;border-radius:9px;font:400 16px system-ui;color:#10333d;padding:12px 10px}
+      button{border:none;border-radius:10px;font:600 14px system-ui;cursor:pointer;background:#103d43;color:white;padding:0 15px}
+      .note,.error{font-size:14px;color:#943b25;overflow-wrap:anywhere}
+      .note:not(:empty),.error:not(:empty){margin-top:9px}
+      .ok{color:#0b6048}
+      .small .choices{grid-template-columns:1fr;gap:6px}
+      .small .choices label{min-height:42px;padding:9px}
+      .small .promo{padding:11px}
+      .small legend{font-size:15px}
+    </style>
+    <fieldset class="${compact?'small':''}"><legend>How can we help?</legend>
+    <div class="hint"><span>Select all that apply.</span><span class="count" aria-live="polite"></span></div>
+    <div class="choices"></div><div class="error" role="alert"></div>
+    <div hidden class="promo"><label for="discount">Coupon code <small>(optional)</small></label>
+    <div class="line"><input id="discount" type="text" autocomplete="off" spellcheck="false" placeholder="Enter code" aria-describedby="discount-info"><button type="button">Apply</button></div>
+    <div class="note" role="status" id="discount-info"></div></div></fieldset>`;
+    const $=q=>root.querySelector(q),field=$('input[type=text]'),note=$('.note'),error=$('.error'),group=$('.choices');
+    let wanted=initial,target='',timer,lastNames='',rev=0;
+    const selected=()=>[...group.querySelectorAll(':checked')].map(x=>x.value);
+    function message(text,ok=false){
+      note.classList.toggle('ok',ok);note.textContent=text;
+      field.setAttribute('aria-invalid',String(!!text&&!ok&&!text.startsWith('Checking')));
     }
-    function reset() {
+    function validate(){
       clearTimeout(timer);
-      revision++;
-      checked = accepted = '';
-      busy = false;
-      display('');
-    }
-    async function check() {
-      const code = field.value.trim();
-      if (busy && checked === code) return;
-      reset();
-      if (!code) return;
-      checked = code;
-      const ticket = revision;
-      busy = true;
-      display('Checking coupon…');
-      try {
-        const list = await activeCodes();
-        if (ticket !== revision || code !== field.value.trim()) return;
-        busy = false;
-        if (!list.has(code)) return display('Invalid coupon code. Check the code or clear it to continue.');
-        accepted = code;
-        until = Date.now() + 60000;
-        display('Congratulations! Your discount has been applied to bridal dressing only. Serandib will contact you with more details after you send your enquiry.', true);
-      } catch {
-        if (ticket !== revision) return;
-        busy = false;
-        display('Unable to check this code. Press Enter to retry or clear it to continue.');
+      const code=field.value.trim(), names=selected();
+      target='';
+      if(!code){message('');return true}
+      if(!catalog||Date.now()-updated>60000){
+        message('Checking coupon…');const ticket=++rev;
+        refresh().catch(()=>{if(ticket===rev)message('Could not check this code. Retry or clear it to continue.')});return false;
       }
+      const assigned=catalog.codes.get(code);
+      if(!assigned){message('Invalid coupon code. Check it or clear it to continue.');return false}
+      if(!names.includes(assigned)){message('This code is only for '+assigned+'. Select that service or clear the code.');return false}
+      target=assigned;
+      message('Congratulations! Your discount applies to '+target+' only. Serandib will contact you with the details.',true);
+      return true;
     }
-    field.addEventListener('input', () => {
-      reset();
-      if (field.value.trim()) timer = setTimeout(check, 350);
-    });
-    field.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.isComposing) {
-        e.preventDefault();
-        check();
-      }
-    });
-    const service = bridalChoice || field.form?.elements.service;
-    function syncEligibility() {
-      const eligible = bridalChoice ? bridalChoice.checked : service?.value === 'Bridal dressing';
-      field.disabled = !eligible;
-      box.hidden = !eligible;
-      box.style.display = eligible ? '' : 'none';
-      if (!eligible) {
-        field.value = '';
-        reset();
-      }
-      return eligible;
+    function sync(){
+      const names=selected();
+      $('.count').textContent=names.length+' selected';
+      if(names.length)error.textContent='';
+      if(!names.length || (target&&!names.includes(target))){field.value='';target='';rev++;message('')}
+      $('.promo').hidden=!names.length;
+      if(field.value.trim())validate();
     }
-    service?.addEventListener('change', syncEligibility);
-    window.addEventListener('pageshow', syncEligibility);
-    field.form?.addEventListener('reset', () => {
-      reset();
-      queueMicrotask(syncEligibility);
-    });
-    syncEligibility();
-    return () => {
-      if (!syncEligibility()) return true;
-      const code = field.value.trim();
-      if (!code || (accepted === code && Date.now() < until)) {
-        field.value = code;
+    function paint(){
+      const names=catalog?catalog.names:defaults;
+      if(JSON.stringify(names)!==lastNames){
+        const keep=selected();lastNames=JSON.stringify(names);
+        group.replaceChildren(...names.map(n=>{
+          const label=document.createElement('label'),input=document.createElement('input');
+          input.type='checkbox';input.value=n;input.checked=keep.includes(n)||wanted===n;
+          label.append(input,document.createTextNode(n));return label;
+        }));
+        if(catalog)wanted='';
+      }
+      sync();
+    }
+    group.onchange=()=>{wanted='';sync();host.dispatchEvent(new Event('servicechange'))};
+    field.oninput=()=>{rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
+    field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validate()}};
+    $('button').onclick=validate;
+    subscribers.add(paint);paint();
+    const update=()=>{if(Date.now()-updated>30000)refresh().catch(()=>{if(field.value.trim())message('Retry or clear the code to continue.')})};
+    if(!compact)update();
+    return {selected,update,select(n){wanted=n;const c=[...group.children].map(l=>l.firstChild).find(x=>x.value===n);if(c)c.checked=true;sync();update()},
+      valid(){
+        if(!compact&&!selected().length){error.textContent='Please choose at least one service.';group.querySelector('input')?.focus();return false}
+        if(!validate()){field.focus();return false}
         return true;
-      }
-      field.focus();
-      if (checked !== code || accepted || !busy && !note.textContent.startsWith('Invalid')) check();
-      return false;
-    };
+      },
+      get code(){return target?field.value.trim():''},get target(){return target}};
   };
 })();
 
@@ -346,13 +359,6 @@
       :focus-visible{outline:2px solid #087c66;outline-offset:2px}
       footer{display:flex;gap:8px}
       #next,a{background:#087459;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
-      #services{border:0;padding:0;margin:0 0 12px;min-width:0}
-      #services legend{padding:0;font-weight:650;margin-bottom:6px}
-      #services > label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:450;min-height:38px;cursor:pointer}
-      #services > label > input[type="checkbox"]{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:#087459}
-      #coupon label{display:block;font-size:14px;font-weight:600}
-      #coupon input{display:block;width:100%;min-height:46px;margin:7px 0 0}
-      #coupon input[aria-invalid="true"]{border-color:#983921}
       #error{color:#a03125;margin-bottom:9px}
       #error:empty{display:none}
     </style>
@@ -367,16 +373,7 @@
         <label>Your name<input autocomplete="name" maxlength="80" placeholder="Your name"></label>
         <label hidden>WhatsApp or contact number<input type="tel" autocomplete="tel" maxlength="24" placeholder="077 123 4567 or +94…"></label>
         <label hidden>Your message<textarea rows="3" maxlength="800" placeholder="How can we help?"></textarea></label>
-        <fieldset hidden id="services">
-          <legend>How can we help?</legend>
-          <small style="margin-bottom:4px">Select all that apply. Coupons are for bridal dressing only.</small>
-          <label><input type="checkbox" id="bridal" value="Bridal dressing">Bridal dressing</label>
-          <label><input type="checkbox" value="Essential digital invitation">Essential digital invitation</label>
-          <label><input type="checkbox" value="Signature digital invitation">Signature digital invitation</label>
-          <label><input type="checkbox" value="Luxury digital invitation">Luxury digital invitation</label>
-          <label><input type="checkbox" value="Custom digital invitation">Custom digital invitation</label>
-          <div id="coupon" hidden style="margin-top:10px"></div>
-        </fieldset>
+        <div hidden id="services"></div>
         <p id="error" role="alert"></p>
         <p hidden id="notice">Continuing saves your name, number, message, selected services and any applied coupon with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
         <footer><button hidden id="back" type="button">Back</button><button id="next">Next</button></footer>
@@ -384,7 +381,7 @@
     </section>`;
   const $ = s => ui.querySelector(s);
   const controls = [...ui.querySelectorAll('form > label > input, form > label > textarea')];
-  const couponReady = window.serandibCoupon($('#coupon'), $('#bridal'));
+  const picker = window.serandibServices($('#services'),true);
   const panel = $('#panel'), toggle = $('#toggle'), error = $('#error');
   let step = 0, last = '';
   function show(i) {
@@ -399,6 +396,7 @@
     controls[i].focus();
   }
   function openChat() {
+    picker.update();
     panel.hidden = false;
     toggle.setAttribute('aria-expanded','true');
     toggle.setAttribute('aria-label','Close WhatsApp chat');
@@ -411,18 +409,18 @@
     toggle.focus();
   }
   let invitation = null;
-  const customChoice = $('#services input[value="Custom digital invitation"]');
+  const customSelected = () => picker.selected().includes('Custom digital invitation');
   document.addEventListener('serandib-invitation', ({detail})=>{
     const previous = controls[2].value;
     const note = invitation && previous.startsWith(invitation.text) ? previous.slice(invitation.text.length).trim() : previous.trim();
     invitation = detail;
     controls[2].value = [detail.text,note].filter(Boolean).join('\n');
-    customChoice.checked = true;
+    picker.select('Custom digital invitation');
     step = 0;
     openChat();
   });
-  customChoice.addEventListener('change',()=>{
-    if (!customChoice.checked && invitation) {
+  $('#services').addEventListener('servicechange',()=>{
+    if (!customSelected() && invitation) {
       if (controls[2].value.startsWith(invitation.text)) controls[2].value=controls[2].value.slice(invitation.text.length).trim();
       invitation = null;
     }
@@ -441,11 +439,11 @@
       return;
     }
     if (step < 2) return show(step + 1);
-    if (!couponReady()) return;
-    const services = [...ui.querySelectorAll('#services input:checked')].map(c => c.value).join(', ');
-    const code = $('#bridal').checked ? $('#coupon input').value : '';
+    if (!picker.valid()) return;
+    const services = picker.selected().join(', ');
+    const code = picker.code;
     const message = [original, services && 'Services: ' + services,
-      code && 'Coupon code (bridal dressing only): ' + code].filter(Boolean).join('\n');
+      code && '*Coupon code: ' + code + '*', code && 'Discount applies to ' + picker.target + ' only.'].filter(Boolean).join('\n');
     if (!navigator.onLine) { error.textContent = 'Check your connection and try again.'; return; }
     const body = new URLSearchParams({
       'entry.1989784498': name,
@@ -453,9 +451,9 @@
       'entry.1681446491': original,
       'entry.1445007639': services,
       'entry.880652112': code,
-      'entry.1183698198': [...ui.querySelectorAll('#services input:checked')].filter(c=>c.value.endsWith(' digital invitation')).map(c=>c.value.split(' ')[0]).join(', '),
-      'entry.929804791': customChoice.checked && invitation ? invitation.features : '',
-      'entry.504174933': customChoice.checked && invitation ? invitation.budget : ''
+      'entry.1183698198': picker.selected().filter(n=>n.endsWith(' digital invitation')).map(n=>n.split(' ')[0]).join(', '),
+      'entry.929804791': customSelected() && invitation ? invitation.features : '',
+      'entry.504174933': customSelected() && invitation ? invitation.budget : ''
     });
     const text = ['Hello Serandib Wedding Planning!', 'Name: ' + name, 'Contact: ' + phone, '', message].join('\n');
     if (last !== body.toString()) {

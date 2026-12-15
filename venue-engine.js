@@ -52,5 +52,19 @@ function search(data,input){validate(input);const city=canonicalCity(data,input.
  (!input.setting||v.settings.includes(input.setting)) &&
  (!input.facility||v.facilities?.[input.facility]===true)
  );const packages=cityVenues.flatMap(v=>v.packages.filter(p=>covers(p,input)).map(p=>estimate(v,p,input)));const order=(a,b)=>(a.planningTotal??Infinity)-(b.planningTotal??Infinity)||a.venue.name.localeCompare(b.venue.name)||a.package.name.localeCompare(b.package.name);return {cityVenues,matching:packages.filter(p=>p.status==='potential').sort(order),over:packages.filter(p=>p.status==='over').sort(order),unconfirmed:packages.filter(p=>p.status==='quote').sort(order),quoteVenues:cityVenues.filter(v=>!v.packages.some(p=>covers(p,input)))};}
-const api={covers,search,estimate,validate,today,canonicalCity};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SerandibVenueEngine=api;
+// An entered quotation is never added to the published package directory.
+function compareQuote(input,total){
+ validate(input);
+ if (!Number.isSafeInteger(total) || total<1 || total>1e9) throw Error('Enter the hotel’s total in whole rupees from 1 to 1,000,000,000.');
+ const amount=total+input.reserve;
+ return {amount,remaining:input.budget-amount};
+}
+function quoteRequest(venue,input){
+ validate(input);
+ const setting=input.setting ? ' ('+input.setting+')' : '';
+ return 'Hello '+venue.name+', could you please confirm availability for a wedding in '+venue.city+setting+
+   ' for '+input.guests+' guests '+(input.date?'on '+input.date:'in '+input.year)+
+   '? Please send a dated quotation in LKR showing the total including taxes, service, venue fees and any minimum spend. Please include package details, validity, deposit and cancellation terms. Thank you.';
+}
+const api={covers,search,estimate,validate,today,canonicalCity,compareQuote,quoteRequest};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SerandibVenueEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

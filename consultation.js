@@ -6,6 +6,17 @@ window.addEventListener('hashchange', () => location.reload());
   const sendButton = form.querySelector('[type="submit"]');
   const params = new URLSearchParams(location.search);
   let picker;
+  let draftChannel = '';
+  let originalDraft = '';
+  function clearDraft() {
+    if (!draftChannel) return;
+    draftChannel = originalDraft = '';
+    status.textContent = 'Your details changed. Prepare a new draft before sending.';
+  }
+  // Field edits and changes inside the service picker's shadow tree must expire both links.
+  form.addEventListener('input', clearDraft);
+  form.addEventListener('change', clearDraft);
+  form.addEventListener('reset', clearDraft);
   const guests = form.elements.guests;
   const guestField = guests.parentElement;
   function syncGuests() {
@@ -25,14 +36,14 @@ window.addEventListener('hashchange', () => location.reload());
     const label=original.closest('label');
     label.before(row);
     picker=window.serandibServices(row,false,params.get('service')||original.value);
-    row.addEventListener('servicechange', syncGuests);
+    row.addEventListener('servicechange', () => { syncGuests(); clearDraft(); });
     // Recheck when the live service list replaces the checkboxes.
     new MutationObserver(syncGuests).observe(row, {childList:true, subtree:true});
     syncGuests();
     original.required=false;original.disabled=true;
     label.hidden=true;label.style.display='none';
     const notice=form.querySelector('.notice');
-    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation.';
+    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation. Send enquiry opens Google Forms in a new tab. Check its confirmation before closing this page.';
   }
   if (form.elements.vision) {
     mountServices();
@@ -50,8 +61,8 @@ window.addEventListener('hashchange', () => location.reload());
   if (consentText?.firstChild?.nodeType === 3) {
     consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My details will be recorded privately via Google Forms and emailed to Serandib. ';
   }
-  function recordWebsiteEnquiry() {
-    if (!form.elements.consent?.checked || form.elements._honey.value) return;
+  function postEnquiry() {
+    if (!form.elements.consent?.checked || form.elements._honey.value) throw Error('Consent required');
     const b = details();
     const message = [b.vision, b.shortlisted_venues, b.shortlist_link].filter(Boolean).join('\n');
     const custom = b.services.includes('Custom digital invitation');
@@ -72,10 +83,24 @@ window.addEventListener('hashchange', () => location.reload());
       'entry.2093234247': b.guests || '',
       'entry.1874064472': message
     });
-    return fetch('https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse', {
-      method: 'POST', mode: 'no-cors', credentials: 'omit', body: payload,
-      keepalive: true, referrerPolicy: 'no-referrer'
-    });
+    // A cross-origin fetch cannot distinguish an accepted response from an error.
+    // Use a separate native POST so Google can display its own receipt or validation page.
+    const post = document.createElement('form');
+    post.method = 'POST';
+    post.action = 'https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse';
+    post.target = '_blank';
+    post.rel = 'noopener noreferrer';
+    post.hidden = true;
+    for (const [name, value] of payload) {
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = name;
+      field.value = value;
+      post.append(field);
+    }
+    document.body.append(post);
+    try { post.submit(); }
+    finally { setTimeout(() => post.remove(), 2000); }
   }
   let sending = false;
   let shortlist = null;
@@ -123,7 +148,7 @@ window.addEventListener('hashchange', () => location.reload());
     }
     return form.reportValidity() && !form.elements._honey.value;
   }
-  form.addEventListener('submit', async event => {
+  form.addEventListener('submit', event => {
     if (sending || !valid()) { event.preventDefault(); return; }
     if (!['http:', 'https:'].includes(location.protocol)) {
       event.preventDefault();
@@ -131,36 +156,57 @@ window.addEventListener('hashchange', () => location.reload());
       return;
     }
     // Preserve the original native email POST when the enhanced service UI is unavailable.
-    if (!picker || typeof fetch !== 'function') {
+    if (!picker) {
       sending = true;
       sendButton.disabled = true;
       sendButton.textContent = 'Sending enquiry…';
       return;
     }
     event.preventDefault();
-    if(!navigator.onLine){status.textContent='Check your connection and try again.';return}
-    sending=true;
-    sendButton.disabled=true;
-    sendButton.textContent='Sending enquiry…';
-    status.textContent='Sending your details to Serandib…';
+    clearDraft();
+    if (navigator.onLine === false) {
+      status.textContent = 'You are offline. Your details are still here. Reconnect before sending.';
+      return;
+    }
+    sending = true;
     try {
-      await recordWebsiteEnquiry();
-      status.textContent='Enquiry submitted. Please wait for confirmation from Serandib.';
-      location.assign(form.elements._next.value);
+      postEnquiry();
+      sendButton.disabled = true;
+      sendButton.textContent = 'Check Google Forms';
+      const retry = document.createElement('button');
+      retry.className = 'outline-button';
+      retry.type = 'button';
+      retry.textContent = 'Enable another attempt';
+      retry.addEventListener('click', () => {
+        retry.remove();
+        clearDraft();
+        unlock();
+        status.textContent = 'Your details are ready. Only send again if Google Forms did not record your enquiry.';
+      });
+      status.replaceChildren(document.createTextNode(
+        'Check the new Google Forms tab. Only a confirmation there means your response was recorded. If no tab opened, allow pop-ups. If you are unsure, contact us before sending again. '
+      ));
+      sendButton.after(retry);
     } catch {
-      sending=false;
-      sendButton.disabled=false;
-      sendButton.textContent='Send enquiry';
-      status.textContent='We could not send your enquiry. Please try again or prepare a WhatsApp message below.';
+      unlock();
+      status.textContent = 'Could not open Google Forms. Your details are still here. Try again or prepare a draft below.';
     }
   });
-  window.addEventListener('pageshow', () => {
+  function unlock() {
     sending = false;
     sendButton.disabled = false;
     sendButton.textContent = 'Send enquiry';
-    if (status.textContent.startsWith('Continuing to')) status.textContent = 'If your previous submission did not finish, you can try again or contact us below.';
+  }
+  window.addEventListener('pageshow', () => {
+    clearDraft();
+    if (!picker || !sending) unlock();
   });
+  function fingerprint() {
+    const b = details();
+    return JSON.stringify([b, !!form.elements.consent?.checked, picker?.target]);
+  }
   function draft(channel) {
+    clearDraft();
     if (!valid()) return;
     const b = details();
     const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',
@@ -173,7 +219,17 @@ window.addEventListener('hashchange', () => location.reload());
     const url = channel === 'email'
       ? 'mailto:serandib.enquiries@gmail.com?subject=' + encodeURIComponent('Wedding planning enquiry') + '&body=' + encodeURIComponent(message)
       : 'https://wa.me/94707675485?text=' + encodeURIComponent(message);
+    draftChannel = channel;
+    originalDraft = fingerprint();
     const link = document.createElement('a');
+    function stillCurrent(event) {
+      if (draftChannel === channel && originalDraft === fingerprint() && valid()) return true;
+      event.preventDefault();
+      clearDraft();
+      return false;
+    }
+    link.addEventListener('click', stillCurrent);
+    link.addEventListener('auxclick', stillCurrent);
     link.href = url;
     link.textContent = channel === 'email' ? 'Open email draft' : 'Open WhatsApp draft';
     if (channel !== 'email') { link.target = '_blank'; link.rel = 'noopener'; }
@@ -182,7 +238,8 @@ window.addEventListener('hashchange', () => location.reload());
     preview.setAttribute('aria-label', 'Your enquiry message — copy if the app does not open');
     const copy = document.createElement('button');
     copy.type = 'button'; copy.className = 'outline-button'; copy.textContent = 'Copy message';
-    copy.addEventListener('click', async () => {
+    copy.addEventListener('click', async event => {
+      if (!stillCurrent(event)) return;
       try { await navigator.clipboard.writeText(message); copy.textContent = 'Message copied'; }
       catch { preview.focus(); preview.select(); copy.textContent = 'Select and copy the message below'; }
     });

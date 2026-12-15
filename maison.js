@@ -303,6 +303,7 @@
       if(field.value.trim())validate();
     }
     function paint(){
+      const before = JSON.stringify([selected(),target,field.value]);
       const names=catalog?catalog.names:defaults;
       if(JSON.stringify(names)!==lastNames){
         const keep=selected();lastNames=JSON.stringify(names);
@@ -314,9 +315,10 @@
         if(catalog)wanted='';
       }
       sync();
+      if (before !== JSON.stringify([selected(),target,field.value])) host.dispatchEvent(new Event('servicechange'));
     }
     group.onchange=()=>{wanted='';sync();host.dispatchEvent(new Event('servicechange'))};
-    field.oninput=()=>{rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
+    field.oninput=()=>{host.dispatchEvent(new Event('servicechange'));rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
     field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validate()}};
     $('button').onclick=validate;
     subscribers.add(paint);paint();
@@ -344,7 +346,7 @@
     <style>
       :host{all:initial;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;font:15px/1.45 system-ui,sans-serif;color:#102e30}
       *{box-sizing:border-box}
-      [hidden]{display:none!important}
+      [hidden],#toggle[hidden]{display:none!important}
       button,a{cursor:pointer;font:inherit}
       button{border:0;background:none;color:inherit}
       #toggle{display:grid;place-items:center;border-radius:50%;background:#18bd60;color:white;width:56px;height:56px;box-shadow:0 5px 20px #102e3033}
@@ -383,6 +385,30 @@
   const controls = [...ui.querySelectorAll('form > label > input, form > label > textarea')];
   const picker = window.serandibServices($('#services'),true);
   const panel = $('#panel'), toggle = $('#toggle'), error = $('#error');
+  // Keep the chat launcher out of the way of forms and quote editors.
+  const protectedAreas = [...document.querySelectorAll('#venue-filters, .home-venue-form, #budget-planner, #consultation-form, #quote-tool, #quote-required')];
+  const visibleAreas = new Set();
+  const narrow = matchMedia('(max-width: 1024px)');
+  function placeChat() {
+    toggle.hidden = panel.hidden && narrow.matches && visibleAreas.size > 0;
+  }
+  if (protectedAreas.length) {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleAreas.add(entry.target);
+          else visibleAreas.delete(entry.target);
+        }
+        placeChat();
+      }, {rootMargin:'80px 0px'});
+      protectedAreas.forEach(area => observer.observe(area));
+    } else {
+      protectedAreas.forEach(area => visibleAreas.add(area));
+    }
+    narrow.addEventListener('change', placeChat);
+    placeChat();
+  }
+  let opener;
   let step = 0, last = '';
   function show(i) {
     step = i;
@@ -396,8 +422,10 @@
     controls[i].focus();
   }
   function openChat() {
+    opener = document.activeElement;
     picker.update();
     panel.hidden = false;
+    placeChat();
     toggle.setAttribute('aria-expanded','true');
     toggle.setAttribute('aria-label','Close WhatsApp chat');
     show(step);
@@ -406,7 +434,9 @@
     panel.hidden = true;
     toggle.setAttribute('aria-expanded','false');
     toggle.setAttribute('aria-label','Chat with us on WhatsApp');
-    toggle.focus();
+    placeChat();
+    if (toggle.hidden) opener?.focus({preventScroll:true});
+    else toggle.focus();
   }
   let invitation = null;
   const customSelected = () => picker.selected().includes('Custom digital invitation');

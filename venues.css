@@ -9,3 +9,19 @@
 #venue-filters #coverage-note{max-width:none;margin:14px 0 24px;line-height:1.6}
 .venue-page .setting-note{font-size:14px;line-height:1.5;font-weight:500;margin:8px 0}
 @media(max-width:700px){.region-fields{grid-template-columns:1fr 1fr;gap:12px}.region-fields label:last-child{grid-column:1/-1}.region-fields label{min-width:0}}
+
+/* Separate customer-entered quotes from the hotel's published rates. */
+#quote-tool[hidden]{display:none!important}
+#quote-tool{padding:clamp(16px,3.2vw,36px);margin:24px 0 30px;background:#fffdf8;border:1px solid #d8ccb3;border-radius:18px;color:#123b42;scroll-margin-top:116px;overflow-wrap:anywhere}
+#quote-tool h3{font-size:clamp(26px,3vw,38px);margin:.25em 0 .45em;line-height:1.12}
+#quote-tool :is(select,textarea,input){display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;font:400 16px/1.45 system-ui,sans-serif;padding:12px;margin:6px 0 14px;color:#15383c;background:white;border:1px solid #b0bdba;border-radius:9px}
+#quote-tool textarea{min-height:142px;resize:vertical}
+#quote-tool label{display:block;font:600 14px/1.5 system-ui,sans-serif;margin-top:14px}
+#quote-tool .quote-actions,.quote-listing .quote-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#quote-tool summary,.inline-help{display:block;padding:13px 0;font-weight:600;cursor:pointer}
+#quote-tool summary{display:list-item}
+#quote-tool details{border-top:1px solid #dbd6ca;margin-top:16px}
+#quote-balance{font-weight:600}
+#quote-tool p:empty{display:none}
+@media(min-width:1025px){.venue-page .inline-help{display:none}}
+@media(max-width:520px){#quote-tool textarea{min-height:225px}.quote-listing .quote-actions>*{max-width:100%;white-space:normal}}

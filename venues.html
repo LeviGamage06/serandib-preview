@@ -15,10 +15,10 @@
       href="assets/brand/serandib-icon.svg"
     />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="venues.css" />
+    <link rel="stylesheet" href="venues.css?v=20261216-quotes" />
     <script src="venue-data.js" defer></script>
-    <script src="venue-engine.js" defer></script>
-    <script src="venue-finder.js" defer></script>
+    <script src="venue-engine.js?v=20261216-quotes" defer></script>
+    <script src="venue-finder.js?v=20261216-quotes" defer></script>
     <link rel="stylesheet" href="platform.css" />
     <link rel="stylesheet" href="interface.css" />
     <link rel="stylesheet" href="elegance.css?v=20261005-forever" />
@@ -253,6 +253,7 @@
           <p id="filter-error" role="alert" hidden></p>
         </form>
         <div class="estimate-note">
+          <a class="source-link inline-help" href="https://wa.me/94707675485">Ask Serandib on WhatsApp</a>
           <strong>A thoughtful starting point, not a final quote.</strong>
           <p>
             Estimates include published rates and known mandatory charges.
@@ -279,6 +280,26 @@
         <div id="budget-summary" class="budget-strip"></div>
         <p id="comparison-status" role="status" class="comparison-status"></p>
         <div id="matching-results"></div>
+        <section id="quote-tool" hidden aria-labelledby="quote-heading">
+          <p class="eyebrow">DIRECT HOTEL ENQUIRY</p>
+          <h3 id="quote-heading">Get a dated quotation</h3>
+          <p id="quote-help"></p>
+          <label>Choose a hotel<select id="quote-hotel"></select></label>
+          <label>Message for the hotel<textarea id="quote-message" rows="5" readonly></textarea></label>
+          <div class="quote-actions">
+            <button type="button" class="outline-button" id="copy-quote">Copy request</button>
+            <a id="quote-source" class="source-link" target="_blank" rel="noopener noreferrer">Official hotel website ↗</a>
+          </div>
+          <p id="copy-result" role="status"></p>
+          <details id="quote-check">
+            <summary>Check a written quote against my budget</summary>
+            <label>Hotel total including taxes and fees (LKR)
+              <input id="quote-amount" type="number" inputmode="numeric" min="1" step="1" max="1000000000" autocomplete="off" placeholder="Enter the hotel’s total" />
+            </label>
+            <p id="quote-balance" role="status"></p>
+            <p class="small-note">Only for this calculation. Your amount is cleared when you change hotels or search details. It is never published or included in a shared shortlist.</p>
+          </details>
+        </section>
         <div id="shortlist-dock" class="shortlist-dock" hidden>
           <span id="dock-count"></span
           ><a href="#comparison" class="outline-button">Compare choices</a

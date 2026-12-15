@@ -51,9 +51,69 @@ function rateLabel(p){return p.kind==='quote'?'Quote required':p.kind==='perPers
 function details(item){const p=item.package;const warnings=[...item.reasons,...(p.conditions||[])];if(item.needsDayConfirmation)warnings.unshift('Date must be confirmed as an eligible Sunday or Poya day.');if(!p.validUntil&&!p.priceYear)warnings.push('The source does not specify a rate expiry; confirm validity.');return `<details class="price-details"><summary>Price breakdown, inclusions & conditions</summary>${item.base!==null?`<dl><dt>${p.kind==='perPerson'?esc(money(p.rate)+' × '+current.guests+' guests'):'Hotel package total'}</dt><dd>${money(item.base)}</dd>${item.service?`<dt>Published service charge (${p.servicePercent}%)</dt><dd>${money(item.service)}</dd>`:''}${item.fixed?`<dt>${esc(p.fixedFeeLabel||'Published hall charge')}</dt><dd>${money(item.fixed)}</dd>`:''}<dt>Calculated subtotal</dt><dd>${money(item.subtotal)}</dd><dt>Your extra-cost allowance</dt><dd>${money(current.reserve)}</dd><dt>Planning amount before unconfirmed charges</dt><dd>${money(item.planningTotal)}</dd></dl>`:''}<p>${esc(p.taxNote||'Confirm all applicable charges with the hotel.')}</p><ul>${(p.includes||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul><ul>${warnings.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p>${p.sourcePublishedLabel?esc(p.sourcePublishedLabel)+' · ':''}${p.validUntil?'Published rate valid until '+esc(p.validUntil):p.priceYear?'Brochure year: '+p.priceYear:'Validity not stated'} · Source checked ${esc(item.venue.checkedAt)}</p><a class="source-link" href="${esc(source(item))}" target="_blank" rel="noopener">Read the hotel’s original package source</a></details>`;}
 function packageHTML(item,allowCompare){const p=item.package;const archived=(p.validUntil||current.year+'-12-31')<engine.today() || (current.date&&current.date<engine.today());const label=archived?'Historical rate':item.status==='potential'?'Potential fit · quote needed':item.status==='over'?'Above budget':'Quote needed';return `<div class="package-row"><div><h4>${esc(p.name)}</h4><p class="setting-note">${esc(p.settingLabel)}</p><p>${p.validUntil?'Through '+esc(p.validUntil):p.priceYear} · <a class="source-link" href="${esc(source(item))}" target="_blank" rel="noopener">Hotel source</a></p><p>${esc(rateLabel(p))}${p.servicePercent?' + '+p.servicePercent+'% service + taxes':''}</p>${details(item)}</div><div>${item.subtotal!==null?`<span class="price-label">${item.status==='quote'?'Reference subtotal · not a valid quote for your search':'Calculated subtotal, not final total'}</span><div class="price">${money(item.subtotal)}</div><p>${esc(p.taxNote)}</p>${current.reserve?`<p>With your allowance: <strong>${money(item.planningTotal)}</strong></p>`:''}${item.status==='quote'?'<p>'+esc(item.reasons.join(' '))+'</p>':'<p>'+(item.remaining>=0?money(item.remaining)+' left before unconfirmed costs':money(-item.remaining)+' above your budget')+'</p>'}`:`<div class="price">Quote required</div><p>${esc(item.reasons.join(' '))}</p>`}${item.needsDayConfirmation?'<p><strong>Sunday / Poya eligibility to confirm</strong></p>':''}</div><div class="package-actions"><span class="badge">${label}</span>${allowCompare?`<button class="outline-button compare-button" data-compare="${esc(item.id)}" type="button" aria-pressed="${selected.has(item.id)}">${selected.has(item.id)?'Remove from comparison':'Add to comparison'}</button>`:''}</div></div>`;}
 function groups(items,allowCompare){const grouped=new Map();items.forEach(i=>{if(!grouped.has(i.venue.id))grouped.set(i.venue.id,[]);grouped.get(i.venue.id).push(i)});return [...grouped.values()].map(list=>{const v=list[0].venue;return `<article class="venue-card"><div class="venue-card-head"><div><span class="eyebrow">${esc(v.city)} · ${list.length} ${list.length===1?'package':'packages'}</span><h3><a href="venue.html?id=${encodeURIComponent(v.id)}&amp;year=${current.year}&amp;date=${current.date}&amp;setting=${current.setting}">${esc(v.name)}</a></h3><p>${esc(v.description)}</p>${settingInfo(v)}</div><div class="source-block"><a class="source-link" href="${esc(v.source)}" target="_blank" rel="noopener">Official hotel website</a><small>Checked ${esc(v.checkedAt)}</small></div></div>${list.map(i=>packageHTML(i,allowCompare)).join('')}</article>`}).join('');}
+const quoteTool=$('quote-tool'), hotelChoice=$('quote-hotel'), quoteInput=$('quote-amount');
+let quoteKey='';
+function resetQuote(){
+ quoteInput.value='';
+ $('quote-balance').textContent='';
+ $('copy-result').textContent='';
+}
+function showHotel(){
+ resetQuote();
+ const hotel=result?.quoteVenues.find(v=>v.id===hotelChoice.value);
+ if(!hotel) return;
+ $('quote-message').value=engine.quoteRequest(hotel,current);
+ $('quote-source').href=hotel.source;
+ $('quote-help').textContent='Send this request using the hotel’s official contact details. Nothing is sent automatically.'+
+   (hotel.maxGuests&&current.guests>hotel.maxGuests?' Your guest count exceeds the published banquet capacity.':'');
+}
+function updateQuotes(){
+ const hotels=result?.quoteVenues||[];
+ quoteTool.hidden=!hotels.length;
+ const key=JSON.stringify([current,hotels.map(v=>v.id)]);
+ if(quoteKey===key)return;
+ quoteKey=key;
+ const old=hotelChoice.value;
+ resetQuote();
+ hotelChoice.replaceChildren(...hotels.map(v=>new Option(v.name+' · '+v.city,v.id)));
+ if(hotels.some(v=>v.id===old))hotelChoice.value=old;
+ if(hotels.length){
+   $('quote-heading').textContent='Request a quote for '+(current.date||current.year);
+   showHotel();
+ }
+}
+hotelChoice.addEventListener('change',showHotel);
+$('copy-quote').addEventListener('click',async()=>{
+ const field=$('quote-message'), text=field.value;
+ try{
+   await navigator.clipboard.writeText(text);
+   if(text===field.value)$('copy-result').textContent='Request copied. Send it directly to the hotel for confirmation.';
+ }catch{
+   field.focus();field.select();
+   $('copy-result').textContent='Select and copy the request above.';
+ }
+});
+quoteInput.addEventListener('input',()=>{
+ const output=$('quote-balance');
+ if(!quoteInput.value&&!quoteInput.validity.badInput){output.textContent='';return}
+ try{
+   const q=engine.compareQuote(current,quoteInput.valueAsNumber);
+   output.textContent='Your quote plus '+money(current.reserve)+' allowance = '+money(q.amount)+'. '+
+    (q.remaining===0?'Exactly on budget.':money(Math.abs(q.remaining))+(q.remaining>0?' remaining.':' over budget.'));
+ }catch(e){output.textContent=e.message}
+});
+$('quote-results').addEventListener('click',e=>{
+ const link=e.target.closest('[data-quote-hotel]');
+ if(!link)return;
+ quoteTool.hidden=false;
+ hotelChoice.value=link.dataset.quoteHotel;
+ showHotel();
+ hotelChoice.focus({preventScroll:true});
+ quoteTool.scrollIntoView({block:'start'});
+});
 function render(){
  $('save-status').textContent='';
- try{current=engine.validate(read());}catch(e){$('filter-error').textContent=e.message;$('filter-error').hidden=false;$('matching-results').innerHTML='';$('above-budget').hidden=true;$('quote-required').hidden=true;document.body.classList.remove('has-comparison');$('comparison').hidden=true;$('shortlist-dock').hidden=true;$('result-summary').textContent='Update your search details to see accurate estimates.';$('budget-summary').textContent='';$('year-coverage').textContent='';selected.clear();result=null;return;}
+ try{current=engine.validate(read());}catch(e){$('filter-error').textContent=e.message;$('filter-error').hidden=false;$('matching-results').innerHTML='';$('above-budget').hidden=true;$('quote-required').hidden=true;document.body.classList.remove('has-comparison');$('comparison').hidden=true;$('shortlist-dock').hidden=true;$('result-summary').textContent='Update your search details to see accurate estimates.';$('budget-summary').textContent='';$('year-coverage').textContent='';selected.clear();result=null;updateQuotes();return;}
  $('filter-error').hidden=true;
  const previousIds=[...selected];
  result=engine.search(data,current);
@@ -68,13 +128,17 @@ function render(){
  $('coverage-note').textContent=`Search 9 provinces and 25 districts. We have listings in ${counts} districts. `+(result.cityVenues.length?`${result.cityVenues.length} ${result.cityVenues.length===1?'venue matches':'venues match'} your location and filters.`:'No verified venues match these filters. Ask us to check your preferred location.');
  const dated=result.matching.length+result.over.length+result.unconfirmed.length;
  const past=(current.date||current.year+'-12-31')<engine.today();
+ updateQuotes();
+ if(past||dated)quoteTool.hidden=true;
+ if(!dated&&!past&&result.cityVenues.length)document.querySelector('.sort-note').textContent='Contact hotels directly for dated prices.';
  $('year-coverage').textContent=(past?'Historical archive · Prices cannot be used for a new booking. ':'')+(dated?`${dated} dated package records for ${current.date||current.year}. Confirm exact dates and charges with the hotel.`:`No verified rates for ${current.date||current.year} with these filters. No other year’s prices are shown.`);
  const venueCount=new Set(result.matching.map(i=>i.venue.id)).size;
  $('result-summary').textContent=`${result.matching.length} potential package ${result.matching.length===1?'match':'matches'} at ${venueCount} ${venueCount===1?'venue':'venues'} · ${result.cityVenues.length} listed venues for this location.`;
  $('budget-summary').innerHTML=`<span>Wedding year <strong>${current.year}</strong></span><span>Venue budget <strong>${money(current.budget)}</strong></span><span><strong>${current.guests}</strong> guests</span><span>Budget per guest <strong>${money(current.budget/current.guests)}</strong></span>${current.reserve?`<span>Extra-cost allowance <strong>${money(current.reserve)}</strong></span>`:''}${current.date?`<span>Date <strong>${esc(current.date)}</strong></span>`:''}`;
  $('matching-results').innerHTML=result.matching.length?groups(result.matching,true):`<div class="empty-state"><h3>${result.cityVenues.length?'Let’s explore another possibility.':'No verified venues for these filters.'}</h3><p>${result.cityVenues.length?'No published package subtotal matches these filters. Review the quote-only options below, clear facility filters, or adjust your guest count or budget.':'Try another setting or browse another district.'}</p></div>`;
  if(!dated&&!past&&result.cityVenues.length){
- $('matching-results').innerHTML='<div class="empty-state"><h3>Request a quote for '+current.year+'</h3><p>Choose a venue below to ask for its package price, taxes and availability.</p></div>';
+ $('matching-results').innerHTML='';
+ $('result-summary').textContent=result.cityVenues.length+' listed '+(result.cityVenues.length===1?'venue':'venues')+' · rates require confirmation for '+(current.date||current.year)+'.';
 }
  if(past){
  $('matching-results').innerHTML=dated?groups(result.unconfirmed,true):'';
@@ -82,7 +146,7 @@ function render(){
  $('quote-results').innerHTML='';
 }
  $('above-title').textContent=`Above your budget (${result.over.length} packages)`;$('above-results').innerHTML=groups(result.over,true);$('above-budget').hidden=!result.over.length;
- $('quote-title').textContent=`${past?"Archive & enquiries":"Needs confirmation"} (${result.quoteVenues.length} venues, ${result.unconfirmed.length} additional packages)`;$('quote-results').innerHTML=(past?'':groups(result.unconfirmed,true))+result.quoteVenues.map(v=>`<article class="quote-listing"><h3><a href="venue.html?id=${encodeURIComponent(v.id)}&amp;year=${current.year}&amp;date=${current.date}&amp;setting=${current.setting}">${esc(v.name)}</a></h3><p>${esc(v.description)}</p>${settingInfo(v)}<p>${esc('No verified '+(current.setting?current.setting+' ':'')+'price for this period. Request a dated quote.')}${v.maxGuests&&current.guests>v.maxGuests?' Your guest count exceeds the published banquet capacity.':''}</p><div class="quote-actions"><button type="button" class="outline-button" data-compare="venue__${esc(v.id)}" aria-pressed="${selected.has('venue__'+v.id)}">Add to comparison</button><a href="${esc(v.source)}" target="_blank" rel="noopener" class="source-link">Official hotel details</a></div><p class="small-note">Source checked ${esc(v.checkedAt)} · Not included in budget matches</p></article>`).join('');$('quote-required').hidden=past||!(result.quoteVenues.length||result.unconfirmed.length);$('quote-required').open=!past&&!result.matching.length&&(!dated||!!result.unconfirmed.length);renderComparison();
+ $('quote-title').textContent=`${past?"Archive & enquiries":"Needs confirmation"} (${result.quoteVenues.length} venues, ${result.unconfirmed.length} additional packages)`;$('quote-results').innerHTML=(past?'':groups(result.unconfirmed,true))+result.quoteVenues.map(v=>`<article class="quote-listing"><h3><a href="venue.html?id=${encodeURIComponent(v.id)}&amp;year=${current.year}&amp;date=${current.date}&amp;setting=${current.setting}">${esc(v.name)}</a></h3><p>${esc(v.description)}</p>${settingInfo(v)}<p>${esc('No verified '+(current.setting?current.setting+' ':'')+'price for this period. Request a dated quote.')}${v.maxGuests&&current.guests>v.maxGuests?' Your guest count exceeds the published banquet capacity.':''}</p><div class="quote-actions"><button type="button" class="outline-button" data-quote-hotel="${esc(v.id)}">Prepare quote request</button><button type="button" class="outline-button" data-compare="venue__${esc(v.id)}" aria-pressed="${selected.has('venue__'+v.id)}">Add to comparison</button><a href="${esc(v.source)}" target="_blank" rel="noopener" class="source-link">Official hotel details</a></div><p class="small-note">Source checked ${esc(v.checkedAt)} · Not included in budget matches</p></article>`).join('');$('quote-required').hidden=past||!(result.quoteVenues.length||result.unconfirmed.length);$('quote-required').open=!past&&!result.matching.length&&(!dated||!!result.unconfirmed.length);renderComparison();
 }
 function renderComparison(){
  const items=choices().filter(i=>selected.has(i.id));document.body.classList.toggle('has-comparison',!!items.length);$('comparison').hidden=!items.length;$('shortlist-dock').hidden=!items.length;$('dock-count').textContent=`${items.length} of 3 options selected`;

@@ -32,3 +32,28 @@ test('explicit invitation host is inserted after HTML formatting; malformed host
   assert.match(html, /separately hosted invitation application/);
   result=build(tmp,['--invitation-base-url','javascript:alert(1)']); assert.notEqual(result.status,0);
 }));
+
+test('source, custom hosts and Pages share one canonical per sitemap page', () => fixture(tmp => {
+  const production = 'https://www.serandibweddingplanning.web.lk/';
+  const preview = 'https://example.test/celebrate/';
+  const pages = ['index', 'portfolio', 'venues', 'planning', 'consultation', 'privacy', 'invitations', 'studio'];
+  function check(dir, base) {
+    const xml = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    assert.equal(urls.length, pages.length);
+    for (const page of pages) {
+      const html = fs.readFileSync(path.join(dir, page + '.html'), 'utf8');
+      const expected = base + (base === preview ? page + '.html' : page === 'index' ? '' : page);
+      assert.ok(urls.includes(expected), expected);
+      const links = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi) || [];
+      assert.equal(links.length, 1, page);
+      assert.ok(links[0].includes('href="' + expected + '"'), page);
+    }
+  }
+  check(tmp, production);
+  for (const base of [preview, production, 'https://levigamage06.github.io/serandib-preview/']) {
+    const result = build(tmp, ['--base-url', base]);
+    assert.equal(result.status, 0, result.stderr);
+    check(path.join(tmp, '_site'), base === preview ? preview : production);
+  }
+}));

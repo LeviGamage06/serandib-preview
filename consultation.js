@@ -7,15 +7,16 @@ window.addEventListener('hashchange', () => location.reload());
   const params = new URLSearchParams(location.search);
   let picker;
   const guests = form.elements.guests;
-  const guestField = guests.closest('label');
+  const guestField = guests.parentElement;
   function syncGuests() {
     const services = picker ? picker.selected() : [form.elements.service.value];
     const bridalOnly = services.length === 1 && services[0] === 'Bridal dressing';
     guests.disabled = bridalOnly;
+    if (!guestField) return;
     guestField.hidden = bridalOnly;
     guestField.style.display = bridalOnly ? 'none' : '';
   }
-  form.elements.service.addEventListener('change', syncGuests);
+  form.addEventListener('change', syncGuests);
   window.addEventListener('pageshow', syncGuests);
   function mountServices(){
     const original=form.elements.service;

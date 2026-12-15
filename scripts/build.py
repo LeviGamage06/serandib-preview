@@ -58,6 +58,13 @@ if (ROOT / 'CNAME').is_file():
 public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'privacy.html', 'invitations.html', 'studio.html']
 # Invalidate cached responsive styles on every page only when the CSS changes.
 layout_version = hashlib.sha256((out / 'arrival-brand.css').read_bytes()).hexdigest()[:12]
+# Include the studio profiles in the existing two-column footer navigation.
+social_links = """
+<a href="https://www.facebook.com/SerandibWeddingPlanning/" target="_blank" rel="noopener noreferrer" translate="no" style="display:inline-flex;align-items:center;gap:7px;min-height:40px">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-7H7.9V12h2.54V9.8c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.23.2 2.23.2v2.45h-1.26c-1.24 0-1.62.77-1.62 1.56V12h2.77l-.44 2.88h-2.33v7A10 10 0 0 0 22 12Z"/></svg>Facebook</a>
+<a href="https://www.instagram.com/serandibweddingplanning/" target="_blank" rel="noopener noreferrer" translate="no" style="display:inline-flex;align-items:center;gap:7px;min-height:40px">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>Instagram</a>
+"""
 for path in out.glob('*.html'):
     content = path.read_text().replace('href="arrival-brand.css"', f'href="arrival-brand.css?v={layout_version}"')
     if path.name == 'invitations.html' and args.invitation_base_url:
@@ -83,6 +90,8 @@ for path in out.glob('*.html'):
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
         content = re.sub(r'src="' + re.escape(asset) + r'(?:\?[^"]*)?"',
                          f'src="{asset}?v={version}"', content)
+    content = re.sub(r'(<div class="footer-links">.*?)(</div>)',
+                     lambda m: m[1] + social_links + m[2], content, count=1, flags=re.S)
     path.write_text(content)
 (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>' + escape(public_url(name)) + '</loc></url>\n' for name in public) + '</urlset>\n')
 (out / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')

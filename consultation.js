@@ -18,7 +18,10 @@ window.addEventListener('hashchange', () => location.reload());
     const notice=form.querySelector('.notice');
     if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation.';
   }
-  document.addEventListener('DOMContentLoaded',mountServices,{once:true});
+  if (form.elements.vision) {
+    mountServices();
+    window.addEventListener('DOMContentLoaded',mountServices,{once:true});
+  }
   const details=()=>{
     const b=Object.fromEntries(new FormData(form));
     b.services=picker?picker.selected():[b.service].filter(Boolean);
@@ -107,6 +110,13 @@ window.addEventListener('hashchange', () => location.reload());
     if (!['http:', 'https:'].includes(location.protocol)) {
       event.preventDefault();
       status.textContent = 'Please open the hosted website to send an enquiry, or use WhatsApp or email below.';
+      return;
+    }
+    // Preserve the original native email POST when the enhanced service UI is unavailable.
+    if (!picker || typeof fetch !== 'function') {
+      sending = true;
+      sendButton.disabled = true;
+      sendButton.textContent = 'Sending enquiry…';
       return;
     }
     event.preventDefault();

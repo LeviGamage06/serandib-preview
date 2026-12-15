@@ -410,6 +410,23 @@
     toggle.setAttribute('aria-label','Chat with us on WhatsApp');
     toggle.focus();
   }
+  let invitation = null;
+  const customChoice = $('#services input[value="Custom digital invitation"]');
+  document.addEventListener('serandib-invitation', ({detail})=>{
+    const previous = controls[2].value;
+    const note = invitation && previous.startsWith(invitation.text) ? previous.slice(invitation.text.length).trim() : previous.trim();
+    invitation = detail;
+    controls[2].value = [detail.text,note].filter(Boolean).join('\n');
+    customChoice.checked = true;
+    step = 0;
+    openChat();
+  });
+  customChoice.addEventListener('change',()=>{
+    if (!customChoice.checked && invitation) {
+      if (controls[2].value.startsWith(invitation.text)) controls[2].value=controls[2].value.slice(invitation.text.length).trim();
+      invitation = null;
+    }
+  });
   toggle.onclick = () => panel.hidden ? openChat() : closeChat();
   ui.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
   $('#back').onclick = () => show(step - 1);
@@ -435,7 +452,10 @@
       'entry.1359640738': phone,
       'entry.1681446491': original,
       'entry.1445007639': services,
-      'entry.880652112': code
+      'entry.880652112': code,
+      'entry.1183698198': [...ui.querySelectorAll('#services input:checked')].filter(c=>c.value.endsWith(' digital invitation')).map(c=>c.value.split(' ')[0]).join(', '),
+      'entry.929804791': customChoice.checked && invitation ? invitation.features : '',
+      'entry.504174933': customChoice.checked && invitation ? invitation.budget : ''
     });
     const text = ['Hello Serandib Wedding Planning!', 'Name: ' + name, 'Contact: ' + phone, '', message].join('\n');
     if (last !== body.toString()) {
@@ -448,4 +468,171 @@
   };
   document.querySelectorAll('a[href="https://wa.me/94707675485"]').forEach(a =>
     a.addEventListener('click', e => { e.preventDefault(); openChat(); }));
+})();
+
+// Invitation collection. Use the same live price nodes as the original design tours.
+(() => {
+  const list = document.querySelector('.invitation-tiers');
+  const tours = [...document.querySelectorAll('.invitation-tier')];
+  const old = document.querySelector('.invitation-custom');
+  const builder = document.querySelector('.custom-builder');
+  if (!list || !old || !builder || tours.length !== 3 || !HTMLDialogElement.prototype.showModal) return;
+  const items = [...builder.querySelectorAll('[name=features]')].map(i=>i.value);
+  const minSource = builder.querySelector('[name=custom_budget]');
+  const names = ['Essential','Signature','Luxury','Custom'];
+  const prices = [...tours.map(t=>t.querySelector('.tier-price')),old.querySelector('strong')];
+  const art = tours.map(t=>t.querySelector('img').getAttribute('src'));
+  const host = document.createElement('div');
+  host.id = 'invitation-collection';
+  host.translate = false;
+  list.before(host);
+  const root = host.attachShadow({mode:'open'});
+  const find = s=>root.querySelector(s);
+  const all = s=>[...root.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const move = ()=>reduced.matches ? 'instant' : 'smooth';
+  const english = ['A personalised design with botanical details, a photo gallery and WhatsApp RSVP.',
+    'An editorial design in two languages, with day and evening themes.',
+    'A cinematic invitation with seating details and a tailored guest experience.',
+    'Choose the design, media, languages and guest features that suit your celebration.'];
+  const sinhala = ['මල් රටා, ඡායාරූප සහ WhatsApp හරහා පැමිණීම තහවුරු කිරීම.',
+    'භාෂා දෙකකින්, දිවා හා රාත්‍රී තේමා සහිත ඇරයුමක්.',
+    'සිනමාත්මක ඇරයුමක් සමඟ අමුත්තන්ට ආසන විස්තර.',
+    'ඔබට ගැළපෙන නිර්මාණය, භාෂා සහ විශේෂාංග ඔබම තෝරන්න.'];
+  const ornament = '<div class="image art" aria-hidden="true"><svg viewBox="0 0 300 200" fill="none" stroke="currentColor" stroke-width=".9"><ellipse cx="150" cy="100" rx="61" ry="87"/><ellipse cx="150" cy="100" rx="66" ry="92"/><path d="M10 100H91M209 100H290M150 4l6 10-6 10-6-10ZM150 176l6 10-6 10-6-10Z"/><g id="sprig"><path d="M31 100Q80 96 74 48M36 100Q53 74 69 77Q61 96 36 100M54 91Q40 74 48 61Q59 74 54 91M73 65Q90 57 87 42Q74 48 73 65M72 50Q57 47 60 32Q74 37 72 50"/></g><use href="#sprig" transform="translate(300 200) rotate(180)"/></svg><i>S</i></div>';
+  let dialog, form, saved = [], amount = '', language;
+  function refresh() {
+    all('.price').forEach((p,i)=>{
+      const src=prices[i], del=src.querySelector('del'), sale=src.querySelector('ins');
+      p.textContent='';
+      if(del){ const strike=document.createElement('del');strike.textContent=del.textContent;p.append(strike); }
+      p.append((sale||src).textContent.trim());
+    });
+    const min=Number(minSource.min)||10900;
+    form.elements.budget.min=min;
+    find('.minimum').textContent='LKR '+min.toLocaleString('en-LK');
+  }
+  function render() {
+    const si = document.documentElement.lang.startsWith('si');
+    if (language===si) return;
+    language=si;
+    const tr=(en,local)=>si?local:en;
+    const labels=si?['ඔබටම ගැළපෙන නිර්මාණය','ඡායාරූප සහ වීඩියෝ','සජීවීකරණ','RSVP පෝරමය','අමුත්තන් කළමනාකරණය','ද්විභාෂා ඇරයුම']:items;
+    root.innerHTML = `<style>*{box-sizing:border-box}
+:host{display:block;color:#102f39;font:15px/1.5 system-ui,sans-serif;--gold:#89653e;--navy:#0c3442;--serif:"Instrument Serif",Georgia,serif}
+.wrap{width:min(92%,1420px);margin:36px auto 60px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:22px;flex-wrap:wrap}
+h2,h3,p{margin:0}
+h2,h3{font:400 clamp(36px,3.6vw,57px)/1.06 var(--serif);letter-spacing:-.025em}
+h3{font-size:39px}
+.kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:10px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #388399;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+article{display:flex;flex-direction:column;background:#fffefa;border:1px solid #ddd9cd;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #152e3408}
+.image{height:clamp(155px,15vw,224px);overflow:hidden;background:#f1ece3}
+img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;transition:transform .55s}
+article:hover img{transform:scale(1.04)}
+.body{display:flex;flex-direction:column;flex:1;padding:clamp(16px,1.55vw,25px)}
+.copy{font-size:14px;line-height:1.55;margin:12px 0 18px;color:#465c61}
+.price{margin-top:auto;font-weight:600;font-size:15px;line-height:1.55}
+del{display:block;font-weight:400;color:#687b80;font-size:13px}
+.action{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid #acbab7;border-radius:28px;font-weight:600;font-size:14px;min-height:48px;transition:background .2s,color .2s}
+.action:after{content:'↗';font:19px/1 system-ui}
+article .action{margin-top:18px}
+.action:hover,.primary{background:var(--navy);color:white}
+.bespoke{border-color:#bba077;background:#fffbf2}
+.art{background:#0e3541;display:grid;place-items:center;position:relative;color:#f6dca5;overflow:hidden}
+.art svg{height:95%;max-width:100%;position:absolute}
+.art i{font:italic 76px var(--serif);padding-right:8px}
+.nav{display:none;gap:8px}
+.nav button,.close{border-radius:50%;width:42px;height:42px;background:#fffcf6;border:1px solid #d9d5ca;font-size:20px}
+dialog{padding:0;max-width:none;width:min(620px,94vw);max-height:92dvh;border:1px solid #d6c299;background:#fffdf8;color:#102f39;border-radius:22px;overscroll-behavior:contain;box-shadow:0 20px 100px #03192150;margin:auto}
+dialog[open]{animation:rise .28s ease-out}
+dialog::backdrop{background:#061c26a6;backdrop-filter:blur(5px)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+form{padding:clamp(18px,4vw,36px)}
+.close{flex:none;align-self:start}
+.intro{font-size:14px;margin:12px 0 20px;color:#405b60}
+fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+legend,.budget{display:block;font-size:14px;font-weight:600;padding:0;margin-bottom:9px}
+.options,.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.options label{display:flex;align-items:center;padding:13px 10px;gap:9px;font-size:14px;background:white;border:1px solid #dad9cf;border-radius:10px;cursor:pointer}
+.options label:has(:checked){border-color:#987740;background:#fbf1dc}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--navy);flex:none}
+input[type=number]{width:100%;padding:12px;border:1px solid #cbc9bf;border-radius:10px;background:white;font-size:16px;font-weight:400;margin-top:7px}
+.summary{padding:14px 16px;margin:16px 0;border-radius:12px;background:#eef3f1;font-size:14px;overflow-wrap:anywhere}
+.summary b{display:block;margin-bottom:4px}
+.note{font-size:13px;color:#456068;margin-top:12px}
+.error{color:#973923;font-size:14px;margin-bottom:8px}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.image{height:210px}}
+@media(max-width:680px){.wrap{margin:26px auto 32px}.nav{display:flex}.grid{display:flex;overflow:auto;padding:2px 0 12px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#bda47c #f0ebe1}.grid article{flex:0 0 88%;scroll-snap-align:start}.image{height:176px}.body{padding:19px}h2{font-size:34px}.actions{grid-template-columns:1fr}.options{gap:7px}.options label{font-size:13px;padding:11px 7px;gap:6px}.nav button{width:38px;height:38px}.copy{margin-bottom:12px}dialog h2{font-size:32px}}
+@media(max-width:360px){.options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+      <section class="wrap" aria-labelledby="collection-heading">
+        <header><div><p class="kicker">Serandib / ${tr('The collection','ඇරයුම් එකතුව')}</p><h2 id="collection-heading">${tr('Choose your invitation','ඔබේ ඇරයුම තෝරන්න')}</h2></div>
+          <div class="nav"><button aria-label="${tr('Previous package','පෙර පැකේජය')}">←</button><button aria-label="${tr('Next package','ඊළඟ පැකේජය')}">→</button></div>
+        </header>
+        <div class="grid">${names.map((name,i)=>`<article class="${i===3?'bespoke':''}">
+          ${i===3?ornament:'<div class="image"><img alt="" src="'+art[i]+'"></div>'}
+          <div class="body"><p class="kicker">0${i+1} &nbsp; / &nbsp; ${(si?['සරල','ආදරණීය','සිනමාත්මක','ඔබ වෙනුවෙන්ම']:['Botanical','Editorial','Cinematic','Made for you'])[i]}</p>
+          <h3>${name}</h3><p class="copy">${(si?sinhala:english)[i]}</p>
+          <div class="price"></div><button class="action ${i===3?'primary':''}" ${i===3?'aria-haspopup="dialog"':''}>${i===3?tr('Build my invitation','මගේ ඇරයුම සකසන්න'):tr('Explore '+name,name+' බලන්න')}</button></div></article>`).join('')}</div>
+      </section>
+      <dialog aria-labelledby="build-title" aria-describedby="about">
+       <form><div class="row"><div><p class="kicker">04 &nbsp; / &nbsp; Custom</p>
+        <h2 id="build-title">${tr('Make it yours','ඔබේ ඇරයුම සකසන්න')}</h2></div>
+        <button class="close" type="button" aria-label="${tr('Close','වසන්න')}">×</button></div>
+        <p id="about" class="intro">${tr('From','ආරම්භක මිල')} <b class="minimum"></b>. ${tr('Serandib will send a separate quotation based on your choices.','ඔබේ තේරීම් අනුව Serandib වෙතින් වෙනම මිල ගණන් ලබා දෙයි.')}</p>
+        <fieldset><legend>${tr('What would you like to include?','ඇතුළත් කළ යුතු දේ තෝරන්න')}</legend><div class="options">
+         ${labels.map((n,i)=>`<label><input type="checkbox" value="${i}" ${saved.includes(i)?'checked':''}>${n}</label>`).join('')}</div></fieldset>
+        <label class="budget">${tr('Preferred budget (LKR, optional)','ඔබේ අයවැය (රු., අත්‍යවශ්‍ය නැත)')}<input type="number" name="budget" inputmode="numeric" max="100000000" step="1" placeholder="35000"></label>
+        <div class="summary" role="status"><b>${tr('Your invitation brief','ඔබේ තේරීම්')}</b><span></span></div>
+        <p class="error" role="alert"></p>
+        <div class="actions"><button class="action primary" value="web">${tr('Website enquiry','වෙබ් අඩවියෙන් විමසන්න')}</button><button class="action" value="wa">${tr('Continue on WhatsApp','WhatsApp හරහා විමසන්න')}</button></div>
+        <p class="note">${tr('Review your message before sending.','යැවීමට පෙර ඔබේ පණිවිඩය බලන්න.')}</p>
+       </form>
+      </dialog>`;
+    dialog=find('dialog');form=find('form');form.elements.budget.value=amount;
+    refresh();
+    all('.nav button').forEach((b,i)=>b.onclick=()=>find('.grid').scrollBy({left:(i?1:-1)*(find('article').offsetWidth+16),behavior:move()}));
+    all('article button').forEach((b,i)=>b.onclick=()=>{
+      if(i===3){refresh(); dialog.showModal();dialog.scrollTop=0;return;}
+      const t=tours[i];t.style.scrollMarginTop='95px';t.tabIndex=-1;t.focus({preventScroll:true});t.scrollIntoView({behavior:move(),block:'start'});
+    });
+    find('.close').onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+    function summary(){
+      saved=all('input:checked').map(i=>Number(i.value));amount=form.elements.budget.value;
+      find('.error').textContent='';
+      find('.summary span').textContent=(saved.map(i=>labels[i]).join(' · ')||tr('Select one or more features.','අවම වශයෙන් එක් අංගයක් තෝරන්න.'))+
+        (amount?' — '+tr('Budget: LKR ','අයවැය රු. ')+Number(amount).toLocaleString('en-LK'):'');
+    }
+    form.oninput=summary;summary();
+    form.onsubmit=e=>{
+      e.preventDefault();summary();refresh();
+      if(!saved.length){find('.error').textContent=tr('Choose a feature to continue.','ඉදිරියට යාමට අංගයක් තෝරන්න.');find('input').focus();return;}
+      if(!form.reportValidity())return;
+      const features=saved.map(i=>items[i]).join(', ');
+      const text=tr('Custom invitation: ','මගේ ඇරයුම සඳහා: ')+saved.map(i=>labels[i]).join(', ')+
+        (amount?tr('. Preferred budget: LKR ','. අයවැය රු. ')+Number(amount).toLocaleString('en-LK'):'')+
+        tr('. Please send a quotation.','. කරුණාකර මිල ගණන් එවන්න.');
+      if(e.submitter?.value==='wa'){
+        dialog.close();
+        document.dispatchEvent(new CustomEvent('serandib-invitation',{detail:{text,features,budget:amount}}));
+      }else{
+        const url=new URL('consultation.html',location.href);
+        url.search=new URLSearchParams({service:'Custom digital invitation',brief:text,features,budget:amount});
+        location.assign(url);
+      }
+    };
+  }
+  render();
+  [old,builder].forEach(node=>{node.hidden=true;node.style.setProperty('display','none','important')});
+  const pricesChanged=new MutationObserver(refresh);
+  prices.forEach(p=>pricesChanged.observe(p,{childList:true,subtree:true,characterData:true}));
+  pricesChanged.observe(minSource,{attributes:true,attributeFilter:['min']});
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

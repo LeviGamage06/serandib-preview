@@ -60,6 +60,9 @@ if (ROOT / 'CNAME').is_file():
 public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'invitations.html', 'studio.html']
 # Invalidate cached responsive styles on every page only when the CSS changes.
 layout_version = hashlib.sha256((out / 'arrival-brand.css').read_bytes()).hexdigest()[:12]
+# Use a content-addressed path even when an edge cache ignores query strings.
+layout_asset = f'arrival-brand-{layout_version}.css'
+shutil.copyfile(out / 'arrival-brand.css', out / layout_asset)
 # Include the studio profiles in the existing two-column footer navigation.
 social_links = """
 <a href="https://www.facebook.com/SerandibWeddingPlanning/" target="_blank" rel="noopener noreferrer" translate="no" style="display:inline-flex;align-items:center;gap:7px;min-height:40px">
@@ -68,7 +71,7 @@ social_links = """
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>Instagram</a>
 """
 for path in out.glob('*.html'):
-    content = re.sub(r'<a\b[^>]*href="(?:\./|/)?privacy\.html"[^>]*>[^<]*</a>', '', path.read_text(), flags=re.I).replace('href="arrival-brand.css"', f'href="arrival-brand.css?v={layout_version}"')
+    content = re.sub(r'<a\b[^>]*href="(?:\./|/)?privacy\.html"[^>]*>[^<]*</a>', '', path.read_text(), flags=re.I).replace('href="arrival-brand.css"', f'href="{layout_asset}"')
     if path.name == 'invitations.html' and args.invitation_base_url:
         invitation_base = args.invitation_base_url.rstrip('/') + '/'
         invite_url = urlsplit(invitation_base)

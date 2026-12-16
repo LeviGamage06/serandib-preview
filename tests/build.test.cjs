@@ -36,7 +36,7 @@ test('explicit invitation host is inserted after HTML formatting; malformed host
 test('source, custom hosts and Pages share one canonical per sitemap page', () => fixture(tmp => {
   const production = 'https://www.serandibweddingplanning.web.lk/';
   const preview = 'https://example.test/celebrate/';
-  const pages = ['index', 'portfolio', 'venues', 'planning', 'consultation', 'privacy', 'invitations', 'studio'];
+  const pages = ['index', 'portfolio', 'venues', 'planning', 'consultation', 'invitations', 'studio'];
   function check(dir, base) {
     const xml = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
@@ -54,6 +54,7 @@ test('source, custom hosts and Pages share one canonical per sitemap page', () =
   for (const base of [preview, production, 'https://levigamage06.github.io/serandib-preview/']) {
     const result = build(tmp, ['--base-url', base]);
     assert.equal(result.status, 0, result.stderr);
+    assert.ok(!fs.existsSync(path.join(tmp, '_site', 'privacy.html')));
     check(path.join(tmp, '_site'), base === preview ? preview : production);
   }
 }));

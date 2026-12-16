@@ -43,7 +43,7 @@ window.addEventListener('hashchange', () => location.reload());
     original.required=false;original.disabled=true;
     label.hidden=true;label.style.display='none';
     const notice=form.querySelector('.notice');
-    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation. Send enquiry opens Google Forms in a new tab. Check its confirmation before closing this page.';
+    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation. We’ll contact you using the details below.';
   }
   if (form.elements.vision) {
     mountServices();
@@ -83,24 +83,10 @@ window.addEventListener('hashchange', () => location.reload());
       'entry.2093234247': b.guests || '',
       'entry.1874064472': message
     });
-    // A cross-origin fetch cannot distinguish an accepted response from an error.
-    // Use a separate native POST so Google can display its own receipt or validation page.
-    const post = document.createElement('form');
-    post.method = 'POST';
-    post.action = 'https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse';
-    post.target = '_blank';
-    post.rel = 'noopener noreferrer';
-    post.hidden = true;
-    for (const [name, value] of payload) {
-      const field = document.createElement('input');
-      field.type = 'hidden';
-      field.name = name;
-      field.value = value;
-      post.append(field);
-    }
-    document.body.append(post);
-    try { post.submit(); }
-    finally { setTimeout(() => post.remove(), 2000); }
+    return fetch(new URL('api/enquiry', location.href), {
+      method: 'POST', body: payload, credentials: 'omit',
+      signal: AbortSignal.timeout(30000)
+    });
   }
   let sending = false;
   let shortlist = null;
@@ -171,28 +157,19 @@ window.addEventListener('hashchange', () => location.reload());
     }
     sending = true;
     try {
-      postEnquiry();
       sendButton.disabled = true;
-      sendButton.textContent = 'Check Google Forms';
-      const retry = document.createElement('button');
-      retry.className = 'outline-button';
-      retry.type = 'button';
-      retry.textContent = 'Enable another attempt';
-      retry.addEventListener('click', () => {
-        retry.remove();
-        clearDraft();
-        unlock();
-        status.textContent = 'Your details are ready. Only send again if Google Forms did not record your enquiry.';
-      });
-      status.replaceChildren(document.createTextNode(
-        'Check the new Google Forms tab. Only a confirmation there means your response was recorded. If no tab opened, allow pop-ups. If you are unsure, contact us before sending again. '
-      ));
-      sendButton.after(retry);
-    } catch {
-      unlock();
-      status.textContent = 'Could not open Google Forms. Your details are still here. Try again or prepare a draft below.';
-    }
+      sendButton.textContent = 'Sending enquiry…';
+      status.textContent = 'Please keep this page open while we send your details.';
+      postEnquiry().then(async response => {
+        if (!response.ok || (await response.json()).recorded !== true) return uncertain();
+        location.replace(new URL('thank-you', location.href).href);
+      }).catch(uncertain);
+    } catch { uncertain(); }
   });
+  function uncertain() {
+    unlock();
+    status.textContent = 'We couldn’t confirm delivery. Your details are still here. Please check with us on WhatsApp before sending again to avoid a duplicate.';
+  }
   function unlock() {
     sending = false;
     sendButton.disabled = false;

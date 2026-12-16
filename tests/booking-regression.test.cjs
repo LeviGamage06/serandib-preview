@@ -32,23 +32,27 @@ function fixture({online=true,fail=false}={}) {
  const picker={names:['Bridal dressing'],code:'',target:'',valid(){return this.names.length>0},selected(){return this.names}};
  const win=element('window');win.serandibServices=()=>picker;
  const doc={body:element('body'),createElement:element,getElementById:id=>nodes[id],createTextNode:textContent=>({textContent})};
- const ctx={window:win,document:doc,location:{href:'https://example.test/consultation',protocol:'https:',search:'?features=RSVP+form&budget=35000'},
+ let arrived; const ctx={AbortSignal,fetch:(url,opts)=>{if(fail)throw Error("blocked");posted.push({action:url.href,method:opts.method,children:Array.from(opts.body,([name,value])=>({name,value}))});return Promise.resolve({ok:true,json:async()=>({recorded:online===true})})},window:win,document:doc,location:{replace:url=>arrived=url,href:'https://example.test/consultation',protocol:'https:',search:'?features=RSVP+form&budget=35000'},
   URL,URLSearchParams,navigator:{onLine:online},Serandib:{readShared:()=>null},
   setTimeout:f=>timers.push(f),MutationObserver:class{observe(){}},
   FormData:class{constructor(){return Object.entries(fields).filter(([,f])=>!f.disabled).map(([k,f])=>[k,f.value])}}};
  vm.runInNewContext(script,ctx);
- return {fields,nodes,button,status,picker,form,posted,timers,submit:()=>form.fire('submit')};
+ return {arrival:()=>arrived,fields,nodes,button,status,picker,form,posted,timers,submit:()=>form.fire('submit')};
 }
-test('enhanced form uses native confirmation, hides bridal guests and locks repeated clicks',()=>{
+test('enhanced form waits for receipt, hides bridal guests and locks repeated clicks',async()=>{
  const f=fixture();
  assert.equal(f.submit().blocked,true);f.submit();
  assert.equal(f.posted.length,1);
  const p=f.posted[0];
- assert.equal(p.target,'_blank');assert.equal(p.method,'POST');assert.match(p.action,/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/);
+ assert.equal(p.method,'POST');assert.equal(p.action,'https://example.test/api/enquiry');
  assert.equal(p.children.length,12);assert.equal(p.children.find(x=>x.name==='entry.2093234247').value,'');
- assert.match(f.status.textContent,/Check the new Google Forms/);assert.doesNotMatch(f.status.textContent,/Enquiry submitted|Thank you/i);
- assert.equal(f.button.disabled,true);f.nodes.retry.fire('click');assert.equal(f.button.disabled,false);
- f.timers[0]();assert.equal(p.removed,true);
+ assert.equal(f.arrival(),undefined);assert.equal(f.button.disabled,true);
+ await new Promise(setImmediate);assert.equal(f.arrival(),'https://example.test/thank-you');
+});
+test('unconfirmed response retains details on the form',async()=>{
+ const f=fixture({online:'uncertain'});f.submit();await new Promise(setImmediate);
+ assert.equal(f.arrival(),undefined);assert.equal(f.button.disabled,false);
+ assert.match(f.status.textContent,/confirm delivery/);
 });
 test('multi-service includes guests, custom brief, coupon and date in POST fields only',()=>{
  const f=fixture();f.picker.names.push('Custom digital invitation');f.picker.code='DEMO';f.fields.date.value='June 2028';f.submit();

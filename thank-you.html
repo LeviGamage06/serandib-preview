@@ -91,6 +91,23 @@
         }
       } catch {}
     </script>
+    <style>
+      #main.receipt {width:min(900px,90%);margin:auto;padding:clamp(48px,8vw,108px) 0;text-align:center;color:#102f3e}
+      .receipt .seal {display:grid;place-items:center;margin:0 auto 22px;border:1px solid #b19865;width:54px;height:54px;border-radius:50%;color:#85682e}
+      .receipt h1,.receipt h2,.receipt h3 {font-family:Georgia,serif;font-weight:400;line-height:1.12;letter-spacing:-.035em;color:#102f3e}
+      #main.receipt h1 {font-size:clamp(50px,8vw,90px);margin:.18em auto}
+      .receipt p {line-height:1.7;margin:0 auto;max-width:48ch;text-wrap:pretty}
+      .receipt .steps {background:#f8f5ef;border-block:1px solid #dfd5c0;padding:32px clamp(18px,4vw,48px);margin:34px auto}
+      .receipt h2 {font-size:clamp(32px,5vw,48px);margin:0 0 26px}
+      .receipt ol {display:grid;grid-template-columns:repeat(3,1fr);list-style:none;gap:28px;text-align:left;margin:0;padding:0}
+      .receipt li {padding:0;min-width:0}
+      .receipt li span {color:#826121;font:italic 21px Georgia,serif}
+      .receipt h3 {font-size:25px;margin:10px 0}
+      .receipt li p,.receipt .fine {font-size:15px}
+      .receipt .action-row {justify-content:center;margin:22px auto;flex-wrap:wrap;gap:12px}
+      .receipt .fine a {color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+      @media(max-width:720px){.receipt ol{grid-template-columns:1fr;gap:20px}.receipt li{position:relative;padding-left:40px}.receipt li span{position:absolute;left:0;top:2px}.receipt h3{margin:0 0 5px}.receipt li p{margin:0}.receipt .action-row a{width:100%}}
+    </style>
   </head>
   <body class="platform-page maison-edition page-thank-you">
     <a class="skip" href="#main">Skip to content</a>
@@ -118,46 +135,25 @@
         ><a href="consultation.html" class="nav-cta">Discuss your wedding</a>
       </nav>
     </header>
-    <main id="main">
-      <section class="page-intro">
-        <p class="eyebrow">A BEAUTIFUL BEGINNING</p>
-        <h1>Thank you.<br /><em>Your story starts here.</em></h1>
-        <p>
-          If you have just completed the enquiry form, we’ll review the details
-          and contact you using the information provided. If you’re unsure it
-          went through, contact us directly below.
-        </p>
+    <main id="main" class="receipt">
+      <div class="seal" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 15l6 6L24 7" stroke="currentColor" stroke-width="1.6"/></svg></div>
+      <p class="eyebrow">SERANDIB WEDDING PLANNING</p>
+      <h1>Thank <em>you.</em></h1>
+      <p>We’ve received your enquiry. Our team will contact you on the number you shared to talk through your wedding plans.</p>
+      <section class="steps" aria-labelledby="next">
+        <h2 id="next">What’s <em>next?</em></h2>
+        <ol>
+          <li><span aria-hidden="true">01</span><h3>We review your plans</h3><p>We’ll look at the services you selected and any questions you sent us.</p></li>
+          <li><span aria-hidden="true">02</span><h3>We get in touch</h3><p>We’ll discuss your date, priorities and budget so we can suggest options that fit.</p></li>
+          <li><span aria-hidden="true">03</span><h3>You decide</h3><p>Take your time to consider the options. Your enquiry doesn’t reserve a date or commit you to a booking.</p></li>
+        </ol>
       </section>
-      <section class="content-width reading">
-        <div class="notice">
-          <h2>What happens next?</h2>
-          <p>
-            We will reply using the email address you provided. Please check
-            your spam folder too. This is an enquiry, not a confirmed
-            appointment or wedding booking.
-          </p>
-        </div>
-        <p>
-          For a follow-up, please
-          <a
-            class="text-link"
-            href="https://wa.me/94707675485"
-            target="_blank"
-            rel="noopener"
-            >contact us on WhatsApp</a
-          >
-          or email
-          <a href="mailto:serandib.enquiries@gmail.com"
-            >serandib.enquiries@gmail.com</a
-          >.
-        </p>
-        <div class="action-row">
-          <a class="button" href="index.html">Back to Serandib</a
-          ><a class="outline-button" href="venues.html"
-            >Explore wedding venues</a
-          >
-        </div>
-      </section>
+      <p>Want to add a detail while you wait?</p>
+      <div class="action-row">
+        <a class="button" href="https://wa.me/94707675485" target="_blank" rel="noopener">Message us on WhatsApp</a>
+        <a class="outline-button" href="index.html">Back to Serandib</a>
+      </div>
+      <p class="fine">Or email <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a></p>
     </main>
     <footer>
       <a class="brand" href="index.html"

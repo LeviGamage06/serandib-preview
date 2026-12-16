@@ -162,7 +162,7 @@ window.addEventListener('hashchange', () => location.reload());
       status.textContent = 'Please keep this page open while we send your details.';
       postEnquiry().then(async response => {
         if (!response.ok || (await response.json()).recorded !== true) return uncertain();
-        location.replace(new URL('thank-you', location.href).href);
+        location.replace(new URL('thank-you?v=serandib-next-2', location.href).href);
       }).catch(uncertain);
     } catch { uncertain(); }
   });

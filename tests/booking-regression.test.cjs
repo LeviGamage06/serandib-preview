@@ -47,7 +47,7 @@ test('enhanced form waits for receipt, hides bridal guests and locks repeated cl
  assert.equal(p.method,'POST');assert.equal(p.action,'https://example.test/api/enquiry');
  assert.equal(p.children.length,12);assert.equal(p.children.find(x=>x.name==='entry.2093234247').value,'');
  assert.equal(f.arrival(),undefined);assert.equal(f.button.disabled,true);
- await new Promise(setImmediate);assert.equal(f.arrival(),'https://example.test/thank-you');
+ await new Promise(setImmediate);assert.equal(f.arrival(),'https://example.test/thank-you?v=serandib-next-2');
 });
 test('unconfirmed response retains details on the form',async()=>{
  const f=fixture({online:'uncertain'});f.submit();await new Promise(setImmediate);

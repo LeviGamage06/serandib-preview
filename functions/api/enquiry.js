@@ -30,3 +30,7 @@ export async function onRequestPost({ request }) {
     return reply(false, 502);
   }
 }
+
+export function onRequestGet() {
+  return Response.json({ ready: true }, { headers: { 'Cache-Control': 'no-store' } });
+}

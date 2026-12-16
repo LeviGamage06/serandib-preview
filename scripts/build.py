@@ -1,7 +1,8 @@
 """Build an allowlisted static site for root or project-path GitHub Pages hosting."""
 from pathlib import Path
 from urllib.parse import urlsplit
-from html import escape
+from html import escape, unescape
+import json
 import argparse
 import hashlib
 import shutil
@@ -86,6 +87,34 @@ for path in out.glob('*.html'):
         # Replace the static fallback with the canonical for this build's base URL.
         content = re.sub(r'(?m)^    <link rel="canonical" href="[^"]+" />\n', '', content)
         content = content.replace('</head>', '<link rel="canonical" href="' + escape(url, quote=True) + '"><meta property="og:url" content="' + escape(url, quote=True) + '"><meta property="og:image" content="' + escape(base + 'assets/brand/serandib-social.jpg', quote=True) + '"></head>')
+        content = re.sub(r'<meta property="og:site_name"[^>]*>', "", content)
+        # One studio identity for search engines and link previews. Reuse page copy.
+        title = re.search(r'<title>(.*?)</title>', content, re.S)
+        desc = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', content)
+        meta = '<meta name="theme-color" content="#073044"><meta name="twitter:card" content="summary_large_image">'
+        for key, value in [('title', title and title[1]), ('description', desc and desc[1]), ('type', 'website'), ('site_name', 'Serandib Wedding Planning')]:
+            if value and f'property="og:{key}"' not in content:
+                meta += f'<meta property="og:{key}" content="{escape(unescape(value.strip()), quote=True)}">'
+        studio_id = base + '#organization'
+        site_id = base + '#website'
+        if path.name == 'index.html':
+            def identify(match):
+                org = json.loads(match[1])
+                org.update({'@id': studio_id, 'url': base, 'logo': base + 'assets/brand/serandib-wordmark-navy.svg',
+                            'sameAs': re.findall(r'href="(https://[^"]+)"', social_links)})
+                for offer in org['hasOfferCatalog']['itemListElement']:
+                    service = offer['itemOffered']
+                    page, sep, query = service['url'].partition('?')
+                    service['url'] = public_url(page) + sep + query
+                    service['provider'] = {'@id': studio_id}
+                return '<script type="application/ld+json">' + json.dumps(org) + '</script>'
+            content = re.sub(r'<script type="application/ld\+json">(.*?)</script>', identify, content, count=1, flags=re.S)
+        graph = [{'@type': 'WebSite', '@id': site_id, 'name': 'Serandib Wedding Planning', 'url': public_url('index.html'),
+                  'publisher': {'@id': studio_id, '@type': 'Organization', 'name': 'Serandib Wedding Planning', 'url': public_url('index.html')}},
+                 {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'isPartOf': {'@id': site_id},
+                  'name': unescape(title[1].strip()) if title else 'Serandib Wedding Planning'}]
+        data = json.dumps({'@context': 'https://schema.org', '@graph': graph}).replace('<', r'\u003c')
+        content = content.replace('</head>', meta + '<script type="application/ld+json">' + data + '</script></head>')
     # Keep the shared coupon validator and its form in sync across releases.
     for asset in ('maison.js', 'consultation.js', 'editions.js'):
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]

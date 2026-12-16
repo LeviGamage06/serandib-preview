@@ -238,32 +238,35 @@
   window.serandibServices=(host, compact=false, initial='')=>{
     const root=host.attachShadow({mode:'open'});
     root.innerHTML=`<style>
-      :host{display:block;margin:0 0 18px;font:15px/1.48 system-ui,sans-serif;color:#113540;letter-spacing:0;text-transform:none}
+      :host{display:block;margin:0 0 18px;font:15px/1.48 Inter,system-ui,sans-serif;color:#073044;letter-spacing:0;text-transform:none}
       :host([hidden]),[hidden]{display:none!important}
       *{box-sizing:border-box}
       fieldset{border:0;margin:0;min-width:0;padding:0}
       legend{font-size:17px;font-weight:600;letter-spacing:-.02em;padding:0}
-      .hint{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#53686a;margin:4px 0 12px}
-      .count{color:#735124;white-space:nowrap}
+      .hint{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#234957;margin:4px 0 12px}
+      .count{color:#78553e;white-space:nowrap}
       .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:9px}
-      .choices label{background:#fffefa;border:1px solid #d8d9cf;border-radius:12px;min-height:52px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;cursor:pointer;overflow-wrap:anywhere;transition:background .16s,border-color .16s}
-      .choices label:hover{border-color:#a28b61}
-      .choices label:has(:checked){background:#f8f2e5;border-color:#b89b63;color:#103743}
-      input[type=checkbox]{width:18px;height:18px;accent-color:#10443c;flex:none;margin:0}
-      input:focus-visible,button:focus-visible{outline:2px solid #10725f;outline-offset:3px}
-      .promo{margin-top:14px;padding:14px 16px;border-radius:13px;background:#f1f5f2}
+      .choices label{background:#fffefa;border:1px solid #788484;border-radius:12px;min-height:52px;padding:12px;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;cursor:pointer;overflow-wrap:anywhere;transition:background .16s,border-color .16s}
+      .choices label:hover{border-color:#78553e}
+      .choices label:has(:checked){background:#f6f0e6;border-color:#78553e;color:#073044}
+      input[type=checkbox]{width:18px;height:18px;accent-color:#073044;flex:none;margin:0}
+      input:focus-visible,button:focus-visible{outline:2px solid #073044;outline-offset:3px}
+      .promo{margin-top:14px;padding:14px 16px;border-radius:13px;background:#f7f5f0}
       .promo label{font-size:14px;font-weight:600;display:block}
-      .promo small{font-size:13px;font-weight:400;color:#47605b}
+      .promo small{font-size:13px;font-weight:400;color:#234957}
       .line{display:flex;gap:8px;margin:9px 0 0}
-      input[type=text]{flex:1;min-width:0;width:100%;background:white;border:1px solid #becdc8;border-radius:9px;font:400 16px system-ui;color:#10333d;padding:12px 10px}
-      button{border:none;border-radius:10px;font:600 14px system-ui;cursor:pointer;background:#103d43;color:white;padding:0 15px}
+      input[type=text]{flex:1;min-width:0;width:100%;background:white;border:1px solid #788484;border-radius:9px;font:400 16px Inter,system-ui;color:#073044;padding:12px 10px}
+      button{border:none;border-radius:10px;font:600 14px Inter,system-ui;cursor:pointer;background:#073044;color:white;padding:0 15px}
       .note,.error{font-size:14px;color:#943b25;overflow-wrap:anywhere}
       .note:not(:empty),.error:not(:empty){margin-top:9px}
       .ok{color:#0b6048}
       .small .choices{grid-template-columns:1fr;gap:6px}
-      .small .choices label{min-height:42px;padding:9px}
+      .small .choices label{min-height:44px;padding:9px}
       .small .promo{padding:11px}
       .small legend{font-size:15px}
+      .choices label:focus-within{outline:2px solid #073044;outline-offset:2px}
+      @media(max-width:380px){.hint,.line{flex-wrap:wrap}.line input[type=text]{flex-basis:100%}.line button{width:100%;min-height:44px}}
+      @media(prefers-reduced-motion:reduce){.choices label{transition:none}}
     </style>
     <fieldset class="${compact?'small':''}"><legend>How can we help?</legend>
     <div class="hint"><span>Select all that apply.</span><span class="count" aria-live="polite"></span></div>
@@ -344,25 +347,28 @@
   const ui = host.attachShadow({mode:'open'});
   ui.innerHTML = `
     <style>
-      :host{all:initial;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;font:15px/1.45 system-ui,sans-serif;color:#102e30}
+      :host{all:initial;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;font:15px/1.45 Inter,system-ui,sans-serif;color:#073044}
       *{box-sizing:border-box}
       [hidden],#toggle[hidden]{display:none!important}
       button,a{cursor:pointer;font:inherit}
       button{border:0;background:none;color:inherit}
-      #toggle{display:grid;place-items:center;border-radius:50%;background:#18bd60;color:white;width:56px;height:56px;box-shadow:0 5px 20px #102e3033}
+      #toggle{display:grid;place-items:center;border-radius:50%;background:#087459;color:white;width:56px;height:56px;box-shadow:0 5px 20px #07304433}
       #toggle[aria-expanded=true] svg,#toggle[aria-expanded=false] span{display:none}
       #toggle span{font-size:29px}
-      section{position:absolute;bottom:68px;right:0;width:min(336px,calc(100vw - 32px));max-height:calc(100dvh - 108px);overflow:auto;background:white;border:1px solid #dfe7e4;border-radius:18px;box-shadow:0 10px 42px #102e3029;padding:20px}
+      section{position:absolute;bottom:68px;right:0;width:min(336px,calc(100vw - 32px));max-height:calc(100dvh - 108px);overflow:auto;background:white;border:1px solid #dfe7e4;border-radius:18px;box-shadow:0 10px 42px #07304429;padding:20px}
       h2{font-size:18px;margin:0 0 3px;font-weight:650}
-      small,p{display:block;color:#516465;font-size:13px;margin:0 0 14px}
-      progress{display:block;width:100%;height:6px;accent-color:#09865c;margin:14px 0}
+      small,p{display:block;color:#234957;font-size:13px;margin:0 0 14px}
+      progress{display:block;width:100%;height:6px;accent-color:#073044;margin:14px 0}
       label{font-weight:600;display:block}
-      input,textarea{font:400 16px/1.4 system-ui;width:100%;padding:12px;margin:7px 0 13px;border:1px solid #adbfba;border-radius:10px;color:#112e30;resize:vertical}
-      :focus-visible{outline:2px solid #087c66;outline-offset:2px}
+      input,textarea{font:400 16px/1.4 Inter,system-ui;width:100%;padding:12px;margin:7px 0 13px;border:1px solid #788484;border-radius:10px;color:#073044;resize:vertical}
+      :focus-visible{outline:2px solid #073044;outline-offset:2px}
       footer{display:flex;gap:8px}
-      #next,a{background:#087459;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
+      #next,a{background:#073044;color:white;border-radius:24px;flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px 8px}
       #error{color:#a03125;margin-bottom:9px}
       #error:empty{display:none}
+      #back{min-width:48px;min-height:44px}
+      section{overscroll-behavior:contain;scroll-padding-block:12px}
+      @media(max-width:380px){section{padding:14px}}
     </style>
     <button type="button" id="toggle" aria-label="Chat with us on WhatsApp" aria-expanded="false" aria-controls="panel">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 23a13 13 0 1 1 5 5l-7 1.5z"/><path stroke="none" fill="currentColor" d="M11 8.7c-1 0-2.6 1.9-2.6 4 0 4.2 6.6 11 12.1 10.6 2.1-.2 3.5-2.1 3.1-3.6l-4.2-2.1c-.9-.2-1.6 2.2-2.5 2-2.1-.8-4.4-3.1-4.9-4.5-.2-.6 1.7-1.6 1.5-2.4l-1.4-3.6z"/></svg><span>×</span>

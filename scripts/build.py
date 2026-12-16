@@ -38,7 +38,8 @@ out.mkdir(parents=True)
 # Never deploy .git, tests, source management scripts, or local machine files.
 for pattern in ('*.html', '*.css', '*.js', '*.jpg'):
     for path in ROOT.glob(pattern):
-        shutil.copy2(path, out / path.name)
+        if path.name != 'privacy.html':
+            shutil.copy2(path, out / path.name)
 # Production reads only the values-only website feed, never the private master.
 if base == production:
     for script in ('editions.js', 'maison.js'):
@@ -55,7 +56,7 @@ shutil.copytree(ROOT / 'assets', out / 'assets', ignore=shutil.ignore_patterns('
 (out / '.nojekyll').touch()
 if (ROOT / 'CNAME').is_file():
     shutil.copy2(ROOT / 'CNAME', out / 'CNAME')
-public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'privacy.html', 'invitations.html', 'studio.html']
+public = ['index.html', 'portfolio.html', 'venues.html', 'planning.html', 'consultation.html', 'invitations.html', 'studio.html']
 # Invalidate cached responsive styles on every page only when the CSS changes.
 layout_version = hashlib.sha256((out / 'arrival-brand.css').read_bytes()).hexdigest()[:12]
 # Include the studio profiles in the existing two-column footer navigation.
@@ -66,7 +67,7 @@ social_links = """
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>Instagram</a>
 """
 for path in out.glob('*.html'):
-    content = path.read_text().replace('href="arrival-brand.css"', f'href="arrival-brand.css?v={layout_version}"')
+    content = re.sub(r'<a\b[^>]*href="(?:\./|/)?privacy\.html"[^>]*>[^<]*</a>', '', path.read_text(), flags=re.I).replace('href="arrival-brand.css"', f'href="arrival-brand.css?v={layout_version}"')
     if path.name == 'invitations.html' and args.invitation_base_url:
         invitation_base = args.invitation_base_url.rstrip('/') + '/'
         invite_url = urlsplit(invitation_base)

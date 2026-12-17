@@ -166,6 +166,58 @@ body.inside>header{gap:9px}body.inside>header>svg{display:none}
 }
 @media(max-width:390px){.vista svg{width:167px}.wordmark{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style media="screen">
+/* Desk controls and case lists */
+body.inside{overflow-wrap:anywhere}
+body.inside #exit,#work button{min-height:44px;white-space:normal;line-height:1.45}
+#work #refresh{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#work #refresh:after{flex:none}
+#work #sync,#records td small,#work label{font-size:13px;line-height:1.6}
+#work :is(input,select,textarea):not([type=checkbox],[type=range]){font-size:16px;max-width:100%}
+#work #search::placeholder{color:#526965;opacity:1}
+#work #blank{margin:12px 0;text-align:center;padding:20px 12px}
+#blank:not([hidden]) + #records{display:none}
+#records td{white-space:normal;overflow-wrap:anywhere}
+#records td:last-child button{width:100%}
+#records td small{color:#496660}
+#work #records td:first-child b{font-size:16px}
+#work .caseTools>*{min-width:0}
+#work #edit .line{gap:10px}
+@media(max-width:960px){
+ #work .caseTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #work .caseTools :is(#count,#search),.team #work .caseTools #trash,#work .caseTools:has(#add[hidden]) #refresh{grid-column:1/-1}
+ #work .caseTools #search{width:100%;min-width:0}
+ #work .caseTools button{height:100%;margin:0;padding:9px 6px}
+ #records table,#records tbody{display:block;width:100%;min-width:0}
+ #records tr:first-child{display:none}
+ #records tr:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px;border:1px solid #cfddd5;border-radius:14px;padding:14px;background:white}
+ #work #records td{display:block;min-width:0;max-width:none;padding:0;border:0;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+ #records td:is(:first-child,:nth-child(3),:last-child){grid-column:1/-1}
+ #records td:nth-child(2){grid-column:1/-1}
+ #records td[data-title]:before{content:attr(data-title);display:block;color:#76532d;font-size:13px;font-weight:600}
+ #records td:is(:first-child,:nth-child(2),:last-child):before{display:none}
+ #records td:last-child button{margin:0}
+ #records td:first-child small{white-space:pre-line}
+ #work #edit .line{position:static}
+}
+@media(min-width:720px) and (max-width:960px){
+ #records tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #records tr:not(:first-child){grid-template-rows:auto auto 1fr auto auto}
+}
+@media(max-width:700px){
+ body.team.inside>header>b{font:clamp(19px,5.6vw,24px)/1.3 Georgia;width:100%}
+ body.team.inside header .line{flex:1 1 100%}
+ body.inside #exit{padding:9px 11px}
+ #work #edit #grid,#work #contact:not(:empty){grid-template-columns:minmax(0,1fr)}
+ #work #edit .line button{margin:0}
+ #work #sync{margin:12px 0}
+ #work label:has(input[type=checkbox]){flex-wrap:nowrap}
+}
+@media(max-width:960px){
+ #work #records tr:hover td{background:transparent}
+ #work #records td:last-child button{min-height:46px}
+ #work .caseTools:not(:has(button:not([hidden]):not(#refresh))) #refresh{grid-column:1/-1}
+}
 </style></head><body class="team"><div id="unveil" aria-hidden="true"></div><header><b><span style="color:#fff">Serandib Wedding Planning</span></b><div class="line"><span id="access">Staff Desk</span><button id="exit" hidden>Sign out · පිටවන්න</button></div></header>
 <main><p role="status" id="msg"></p>
 <form id="login" autocomplete="off"><div class="vista" aria-hidden="true"><div class="wordmark">Serandib<span>Wedding Planning</span></div>
@@ -184,7 +236,7 @@ body.inside>header{gap:9px}body.inside>header>svg{display:none}
 <path fill="#0c393b" d="M420 232Q315 254 267 303T0 360V450H420"/>
 <path fill="#082c2f" d="M0 287Q135 327 243 390T420 389V450H0"/>
 <g stroke="#d6b479" stroke-width=".85" opacity=".68" fill="none"><path d="M425 265 Q339 278 252 343 M-10 305 Q88 331 252 457"/><path d="M425 275 Q339 286 259 349 M-10 316 Q88 336 242 457"/><path d="M425 285 Q339 294 266 355 M-10 327 Q88 341 232 457"/><path d="M425 295 Q339 302 273 361 M-10 338 Q88 346 222 457"/><path d="M425 305 Q339 310 280 367 M-10 349 Q88 351 212 457"/><path d="M425 315 Q339 318 287 373 M-10 360 Q88 356 202 457"/><path d="M425 325 Q339 326 294 379 M-10 371 Q88 361 192 457"/><path d="M425 335 Q339 334 301 385 M-10 382 Q88 366 182 457"/><path d="M425 345 Q339 342 308 391 M-10 393 Q88 371 172 457"/><path d="M425 355 Q339 350 315 397 M-10 404 Q88 376 162 457"/><path d="M425 365 Q339 358 322 403 M-10 415 Q88 381 152 457"/><path d="M425 375 Q339 366 329 409 M-10 426 Q88 386 142 457"/><g transform="translate(28 424) rotate(-19)"><path d="M0 0Q-15-80 0-176"/><path transform="translate(-6.0 -24) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.9 -40) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.7 -56) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.2 -72) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-4.7 -88) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.9 -104) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.0 -120) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-1.9 -136) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-0.7 -152) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/></g><g transform="translate(65 455) rotate(12)"><path d="M0 0Q-15-80 0-176"/><path transform="translate(-6.0 -24) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.9 -40) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.7 -56) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.2 -72) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-4.7 -88) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.9 -104) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.0 -120) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-1.9 -136) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-0.7 -152) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/></g><g transform="translate(390 422) rotate(24)"><path d="M0 0Q-15-80 0-176"/><path transform="translate(-6.0 -24) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.9 -40) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.7 -56) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.2 -72) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-4.7 -88) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.9 -104) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.0 -120) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-1.9 -136) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-0.7 -152) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/></g><g transform="translate(373 465) rotate(-10)"><path d="M0 0Q-15-80 0-176"/><path transform="translate(-6.0 -24) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.9 -40) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.7 -56) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-5.2 -72) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-4.7 -88) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.9 -104) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-3.0 -120) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-1.9 -136) scale(1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/><path transform="translate(-0.7 -152) scale(-1 1)" fill="#103939" d="M0 0Q-1-22 29-42Q25-9 0 0L19-30"/></g></g></svg></div><div class="welcome"><div class="kicker">PRIVATE ACCESS &nbsp; / &nbsp; STAFF</div><h1>Staff Desk</h1><label>Staff code · කාර්ය මණ්ඩලය<span class="entry"><input autocapitalize="none" spellcheck="false" type="password" id="code" required minlength="24" maxlength="128"><button id="reveal" type="button" aria-label="Show code"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12Q12-3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></span></label><small>Assigned cases and your own Trash. · ඔබට පැවරූ විමසීම් සහ ඔබ මකා දැමූ ඒවා පමණයි.</small><p><button id="enter">Open cases · විවෘත කරන්න</button></p><a href="https://www.serandibweddingplanning.web.lk/desk">CEO sign in ↗</a></div></form><div id="work" hidden>
-<section><div class="line"><h2 id="count">Cases</h2><input aria-label="Search cases" type="search" id="search" placeholder="Search cases · සොයන්න"><button id="refresh" class="alt">Refresh</button><button id="add">New case · අලුත්</button><button id="historyBtn" hidden class="alt">History · වෙනස්කම්</button><button hidden id="trash" class="alt">Trash · මකා දැමූ</button></div><small id="sync"></small><p id="blank" hidden></p><div id="records"></div></section>
+<section><div class="line caseTools"><h2 id="count">Cases</h2><input aria-label="Search cases" type="search" id="search" placeholder="Search cases · සොයන්න"><button id="refresh" class="alt">Refresh</button><button id="add">New case · නව විමසීම</button><button id="historyBtn" hidden class="alt">History · වෙනස්කම්</button><button hidden id="trash" class="alt">Trash · මකා දැමූ විමසීම්</button></div><small id="sync"></small><p id="blank" hidden></p><div id="records"></div></section>
 <form id="edit" autocomplete="off" hidden><h2>Enquiry record · විමසීම</h2><small>Valid edits save automatically to the private Sheet. · පුරවන දත්ත Sheet එකේ ස්වයංක්‍රීයව සුරැකේ.</small><div id="contact"></div><button type="button" id="tips" class="alt" aria-pressed="false">Field help · උපදෙස්</button><div id="grid"></div>
 <div class="line"><button id="save">Save now · සුරකින්න</button><button type="button" class="alt" id="close">Close</button><button type="button" id="remove" class="danger">Move to Trash · ඉවත් කරන්න</button></div></form>
 
@@ -270,7 +322,7 @@ function show(){
  for(const a of [x.id,x.stage,x.service,x.due,x.value!==''&&x.paid!==''?(+x.value-x.paid).toFixed(2):'—'])tr.insertCell().textContent=a||'—'
  if(r.details){
  const c=tr.cells[0],name=document.createElement('b'),info=document.createElement('small')
- name.textContent=r.details.Name||r.details.Warning||x.id;info.textContent=[r.details.Phone,r.details.Received,x.id].filter(Boolean).join(' · ');c.replaceChildren(name,info)
+ name.textContent=r.details.Name||r.details.Warning||x.id;info.textContent=[r.details.Phone,r.details.Received].filter(Boolean).join(' · ')+(name.textContent===x.id?'':'\n'+x.id);c.replaceChildren(name,info)
  }
  const pill=document.createElement('span');pill.className='stage';pill.dataset.stage=x.stage;pill.textContent=x.stage;tr.cells[1].replaceChildren(pill)
  if(trash&&r.at){const when=document.createElement('small');when.textContent=(r.by?r.by+' · ':'')+new Date(r.at).toLocaleString('en-GB',{timeZone:'Asia/Colombo'});tr.cells[0].append(when)}
@@ -278,7 +330,7 @@ function show(){
  const b=document.createElement('button');b.textContent=trash?'Restore':role==='Viewer'?'View':'Open';b.onclick=()=>trash?ask(r):openCase(r);tr.insertCell().append(b)
  }
  $('count').textContent=(trash?'Trash':'Cases')+' · '+n;$('records').replaceChildren(t);$('blank').hidden=n>0;$('blank').textContent=term?'No matching cases.':trash?'Trash is empty · මකා දැමූ විමසීම් නැහැ':'No cases yet · තවම විමසීම් නැහැ'
- $('historyBtn').hidden=role!=='CEO';$('trash').hidden=role==='Viewer';$('trash').textContent=trash?'Active cases':'Trash · මකා දැමූ';$('add').hidden=role==='Viewer'||trash
+ $('historyBtn').hidden=role!=='CEO';$('trash').hidden=role==='Viewer';$('trash').textContent=trash?'Active cases':'Trash · මකා දැමූ විමසීම්';$('add').hidden=role==='Viewer'||trash
 }
 function leave(){if(busy)return false;if(dirty&&!confirm('Discard unsaved changes? සුරැකී නැති වෙනස්කම් ඉවත් කරන්නද?'))return false;clearTimeout(timer);current=null;dirty=false;$('edit').hidden=true;return true}
 function openCase(r){
@@ -325,7 +377,7 @@ async function load(silent=false){
  loading=true
  try{const r=await api({op:'list'});if(startVersion!==ver||dirty||busy)return;if(role&&role!==r.role){logout();return}if(!['Viewer','Editor'].includes(r.role)){logout();say('Use /desk for the owner account');return}const stamp=JSON.stringify([r.rows,r.team,r.workspace?.v,r.id])
  const changed=!silent||lastResponse!==stamp
- if(changed){rows=r.rows;role=r.role;myStaffId=r.id;$('access').textContent=r.id+' · '+role;$('work').hidden=$('exit').hidden=false;$('login').hidden=true;$('code').value='';document.body.classList.add('inside');show();lastResponse=stamp}$('sync').className='';$('sync').textContent='Synced · '+new Date().toLocaleTimeString()+' · '+((performance.now()-started)/1000).toFixed(1)+' s · Auto refresh 30s';if(!silent||$('msg').textContent.includes('Offline'))say('');if(current&&changed)contact(rows.find(a=>a.x.id===current.x.id));if(current&&fields.id.readOnly&&!rows.some(x=>x.x.id===current.x.id&&x.v===current.v)){current=null;$('edit').hidden=true;say('Updated on another device. Reopen case.')}}
+ if(changed){rows=r.rows;role=r.role;myStaffId=r.id;$('access').textContent=r.id+' · '+role;$('work').hidden=$('exit').hidden=false;$('login').hidden=true;$('code').value='';document.body.classList.add('inside');show();lastResponse=stamp}$('sync').className='';$('sync').textContent='Synced · '+new Date().toLocaleTimeString()+' · Refreshes every 30s';if(!silent||$('msg').textContent.includes('Offline'))say('');if(current&&changed)contact(rows.find(a=>a.x.id===current.x.id));if(current&&fields.id.readOnly&&!rows.some(x=>x.x.id===current.x.id&&x.v===current.v)){current=null;$('edit').hidden=true;say('Updated on another device. Reopen case.')}}
  catch(e){if(!$('login').hidden){auth='';say(e.message);return}if(auth){$('sync').className='off';$('sync').textContent='Offline · Showing the last successful update';say(e.message)}}finally{loading=false;$('enter').disabled=$('refresh').disabled=$('code').readOnly=false}
 }
 $('login').onsubmit=e=>{e.preventDefault();if(loading)return;auth=$('code').value.trim();trash=false;awake();say('Opening…');load()}

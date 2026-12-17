@@ -288,8 +288,8 @@
   .maison-edition :is(.comparison-scroll,.table-scroll):focus-visible {outline:2px solid currentColor;outline-offset:3px}
 }
 @media screen and (max-width:760px) {
-  /* Let portraits use more of the phone width without clipping landscape photos. */
-  .maison-edition #editions .edition-card .edition-photo {
+  /* Only unframed photos use their natural height. The arch sizes its own image. */
+  .maison-edition #editions .edition-card > .edition-photo {
     height:auto;aspect-ratio:auto 4/5;max-height:min(120vw,65vh);max-height:min(120vw,65svh);
     object-fit:contain;object-position:center;
   }

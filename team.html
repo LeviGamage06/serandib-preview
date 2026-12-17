@@ -40,7 +40,7 @@ a{color:#72502c;text-underline-offset:4px}#msg{background:#fff2d9;color:#644621;
 @media(max-width:680px){main{width:94%;margin:18px auto}body>header{gap:10px;padding:16px 4%}header h1{font-size:21px}header svg{width:103px}#access{font-size:12px}#exit{padding:7px 10px;min-height:36px}#work>nav{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}#nav button{padding:8px 3px}#nav button:last-child{grid-column:1/-1}#work .line{gap:8px}#work .line button{flex:1 1 auto}#records td{padding:5px}#work article,#work form,.tile{padding:14px}#work .line input{min-width:100%}#work .grid{gap:8px}.tile{margin-bottom:8px}#work #swform{padding:0}#financeTotals .tile strong{font-size:19px}#records td:first-child{min-width:0}#records td{overflow-wrap:anywhere}}
 @media print{body.reporting #paper,body.reporting #work>*:not(#financePanel),body.reporting header,body.reporting main>*:not(#work),body.reporting button{display:none!important}body.reporting main,body.reporting #work,body.reporting #financePanel{display:block!important;width:100%;max-width:none;margin:0}body.reporting #financePanel *{print-color-adjust:exact}body.reporting .scroll{overflow:visible}body.reporting #financePanel td,body.reporting #financePanel th{padding:4px;font-size:9px;white-space:normal;overflow-wrap:anywhere}body.reporting article{break-inside:avoid}body.reporting .pair{grid-template-columns:1fr 1fr}}
 
-</style><style media="screen">body{--ink:#103c3b;--line:#d9e2dc;--soft:#eef5f0;background:#f3f5f1;color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+</style><link rel="stylesheet" href="arrival-brand.css"><style media="screen">body{--ink:#103c3b;--line:#d9e2dc;--soft:#eef5f0;background:#f3f5f1;color:var(--ink);font:15px/1.55 system-ui,sans-serif}
 body:not(.inside){background:radial-gradient(ellipse at 80% 20%,#fffbef,transparent 60%),linear-gradient(125deg,#dce8de,#f9f6ee)}
 body:not(.inside)>header{display:none}
 body:not(.inside) main{display:grid;place-content:center;min-height:100svh;margin:auto;padding:22px 0;width:min(950px,92%);grid-template-columns:100%}
@@ -166,7 +166,7 @@ body.inside>header{gap:9px}body.inside>header>svg{display:none}
 }
 @media(max-width:390px){.vista svg{width:167px}.wordmark{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body class="team"><header><b><span style="color:#fff">Serandib Wedding Planning</span></b><div class="line"><span id="access">Staff Desk</span><button id="exit" hidden>Sign out · පිටවන්න</button></div></header>
+</style></head><body class="team"><div id="unveil" aria-hidden="true"></div><header><b><span style="color:#fff">Serandib Wedding Planning</span></b><div class="line"><span id="access">Staff Desk</span><button id="exit" hidden>Sign out · පිටවන්න</button></div></header>
 <main><p role="status" id="msg"></p>
 <form id="login" autocomplete="off"><div class="vista" aria-hidden="true"><div class="wordmark">Serandib<span>Wedding Planning</span></div>
 <svg viewBox="0 0 420 450" preserveAspectRatio="xMidYMax slice">

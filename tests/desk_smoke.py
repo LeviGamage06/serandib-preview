@@ -9,14 +9,26 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('console',lambda m:errors.append(m.text[:220]) if m.type=='error' else None)
   calls=[]
+  p.on('dialog',lambda d:d.accept())
+  if page=='desk':
+   p.add_init_script('''{
+    const rawId=new Uint8Array(32).fill(8).buffer
+    const make=()=>({rawId,getClientExtensionResults:()=>({prf:{enabled:true,results:{first:rawId}}}),response:{getPublicKey:()=>rawId,authenticatorData:rawId,signature:rawId,clientDataJSON:rawId}})
+    Object.defineProperty(navigator,'credentials',{value:{create:async()=>make(),get:async()=>make()}})
+   }''')
   def route(r):
    if r.request.resource_type=='document':
     return r.fulfill(path='_site/'+page.split('#')[0]+'.html',content_type='text/html',headers={'Content-Security-Policy':"frame-ancestors 'none'"})
    if r.request.resource_type=='stylesheet':
     return r.fulfill(path='_site/'+r.request.url.split('/')[-1],content_type='text/css')
    if r.request.method=='POST':
-    q=json.loads(r.request.post_data);calls.append(q['op'])
+    q=json.loads(r.request.post_data)
+    if 'action' in q:
+     assert 'code' not in q
+     return r.fulfill(json={'challenge':'A'*43,'part':'B'*43,'ok':True,'removed':True},headers={'Access-Control-Allow-Origin':'*'})
+    calls.append(q['op'])
     resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith('Y') else {'error':'Access denied'}
+    if q['op']=='pairDevice':resp={'grant':'1'*64}
     if q['op']=='pendingLinks':resp={'items':[{'key':'a'*64,'ref':'TEST','client':'Sample','issued':'QA'}]}
     if q['op']=='stopSigning':resp={'revoked':q['secret']=='Y'*24}
     if 'rows' in resp:
@@ -25,7 +37,7 @@ with sync_playwright() as pw:
    r.fulfill(status=200,body='',content_type='text/css')
   p.route('**/*',route)
   p.set_default_timeout(2200)
-  p.goto('https://qa.invalid/'+page)
+  p.goto('https://www.serandibweddingplanning.web.lk/'+page)
   print(page,role,errors)
   for width in [320,375,430,768,900,1280,1440]:
    p.set_viewport_size(dict(width=width,height=800))
@@ -60,6 +72,15 @@ with sync_playwright() as pw:
    p.evaluate("document.querySelector('#search').value='other';show(false)")
    assert 'DEMO1' not in p.locator('#records').text_content()
   if page=='desk':
+   p.click('#devicePair')
+   p.get_by_text('Passkey ready',exact=False).wait_for()
+   assert 'Y'*24 not in p.evaluate('JSON.stringify(localStorage)')
+   p.reload()
+   p.click('#deviceLogin')
+   p.wait_for_selector('#work',state='visible')
+   p.click('#devicePair')
+   p.get_by_text('Quick sign-in removed',exact=False).wait_for()
+   assert not p.evaluate('localStorage.getItem("serandib.device.v1")')
    p.evaluate('goTab(5)')
    p.select_option('#swdays','30')
    p.click('#pendingDesk summary')

@@ -17,6 +17,8 @@ with sync_playwright() as pw:
    if r.request.method=='POST':
     q=json.loads(r.request.post_data);calls.append(q['op'])
     resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith('Y') else {'error':'Access denied'}
+    if q['op']=='pendingLinks':resp={'items':[{'key':'a'*64,'ref':'TEST','client':'Sample','issued':'QA'}]}
+    if q['op']=='stopSigning':resp={'revoked':q['secret']=='Y'*24}
     if 'rows' in resp:
      resp['rows'] += [dict(x=dict(id='CASE'+str(i),stage='Quoted',value='100',paid='100',service='QA'),v=1,trash=False) for i in range(500)]
     return r.fulfill(json=resp,headers={'Access-Control-Allow-Origin':'*'})
@@ -57,5 +59,14 @@ with sync_playwright() as pw:
    if role=='CEO':assert '1150.00' in p.locator('#records').text_content()
    p.evaluate("document.querySelector('#search').value='other';show(false)")
    assert 'DEMO1' not in p.locator('#records').text_content()
+  if page=='desk':
+   p.evaluate('goTab(5)')
+   p.select_option('#swdays','30')
+   p.click('#pendingDesk summary')
+   p.click('#pendingRows button');p.click('#stopCancel')
+   assert 'stopSigning' not in calls
+   p.click('#pendingRows button');p.fill('#stopSecret','Y'*24);p.click('#stopYes')
+   p.get_by_text('Signing stopped',exact=False).wait_for()
+   assert p.input_value('#stopSecret')=='' and calls.count('stopSigning')==1
   assert not errors,errors
   p.close()

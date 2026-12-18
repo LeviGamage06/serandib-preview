@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     q=json.loads(r.request.post_data);calls.append(q['op'])
     resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith('Y') else {'error':'Access denied'}
     return r.fulfill(json=resp,headers={'Access-Control-Allow-Origin':'*'})
-   r.abort()
+   r.fulfill(status=200,body='',content_type='text/css')
   p.route('**/*',route)
   p.set_default_timeout(2200)
   p.goto('https://qa.invalid/'+page)
@@ -27,13 +27,13 @@ with sync_playwright() as pw:
    if page.startswith('desk'):assert p.locator('#signedLogin').is_visible()==('#' in page)
    if width>900:assert p.locator('#code').bounding_box()['y']<p.locator('.vista').bounding_box()['y']+p.locator('.vista').bounding_box()['height']
   p.fill('#code','N'*24);p.click('#reveal');assert p.locator('#code').get_attribute('type')=='text'
-  p.press('#code','Enter');p.wait_for_function("document.querySelector('#msg').textContent.includes('denied')")
+  p.press('#code','Enter');p.get_by_text('Access denied',exact=True).wait_for()
   p.fill('#code','Y'*24);p.press('#code','Enter');p.wait_for_selector('#work',state='visible')
   print(calls,errors,p.locator('#msg').text_content(),p.locator('#work').is_visible())
   assert p.locator('#work').is_visible()
   assert p.input_value('#code')==''
   if '#' in page:
-   p.wait_for_function("document.querySelector('#againSigned').href.startsWith('blob:')");print(p.locator('#signedNote').text_content());assert p.locator('#againSigned').get_attribute('href').startswith('blob:')
+   p.locator('#againSigned[href^=blob]').wait_for(state='attached');print(p.locator('#signedNote').text_content());assert p.locator('#againSigned').get_attribute('href').startswith('blob:')
   else:
    p.evaluate("document.querySelector('#search').value='0771234';show(false)")
    assert 'DEMO1' in p.locator('#records').text_content()

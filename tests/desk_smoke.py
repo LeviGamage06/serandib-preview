@@ -12,9 +12,13 @@ with sync_playwright() as pw:
   def route(r):
    if r.request.resource_type=='document':
     return r.fulfill(path='_site/'+page.split('#')[0]+'.html',content_type='text/html',headers={'Content-Security-Policy':"frame-ancestors 'none'"})
+   if r.request.resource_type=='stylesheet':
+    return r.fulfill(path='_site/'+r.request.url.split('/')[-1],content_type='text/css')
    if r.request.method=='POST':
     q=json.loads(r.request.post_data);calls.append(q['op'])
     resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith('Y') else {'error':'Access denied'}
+    if 'rows' in resp:
+     resp['rows'] += [dict(x=dict(id='CASE'+str(i),stage='Quoted',value='100',paid='100',service='QA'),v=1,trash=False) for i in range(500)]
     return r.fulfill(json=resp,headers={'Access-Control-Allow-Origin':'*'})
    r.fulfill(status=200,body='',content_type='text/css')
   p.route('**/*',route)
@@ -35,7 +39,20 @@ with sync_playwright() as pw:
   if '#' in page:
    p.locator('#againSigned[href^=blob]').wait_for(state='attached');print(p.locator('#signedNote').text_content());assert p.locator('#againSigned').get_attribute('href').startswith('blob:')
   else:
-   p.evaluate("document.querySelector('#search').value='0771234';show(false)")
+   assert p.locator('#records tr').count()==61
+   p.locator('#moreCases').click()
+   assert p.locator('#records tr').count()==121
+   p.select_option('#caseFilter','due')
+   assert p.locator('#records tr').count()==2
+   p.select_option('#caseFilter','paid')
+   assert 'DEMO1' not in p.locator('#records').text_content()
+   p.select_option('#caseFilter','stage:New')
+   assert p.locator('#records tr').count()==2
+   p.select_option('#caseFilter','')
+   p.fill('#search','CASE499')
+   p.get_by_text('CASE499',exact=True).first.wait_for()
+   p.fill('#search','0771234')
+   p.get_by_text('Test A',exact=True).first.wait_for()
    assert 'DEMO1' in p.locator('#records').text_content()
    if role=='CEO':assert '1150.00' in p.locator('#records').text_content()
    p.evaluate("document.querySelector('#search').value='other';show(false)")

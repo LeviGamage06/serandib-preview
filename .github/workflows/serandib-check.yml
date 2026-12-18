@@ -16,3 +16,32 @@ jobs:
       - run: python scripts/build.py --base-url https://www.serandibweddingplanning.web.lk/
       - run: python tests/desk_smoke.py
       - run: node --test tests/*.test.cjs
+      - name: Verify deployed pages without signing in
+        run: |
+          python - <<'PY'
+          from urllib.request import urlopen
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          base='https://www.serandibweddingplanning.web.lk/'
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+            for route in ('desk','team','agreement',''):
+              res=urlopen(base+route,timeout=25)
+              print(route,res.status,res.headers.get('Cache-Control'),res.headers.get('X-Frame-Options'))
+              if route:
+                assert 'no-store' in res.headers.get('Cache-Control','')
+                assert res.headers.get('X-Frame-Options')=='DENY'
+              if route in ('desk','team'):
+                page=browser.new_page()
+                page.goto(base+route)
+                page.get_by_role('button',name='Show code').click(timeout=3000)
+                page.get_by_role('button',name='Hide code').click(timeout=3000)
+                if route=='desk':
+                  assert not page.locator('#signedLogin').is_visible()
+                  page.goto(base+route+'#signed-demo')
+                  page.locator('.welcome #signedLogin').wait_for(timeout=3000)
+                for width in [320,390,768,1024,1440]:
+                  page.set_viewport_size({'width':width,'height':800})
+                  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.close()
+          PY

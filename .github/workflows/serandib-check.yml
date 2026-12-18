@@ -1,0 +1,18 @@
+name: Private page regression checks
+on:
+  push:
+    branches: [serandib-qa-dec19]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.55.0
+      - run: python scripts/build.py --base-url https://www.serandibweddingplanning.web.lk/
+      - run: python tests/desk_smoke.py
+      - run: node --test tests/*.test.cjs

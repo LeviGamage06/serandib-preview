@@ -27,6 +27,11 @@ function exercise(){
     el('login').hidden=true;el('work').hidden=false;document.body.classList.add('inside')
     el('nav').querySelectorAll('button')[1].click()
     check(form.offsetWidth>0,'pricing tab')
+    const standard='Full payment is required before we begin work. Please confirm any changes in writing.'
+    check(field('terms').value===standard,'full payment before work')
+    enter('terms','Custom terms')
+    form.reset()
+    check(field('terms').value===standard,'restore full payment on reset')
     let file,clicked=0,printed=0
     const create = URL.createObjectURL.bind(URL)
     URL.createObjectURL = f=>{file=f;return create(f)}
@@ -34,7 +39,7 @@ function exercise(){
     window.print=()=>{printed++}
     const painted=[],paint=CanvasRenderingContext2D.prototype.fillText
     CanvasRenderingContext2D.prototype.fillText=function(...args){painted.push(args[0]);return paint.apply(this,args)}
-    for(const [k,v] of Object.entries({id:'SAMPLE-01',valid:'2027-12-31',i:76000,b:300000,d:10,p:175562,g:2000,scope:'Wedding services',terms:'346000'}))enter(k,v)
+    for(const [k,v] of Object.entries({id:'SAMPLE-01',valid:'2027-12-31',i:76000,b:300000,d:10,p:175562,g:2000,scope:'Wedding services',terms:standard}))enter(k,v)
     submit();invalid('o')
     el('zeroCosts').click()
     check(field('p').value==='175562'&&field('o').value==='0','explicit blank costs')
@@ -46,6 +51,7 @@ function exercise(){
     enter('o',12436);enter('d',10);submit()
     check(file?.type==='application/pdf'&&file.size>30000&&clicked===1,'download '+el('quoteNotice').textContent)
     check(el('quoteFile').download==='Serandib-Quote-SAMPLE-01.pdf'&&el('openQuote').href.startsWith('blob:'),'mobile links')
+    check(painted.join(' ').includes(standard),'full payment visible in quotation')
     check(painted.includes('LKR  346,000.00')&&!/175,562|12,436|Contribution|Partner cost|2,000\.00/.test(painted.join(' ')),'client totals')
     check(document.documentElement.scrollWidth<=innerWidth+1,'page overflow at '+innerWidth)
     for(const b of form.querySelectorAll('button,a,textarea'))if(b.offsetWidth)check(b.getBoundingClientRect().right<=innerWidth+1,'control overflow '+b.id)

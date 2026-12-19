@@ -221,7 +221,45 @@ body.inside #exit,#work button{min-height:44px;white-space:normal;line-height:1.
 </style><style>
 #login .welcome{overflow-wrap:anywhere}
 .caseOptions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
-#caseFilter{width:auto;max-width:100%;margin:0;min-height:44px;font-size:16px}
+#work #caseFilter{width:min(100%,350px);margin:0;min-height:46px;font-size:16px}
+.caseOptions #sync{margin:0;min-height:40px;align-content:center}
+#work .caseOptions{margin:14px 0}
+#work #records td:nth-child(5){font-variant-numeric:tabular-nums}
+#work #records td:last-child button{padding-inline:8px}
+#work #records .stage{max-width:100%;font-size:13px}
+#work #records td small{white-space:pre-line}
+#work #edit em{line-height:1.6}
+#work :is(input,select,textarea):not([type=checkbox],[type=range]),dialog input:not([type=checkbox]){font-size:16px}
+dialog{max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+dialog button{min-height:44px;white-space:normal}
+@media screen and (min-width:961px){
+ #records :is(td,th):is(:nth-child(2),:nth-child(4),:nth-child(5),:last-child){overflow-wrap:normal;word-break:normal}
+ #records td:last-child{min-width:102px}
+ #records td:nth-child(4){min-width:112px}
+ #records :is(td,th):nth-child(5){text-align:right;white-space:nowrap}
+ #records td:nth-child(2) .stage{white-space:nowrap}
+ #records td:first-child{min-width:158px}
+ #records td:nth-child(3){min-width:116px}
+ #records td,#records th{padding-inline:8px}
+}
+@media screen and (max-width:960px){
+ #work #caseFilter,.caseOptions #sync{width:100%}
+ #work #records tr:not(:first-child){gap:10px}
+ #work #records td:nth-child(5){text-align:right}
+ #work #records td:nth-child(4),#work #records td:nth-child(5){padding-top:8px;border-top:1px solid #e2eae4}
+ #work .caseTools button,#work #edit .line button{text-wrap:balance}
+}
+@media(max-width:540px){
+ #work #sync{font-size:13px;padding:7px 9px}
+ #work .caseTools button{padding-inline:5px}
+ #work #records tr:not(:first-child){padding:12px}
+ #work #records td:nth-child(5){font-size:14px}
+ #work #caseFilter{padding-inline:8px}
+ #work #edit #contact{padding:14px}
+}
+@media(max-width:365px){
+ #work #records td:is(:nth-child(4),:nth-child(5)){grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+}
 #moreCases{display:block;margin:16px auto}
 @media print{.caseOptions,#moreCases{display:none!important}}
 #login .welcome label{font-size:15px}
@@ -230,9 +268,38 @@ body.inside #exit,#work button{min-height:44px;white-space:normal;line-height:1.
 #login a{display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:12px}
 #login button:focus-visible,#login a:focus-visible{outline:3px solid #247265;outline-offset:3px}
 #login #enter{white-space:normal;line-height:1.55}
+#login #reveal{margin:0}
+#login #reveal:hover{color:#103e39;background:#e7f0eb;transform:none}
+#login label,#login small,#work label{line-height:1.65}
 #idleNotice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:1000;background:#103e38;color:white;border-radius:12px;padding:12px 16px;width:min(94vw,500px);box-shadow:0 4px 20px #0002}
 #idleNotice button{background:white;color:#103e38;margin:6px}
-@media(max-width:760px){#login{grid-template-columns:100%}#login .vista{min-height:118px;max-height:150px}#login .welcome{padding:24px 20px}#login h1{margin:6px 0 16px;font-size:34px}}
+@media(max-width:760px){
+ body:not(.inside) main{width:min(94%,580px);padding:12px 0}
+ #login{grid-template-columns:100%;border-radius:20px}
+ #login .vista{min-height:clamp(86px,23vw,116px);align-items:center;justify-content:flex-start}
+ #login .wordmark{margin:0 0 0 6%;font-size:clamp(27px,7vw,36px)}
+ #login .wordmark span{font-size:7px;letter-spacing:.24em}
+ #login .vista svg{width:min(51%,210px);left:auto;right:-3%;bottom:auto;top:50%;transform:translateY(-45%)}
+ #login .welcome{padding:clamp(16px,5vw,26px)}
+ #login .kicker{letter-spacing:.13em;gap:9px}
+ #login h1{margin:5px 0 14px;font-size:clamp(31px,8vw,38px)}
+ #login small{line-height:1.58;margin:8px 0 14px}
+ #login #enter{padding:10px;gap:8px;text-wrap:balance}
+ #login .welcome>p:has(#enter){margin:0}
+ #login a{margin-top:8px}
+ #login .entry{margin-top:6px}
+}
+@media(max-width:370px){
+ #login #enter:not(:disabled):after{display:none}
+ #login button:not(#reveal){padding-inline:8px}
+}
+@media(min-width:761px) and (max-height:780px){
+ body:not(.inside) main{padding:12px 0}
+ #login .welcome{padding-block:24px}
+ #login h1{margin-bottom:18px}
+ #login small{margin-bottom:14px}
+ #login a{margin-top:6px}
+}
 @media(max-height:530px) and (max-width:760px){#login .vista{display:none}}
 @media print{#idleNotice{display:none}}
 </style></head><body class="team"><div id="unveil" aria-hidden="true"></div><header><b><span style="color:#fff">Serandib Wedding Planning</span></b><div class="line"><span id="access">Staff Desk</span><button id="exit" hidden>Sign out · පිටවන්න</button></div></header>

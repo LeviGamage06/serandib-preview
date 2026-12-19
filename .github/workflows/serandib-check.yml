@@ -15,4 +15,11 @@ jobs:
       - run: python -m pip install playwright==1.55.0
       - run: python scripts/build.py --base-url https://www.serandibweddingplanning.web.lk/
       - run: python tests/desk_smoke.py
+      - run: python tests/desk_layout.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-layout
+          path: pics/
+          retention-days: 1
       - run: node --test tests/*.test.cjs

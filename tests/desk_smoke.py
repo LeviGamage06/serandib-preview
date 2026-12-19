@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>window.builtin
     Object.defineProperty(navigator,'credentials',{value:{
      create:async({publicKey:k})=>{window.selection=k.authenticatorSelection;return make()},
-     get:async({publicKey:k})=>{if(window.cancelApproval)throw new DOMException('Cancelled','NotAllowedError');window.selectionGet=k.allowCredentials[0];return make()}
+     get:async({publicKey:k})=>{if(window.cancelApproval)throw new DOMException('Cancelled','NotAllowedError');window.selectionGet=k.allowCredentials[0];window.userVerify=k.userVerification;return make()}
     }})
    }''')
   def route(r):
@@ -30,9 +30,13 @@ with sync_playwright() as pw:
     q=json.loads(r.request.post_data)
     if 'action' in q:
      assert 'code' not in q
+     if q['action']=='assert':return r.fulfill(json={'ticket':'t'*43},headers={'Access-Control-Allow-Origin':'*'})
      return r.fulfill(json={'challenge':'A'*43,'part':'B'*43,'ok':True,'removed':True},headers={'Access-Control-Allow-Origin':'*'})
     calls.append(q['op'])
-    resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith('Y') else {'error':'Access denied'}
+    if q['op']=='travel':
+     assert q['ticket']=='t'*43 and 'code' not in q
+     return r.fulfill(json={'token':'TR-'+'d'*64},headers={'Access-Control-Allow-Origin':'*'})
+    resp={'role':role,'id':role,'rows':[{'x':{'id':'DEMO1','stage':'New','service':'QA','value':'1250','paid':'100','due':''},'details':{'Phone':'077 123 4567','Name':'Test A'},'trash':False,'v':1}]} if q['code'].startswith(('Y','TR-')) else {'error':'Access denied'}
     if q['op']=='pairDevice':resp={'grant':'1'*64}
     if q['op']=='pendingLinks':resp={'items':[{'key':'a'*64,'ref':'TEST','client':'Sample','issued':'QA'}]}
     if q['op']=='stopSigning':resp={'revoked':q['secret']=='Y'*24}
@@ -49,6 +53,29 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    if page.startswith('desk'):assert p.locator('#signedLogin').is_visible()==('#' in page)
    if width>900:assert p.locator('#code').bounding_box()['y']<p.locator('.vista').bounding_box()['y']+p.locator('.vista').bounding_box()['height']
+  if page=='desk':
+   assert p.locator('#travelLogin').is_visible() and not p.locator('#deviceLogin').is_visible()
+   p.evaluate('window.cancelApproval=true')
+   p.click('#travelLogin')
+   p.get_by_text('No passkey selected',exact=False).wait_for()
+   assert not calls
+   p.evaluate('window.cancelApproval=false')
+   p.click('#travelLogin')
+   p.wait_for_selector('#work',state='visible')
+   assert p.evaluate('window.selectionGet===undefined && window.userVerify==="required"')
+   assert p.evaluate('localStorage.length===0')
+   assert calls==['travel','list']
+   p.click('#openSecurity')
+   p.check('#permitChanges')
+   p.click('#devicePair')
+   p.wait_for_selector('#stepUp')
+   p.click('#verifyCancel')
+   p.get_by_text('Confirmation cancelled.',exact=True).wait_for()
+   assert not p.evaluate('localStorage.length')
+   p.click('#closeSecurity')
+   p.click('#exit')
+   p.wait_for_selector('#travelLogin')
+   assert 'signOut' in calls
   p.fill('#code','N'*24);p.click('#reveal');assert p.locator('#code').get_attribute('type')=='text'
   p.press('#code','Enter');p.get_by_text('Access denied',exact=True).wait_for()
   p.fill('#code','Y'*24);p.press('#code','Enter');p.wait_for_selector('#work',state='visible')

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>window.builtin
     Object.defineProperty(navigator,'credentials',{value:{
      create:async({publicKey:k})=>{window.selection=k.authenticatorSelection;return make()},
-     get:async({publicKey:k})=>{window.selectionGet=k.allowCredentials[0];return make()}
+     get:async({publicKey:k})=>{if(window.cancelApproval)throw new DOMException('Cancelled','NotAllowedError');window.selectionGet=k.allowCredentials[0];return make()}
     }})
    }''')
   def route(r):
@@ -77,14 +77,36 @@ with sync_playwright() as pw:
    p.evaluate("document.querySelector('#search').value='other';show(false)")
    assert 'DEMO1' not in p.locator('#records').text_content()
   if page=='desk':
+   assert not p.locator('.caseOptions #devicePair,.caseOptions #localPair').count()
+   assert not p.locator('#securitySettings').is_visible()
+   assert not p.locator('#devicePair').is_visible()
+   operations=len(calls)
+   for width in [320,390,768,1440]:
+    p.set_viewport_size(dict(width=width,height=800))
+    p.click('#openSecurity')
+    assert p.locator('#securitySettings').is_visible()
+    assert p.locator('#devicePair').is_disabled() and p.locator('#localPair').is_disabled()
+    assert p.locator('#securitySettings').evaluate('(el)=>el.scrollWidth<=el.clientWidth')
+    p.check('#permitChanges')
+    assert p.locator('#devicePair').is_enabled()
+    p.keyboard.press('Escape')
+    assert not p.locator('#securitySettings').is_visible()
+   assert len(calls)==operations
+   p.click('#openSecurity')
+   assert not p.is_checked('#permitChanges')
+   p.check('#permitChanges')
    p.click('#devicePair')
    p.get_by_text('Passkey ready',exact=False).wait_for()
    assert 'Y'*24 not in p.evaluate('JSON.stringify(localStorage)')
+   assert not p.is_checked('#permitChanges')
+   assert p.locator('#devicePair').is_disabled()
    p.evaluate("window.builtin=false")
+   p.check('#permitChanges')
    p.click('#localPair')
    p.get_by_text('No built-in authenticator',exact=False).wait_for()
    assert not p.evaluate('localStorage.getItem("serandib.platform.v1")')
    p.evaluate("window.builtin=true")
+   p.check('#permitChanges')
    p.click('#localPair')
    p.get_by_text('Passkey ready',exact=False).wait_for()
    assert p.evaluate('window.selection.authenticatorAttachment')=='platform'
@@ -95,6 +117,15 @@ with sync_playwright() as pw:
    p.click('#localLogin')
    p.wait_for_selector('#work',state='visible')
    assert p.evaluate('window.selectionGet.transports')==['internal']
+   p.click('#openSecurity')
+   p.check('#permitChanges')
+   p.evaluate("window.cancelApproval=true")
+   p.click('#localPair')
+   p.get_by_text('Cancelled. Your passkey is unchanged.',exact=True).wait_for()
+   assert p.evaluate('!!localStorage.getItem("serandib.platform.v1")')
+   assert p.locator('#localPair').is_disabled()
+   p.evaluate("window.cancelApproval=false")
+   p.check('#permitChanges')
    p.click('#localPair')
    p.get_by_text('Quick sign-in removed',exact=False).wait_for()
    assert not p.evaluate('localStorage.getItem("serandib.platform.v1")')
@@ -102,9 +133,13 @@ with sync_playwright() as pw:
    assert not p.locator('#localLogin').is_visible()
    p.click('#deviceLogin')
    p.wait_for_selector('#work',state='visible')
+   p.click('#openSecurity')
+   p.check('#permitChanges')
    p.click('#devicePair')
    p.get_by_text('Quick sign-in removed',exact=False).wait_for()
    assert not p.evaluate('localStorage.getItem("serandib.device.v1")')
+   p.click('#closeSecurity')
+   assert not p.locator('#securitySettings').is_visible()
    p.evaluate('goTab(5)')
    p.select_option('#swdays','30')
    p.click('#pendingDesk summary')

@@ -14,7 +14,12 @@ with sync_playwright() as pw:
    p.add_init_script('''{
     const rawId=new Uint8Array(32).fill(8).buffer
     const make=()=>({rawId,getClientExtensionResults:()=>({prf:{enabled:true,results:{first:rawId}}}),response:{getPublicKey:()=>rawId,authenticatorData:rawId,signature:rawId,clientDataJSON:rawId}})
-    Object.defineProperty(navigator,'credentials',{value:{create:async()=>make(),get:async()=>make()}})
+    window.builtin=true
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>window.builtin
+    Object.defineProperty(navigator,'credentials',{value:{
+     create:async({publicKey:k})=>{window.selection=k.authenticatorSelection;return make()},
+     get:async({publicKey:k})=>{window.selectionGet=k.allowCredentials[0];return make()}
+    }})
    }''')
   def route(r):
    if r.request.resource_type=='document':
@@ -75,7 +80,26 @@ with sync_playwright() as pw:
    p.click('#devicePair')
    p.get_by_text('Passkey ready',exact=False).wait_for()
    assert 'Y'*24 not in p.evaluate('JSON.stringify(localStorage)')
+   p.evaluate("window.builtin=false")
+   p.click('#localPair')
+   p.get_by_text('No built-in authenticator',exact=False).wait_for()
+   assert not p.evaluate('localStorage.getItem("serandib.platform.v1")')
+   p.evaluate("window.builtin=true")
+   p.click('#localPair')
+   p.get_by_text('Passkey ready',exact=False).wait_for()
+   assert p.evaluate('window.selection.authenticatorAttachment')=='platform'
+   assert p.evaluate('window.selection.userVerification')=='required'
+   assert 'Y'*24 not in p.evaluate('JSON.stringify(localStorage)')
    p.reload()
+   assert p.locator('#deviceLogin').is_visible() and p.locator('#localLogin').is_visible()
+   p.click('#localLogin')
+   p.wait_for_selector('#work',state='visible')
+   assert p.evaluate('window.selectionGet.transports')==['internal']
+   p.click('#localPair')
+   p.get_by_text('Quick sign-in removed',exact=False).wait_for()
+   assert not p.evaluate('localStorage.getItem("serandib.platform.v1")')
+   p.reload()
+   assert not p.locator('#localLogin').is_visible()
    p.click('#deviceLogin')
    p.wait_for_selector('#work',state='visible')
    p.click('#devicePair')

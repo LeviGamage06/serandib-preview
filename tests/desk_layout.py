@@ -75,9 +75,11 @@ with sync_playwright() as pw:
    p.locator('#swurl').wait_for()
    inspect('agreement')
    p.click('#swgo')
-   p.locator('#swerror').get_by_text('Paste the full personal link',exact=False).wait_for()
+   p.locator('#swerror').wait_for()
+   assert 'Paste the full personal link' in p.inner_text('#swerror')
    inspect('link-help')
-   p.goto('https://www.serandibweddingplanning.web.lk/agreement#'+'A'*128)
+   p.fill('#swurl','https://www.serandibweddingplanning.web.lk/agreement#'+'A'*128)
+   p.click('#swgo')
    p.locator('#swcode').wait_for()
    inspect('code-entry')
    assert not errors and not calls

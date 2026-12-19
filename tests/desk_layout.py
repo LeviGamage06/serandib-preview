@@ -29,7 +29,8 @@ with sync_playwright() as pw:
    r.fulfill(status=200,body='',content_type='text/css')
   p.route('**/*',route)
   p.set_default_timeout(10000)
-  p.goto('https://www.serandibweddingplanning.web.lk/'+page)
+  p.goto('https://www.serandibweddingplanning.web.lk/'+page,timeout=25000)
+  p.evaluate('document.fonts.ready.then(()=>true)')
   print(engine,page,role,errors,flush=True)
   def inspect(name):
    global sizes
@@ -73,6 +74,12 @@ with sync_playwright() as pw:
   if page=='agreement':
    p.locator('#swurl').wait_for()
    inspect('agreement')
+   p.click('#swgo')
+   p.locator('#swerror').get_by_text('Paste the full personal link',exact=False).wait_for()
+   inspect('link-help')
+   p.goto('https://www.serandibweddingplanning.web.lk/agreement#'+'A'*128)
+   p.locator('#swcode').wait_for()
+   inspect('code-entry')
    assert not errors and not calls
    p.close();continue
   inspect('signed-entry' if '#' in page else 'login')
@@ -90,6 +97,10 @@ with sync_playwright() as pw:
    p.locator('#nav button').nth(5).click()
    p.select_option('#swmode','receipt')
    inspect('receipt')
+   p.locator('#nav button').first.click()
+   p.set_viewport_size(dict(width=320,height=568))
+   p.locator('#nav button').nth(1).click()
+   assert p.locator('#quote').bounding_box()['y']<300
    p.locator('#nav button').first.click()
   p.fill('#search','no-such-qa-case')
   p.locator('#blank').wait_for()

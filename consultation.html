@@ -248,7 +248,8 @@
                 type="tel"
                 name="phone"
                 required
-                pattern=".*\S.*"
+                pattern="\s*\+?(?=.*[1-9])(?![\s\(\).\x2D]*9[\s\(\).\x2D]*4(?:[\s\(\).\x2D]*0){9}[\s\(\).\x2D]*$)(?:[\s\(\).\x2D]*[0-9]){7,15}[\s\(\).\x2D]*"
+                title="Enter a phone number with 7 to 15 digits. You can include a leading + and spaces."
                 autocomplete="tel"
                 maxlength="40"
                 placeholder="+94 …"

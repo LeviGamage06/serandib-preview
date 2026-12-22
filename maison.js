@@ -469,7 +469,8 @@
     const [name, phone, original] = controls.map(c => c.value.trim());
     const digits = phone.replace(/[\s()-]/g,'');
     if (!controls[step].value.trim() || (step === 1 &&
-        !/^(?:0\d{9}|94\d{9}|\+[1-9]\d{7,14})$/.test(digits))) {
+        (!/^(?:0\d{9}|94\d{9}|\+[1-9]\d{7,14})$/.test(digits) ||
+         /^(?:0|\+?94)0{9}$/.test(digits)))) {
       error.textContent = ['Enter your name.','Use a 10-digit local number or include + and your country code.','Enter your message.'][step];
       controls[step].focus();
       return;

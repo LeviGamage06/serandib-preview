@@ -58,3 +58,36 @@ test('source, custom hosts and Pages share one canonical per sitemap page', () =
     check(path.join(tmp, '_site'), base === preview ? preview : production);
   }
 }));
+
+test('the published homepage connects the same studio to its contacts and social profiles', () => fixture(tmp => {
+  const origin = 'https://www.serandibweddingplanning.web.lk/';
+  const result = build(tmp, ['--base-url', origin]);
+  assert.equal(result.status, 0, result.stderr);
+  const html = fs.readFileSync(path.join(tmp, '_site/index.html'), 'utf8');
+  const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const studios = data.filter(item => item['@type'] === 'Organization');
+  assert.equal(studios.length, 1);
+  const org = studios[0];
+  assert.equal(org.url, origin);
+  assert.equal(org.name, 'Serandib Wedding Planning');
+  assert.equal(org.telephone, '+94707675485');
+  assert.equal(org.email, 'serandib.enquiries@gmail.com');
+  assert.equal(org.location.name, 'Rambukkana, Sri Lanka');
+  assert.equal(org['@id'], origin + '#organization');
+  const site = data.flatMap(item => item['@graph'] || []).find(item => item['@type'] === 'WebSite');
+  assert.equal(site.publisher['@id'], org['@id']);
+  assert.deepEqual(new Set(org.sameAs), new Set([
+    'https://www.facebook.com/SerandibWeddingPlanning/',
+    'https://www.instagram.com/serandibweddingplanning/'
+  ]));
+  const contacts = html.match(/<details id="official-profiles">([\s\S]*?)<\/details>/)[1];
+  for (const target of [...org.sameAs, 'tel:' + org.telephone, 'mailto:' + org.email]) {
+    assert.ok(contacts.includes('href="' + target + '"'), target);
+  }
+  assert.ok(org.logo.startsWith(origin + 'assets/brand/'));
+  const svg = fs.readFileSync(path.join(tmp, '_site', org.logo.slice(origin.length)), 'utf8');
+  for (const dim of ['width', 'height']) {
+    const match = svg.match(new RegExp('<svg[^>]* ' + dim + '="([0-9]+)"'));
+    assert.ok(match && Number(match[1]) >= 112, dim);
+  }
+}));

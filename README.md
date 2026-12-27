@@ -20,6 +20,6 @@ Open http://localhost:3000/. Use the supplied server for MP4/MP3 byte ranges.
 
 The existing GitHub Pages workflow validates the source, builds the project for the configured Pages URL, and deploys `_site`. The public site is https://levigamage06.github.io/serandib-preview/.
 
-The Digital Invitations page links directly to three published demos. The image previews are served locally. See [the invitation collection](PACKAGE-TOURS.md) for preview assets and the optional review host.
+Three interactive [invitation demos](PACKAGE-TOURS.md) run within the Digital Invitations page. The viewer and artwork ship with the static site.
 
 Consultation submits through FormSubmit. See [Email activation](EMAIL-ACTIVATION.md) for mailbox-side verification. The email and WhatsApp draft options give couples a direct way to contact Serandib.

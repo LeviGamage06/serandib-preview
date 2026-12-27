@@ -95,7 +95,9 @@
     </script>
     <link rel="stylesheet" href="editions.css?v=prices1">
     <link rel="stylesheet" href="project-reel.css?v=6">
-    <link rel="stylesheet" href="invitation-collection.css">
+    <link rel="stylesheet" href="invitation-collection.css?v=local-1">
+    <link rel="preload" as="style" id="viewer-style" href="invitation-viewer.css?v=local-1">
+    <script defer src="invitation-viewer.js?v=local-1"></script>
     <script defer src="editions.js?v=collection-1"></script>
     <script defer src="project-reel.js?v=6"></script>
     <style>
@@ -142,12 +144,11 @@
             <svg width="48" height="29" viewBox="0 0 58 34"><g stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"><path d="M3 29Q30 27 48 8M34 19Q33 12 40 5Q42 13 34 19ZM42 13Q44 6 55 4Q50 12 42 13ZM24 24Q16 21 18 12Q24 16 24 24ZM29 22Q39 18 47 24Q38 27 29 22ZM14 28 9 20M33 19 31 10M16 27Q24 25 31 31Q22 33 16 27Z"/><circle cx="8" cy="18" r="1.5"/><circle cx="31" cy="8" r="1.5"/></g></svg>
           </div>
           <h1 id="collection-heading">Digital wedding <em>invitations</em></h1>
-          <p class="demo-availability">Open an invitation to see it as your guests will.</p>
+          <p class="collection-intro-copy">Open an invitation to see it as your guests will.</p>
         </div>
         <div id="collection" class="invitation-tiers" role="group" aria-label="Digital invitation packages">
           <article class="invitation-tier" id="essential-preview" aria-labelledby="essential-title">
-            <a class="design-preview" href="https://invitation-collection.floralbugle1024.chatgpt.site/#essential"
-               target="_blank" rel="noopener noreferrer" aria-label="Open the Essential demo for Nila &amp; Milan in a new tab">
+            <a class="design-preview" href="#essential-demo" aria-label="Open the Essential demo for Nila &amp; Milan">
               <span class="design-name" aria-hidden="true" translate="no">Nila &amp; Milan</span>
               <img class="leaf-left" src="assets/collection/essential-0.webp" alt="" width="360" height="640" decoding="async">
               <img class="leaf-cover" src="assets/collection/essential-1.webp" alt="Nila &amp; Milan" width="360" height="640">
@@ -158,8 +159,7 @@
             <p class="design-description">Tap the wax seal to open a garden invitation with photos, a schedule and WhatsApp RSVP.</p>
             <p class="tier-price">LKR 19,900 – 25,900</p>
             <div class="design-actions">
-              <a class="design-link" href="https://invitation-collection.floralbugle1024.chatgpt.site/#essential"
-                 target="_blank" rel="noopener noreferrer" aria-label="Open the Essential demo for Nila &amp; Milan in a new tab">View design</a>
+              <a class="design-link" href="#essential-demo" aria-label="Open the Essential demo for Nila &amp; Milan">View design</a>
               <a class="design-enquire" href="consultation.html?service=Essential%20digital%20invitation"
                  aria-label="Enquire about Essential">Enquire</a>
             </div>
@@ -179,8 +179,7 @@
             </details>
           </article>
           <article class="invitation-tier" id="signature-preview" aria-labelledby="signature-title">
-            <a class="design-preview" href="https://invitation-collection.floralbugle1024.chatgpt.site/#signature"
-               target="_blank" rel="noopener noreferrer" aria-label="Open the Signature demo for Anuki &amp; Thevin in a new tab">
+            <a class="design-preview" href="#signature-demo" aria-label="Open the Signature demo for Anuki &amp; Thevin">
               <span class="design-name" aria-hidden="true" translate="no">Anuki &amp; Thevin</span>
               <img class="leaf-left" src="assets/collection/signature-0.webp" alt="" width="360" height="640" decoding="async">
               <img class="leaf-cover" src="assets/collection/signature-1.webp" alt="Anuki &amp; Thevin" width="360" height="640">
@@ -191,8 +190,7 @@
             <p class="design-description">Explore the morning Poruwa ceremony and evening reception in two distinct colour palettes.</p>
             <p class="tier-price">LKR 25,900 – 39,900</p>
             <div class="design-actions">
-              <a class="design-link" href="https://invitation-collection.floralbugle1024.chatgpt.site/#signature"
-                 target="_blank" rel="noopener noreferrer" aria-label="Open the Signature demo for Anuki &amp; Thevin in a new tab">View design</a>
+              <a class="design-link" href="#signature-demo" aria-label="Open the Signature demo for Anuki &amp; Thevin">View design</a>
               <a class="design-enquire" href="consultation.html?service=Signature%20digital%20invitation"
                  aria-label="Enquire about Signature">Enquire</a>
             </div>
@@ -215,8 +213,7 @@
             </details>
           </article>
           <article class="invitation-tier" id="luxury-preview" aria-labelledby="luxury-title">
-            <a class="design-preview" href="https://invitation-collection.floralbugle1024.chatgpt.site/#luxury"
-               target="_blank" rel="noopener noreferrer" aria-label="Open the Luxury demo for Mira &amp; Kavi in a new tab">
+            <a class="design-preview" href="#luxury-demo" aria-label="Open the Luxury demo for Mira &amp; Kavi">
               <span class="design-name" aria-hidden="true" translate="no">Mira &amp; Kavi</span>
               <img class="leaf-left" src="assets/collection/luxury-0.webp" alt="" width="360" height="640" decoding="async">
               <img class="leaf-cover" src="assets/collection/luxury-1.webp" alt="Mira &amp; Kavi" width="360" height="640">
@@ -227,8 +224,7 @@
             <p class="design-description">Join Mira and Kavi in Kandy for a wedding weekend, from the first oil lamp to the last dance.</p>
             <p class="tier-price">LKR 39,900 – 72,900</p>
             <div class="design-actions">
-              <a class="design-link" href="https://invitation-collection.floralbugle1024.chatgpt.site/#luxury"
-                 target="_blank" rel="noopener noreferrer" aria-label="Open the Luxury demo for Mira &amp; Kavi in a new tab">View design</a>
+              <a class="design-link" href="#luxury-demo" aria-label="Open the Luxury demo for Mira &amp; Kavi">View design</a>
               <a class="design-enquire" href="consultation.html?service=Luxury%20digital%20invitation"
                  aria-label="Enquire about Luxury">Enquire</a>
             </div>
@@ -264,7 +260,7 @@
             </div>
           </article>
         </div>
-        <p class="collection-note">The names and wedding details in these samples are fictional.</p>
+        <p class="collection-note"><a href="#closer-look">A closer look.</a> &nbsp;↓</p>
       </section>
       <section
         class="package-comparison content-width" id="packages"
@@ -378,6 +374,63 @@
           confirmed in your proposal. Custom starts from LKR 10,900 and is
           quoted separately.
         </p>
+      </section>
+      <section class="invitation-evidence" id="closer-look" aria-labelledby="sample-title">
+        <h2 id="sample-title">A closer look.</h2>
+        <p>Actual demonstration screens. All couples and wedding details in these invitation samples are fictional.</p>
+        <div class="sample-grid">
+          <article class="invitation-screen" id="essential-demo" aria-labelledby="essential-sample">
+            <h3 id="essential-sample">Essential / The invitation</h3>
+            <div class="sample-device">
+              <a href="#essential-demo" class="sample-open" aria-label="View Essential invitation">
+                <img src="assets/collection/essential-1.webp" alt="Nila &amp; Milan · Cover" width="360" height="640" loading="lazy">
+                <img src="assets/collection/essential-0.webp" alt="Nila &amp; Milan · Invitation" width="360" height="640" loading="lazy" hidden>
+                <img src="assets/collection/essential-2.webp" alt="Nila &amp; Milan · Photographs" width="360" height="640" loading="lazy" hidden>
+              </a>
+              <div class="sample-control" hidden>
+                <button type="button" data-step="-1" aria-label="Previous screen">←</button>
+                <span aria-live="polite" translate="no">01 / 03</span>
+                <button type="button" data-step="1" aria-label="Next screen">→</button>
+              </div>
+            </div>
+            <a class="sample-launch" href="#essential-demo">View design</a>
+            <a class="text-link" href="consultation.html?service=Essential%20digital%20invitation">Make this experience yours ↗</a>
+          </article>
+          <article class="invitation-screen" id="signature-demo" aria-labelledby="signature-sample">
+            <h3 id="signature-sample">Signature / The invitation</h3>
+            <div class="sample-device">
+              <a href="#signature-demo" class="sample-open" aria-label="View Signature invitation">
+                <img src="assets/collection/signature-1.webp" alt="Anuki &amp; Thevin · Cover" width="360" height="640" loading="lazy">
+                <img src="assets/collection/signature-0.webp" alt="Anuki &amp; Thevin · Poruwa" width="360" height="640" loading="lazy" hidden>
+                <img src="assets/collection/signature-2.webp" alt="Anuki &amp; Thevin · Photographs" width="360" height="640" loading="lazy" hidden>
+              </a>
+              <div class="sample-control" hidden>
+                <button type="button" data-step="-1" aria-label="Previous screen">←</button>
+                <span aria-live="polite" translate="no">01 / 03</span>
+                <button type="button" data-step="1" aria-label="Next screen">→</button>
+              </div>
+            </div>
+            <a class="sample-launch" href="#signature-demo">View design</a>
+            <a class="text-link" href="consultation.html?service=Signature%20digital%20invitation">Make this experience yours ↗</a>
+          </article>
+          <article class="invitation-screen" id="luxury-demo" aria-labelledby="luxury-sample">
+            <h3 id="luxury-sample">Luxury / The invitation</h3>
+            <div class="sample-device">
+              <a href="#luxury-demo" class="sample-open" aria-label="View Luxury invitation">
+                <img src="assets/collection/luxury-1.webp" alt="Mira &amp; Kavi · Cover" width="360" height="640" loading="lazy">
+                <img src="assets/collection/luxury-0.webp" alt="Mira &amp; Kavi · Oil lamp" width="360" height="640" loading="lazy" hidden>
+                <img src="assets/collection/luxury-2.webp" alt="Mira &amp; Kavi · Photographs" width="360" height="640" loading="lazy" hidden>
+              </a>
+              <div class="sample-control" hidden>
+                <button type="button" data-step="-1" aria-label="Previous screen">←</button>
+                <span aria-live="polite" translate="no">01 / 03</span>
+                <button type="button" data-step="1" aria-label="Next screen">→</button>
+              </div>
+            </div>
+            <a class="sample-launch" href="#luxury-demo">View design</a>
+            <a class="text-link" href="consultation.html?service=Luxury%20digital%20invitation">Make this experience yours ↗</a>
+          </article>
+        </div>
       </section>
       <section id="testimonials" data-projects="invitations" aria-label="Digital invitation projects and client feedback" hidden></section>
       <section

@@ -328,6 +328,7 @@ function atelier(host,items,build){
     const custom=$('.invitation-custom');
     recommend(custom,'Custom',custom.querySelector('h2'));
     paint(custom.querySelector('strong'),'Custom',si?'ආරම්භක මිල රු. ':'Starting from LKR ');
+    if(cells[3])paint(cells[3],'Custom',si?'ආරම්භක මිල ':'From ');
     paint($('.custom-builder strong'),'Custom');
     const min=(offers.find(o=>o.key==='Custom')?.sale||prices.Custom)[0];
     $('[name="custom_budget"]').min=min;

@@ -77,8 +77,15 @@ for path in out.glob('*.html'):
         invite_url = urlsplit(invitation_base)
         if invite_url.scheme not in ('http', 'https') or not invite_url.netloc or invite_url.query or invite_url.fragment:
             parser.error('--invitation-base-url must be an absolute http(s) URL without query or fragment')
-        content = re.sub(r'data-demo-route="([a-z-]+\.html)"\s+href="[^"]+"\s*>\s*View the ([A-Za-z]+) design', lambda m: 'target="_blank" rel="noopener" data-demo-route="' + m[1] + '" href="' + escape(invitation_base + m[1], quote=True) + '">Explore ' + m[2] + ' demo', content)
-        content = re.sub(r'<p class="demo-availability">.*?</p>', '<p class="demo-availability">Private review: interactive demos open the separately hosted invitation application. Sample guest data is fictional; these demos require the running backend. Screens below remain available as static previews.</p>', content, flags=re.S)
+        # A private review may use the standalone application instead of the published collection.
+        routes = {'essential': 'essential-garden.html', 'signature': 'signature-folio.html',
+                  'luxury': 'luxury-nocturne.html'}
+        for tier, route in routes.items():
+            link = 'href="https://invitation-collection.floralbugle1024.chatgpt.site/#' + tier + '"'
+            content = content.replace(link, 'href="' + escape(invitation_base + route, quote=True) + '"')
+        content = re.sub(r'<p class="demo-availability">.*?</p>',
+                         '<p class="demo-availability">These demos open the separately hosted invitation application.</p>',
+                         content, flags=re.S)
     if path.name == 'consultation.html':
         for field, page in [('next', 'thank-you.html'), ('url', 'consultation.html')]:
             content = re.sub(r'(data-form-' + field + r'\s+value=")[^"]*(")', lambda m: m[1] + escape(public_url(page), quote=True) + m[2], content)
@@ -118,8 +125,10 @@ for path in out.glob('*.html'):
                   'name': unescape(title[1].strip()) if title else 'Serandib Wedding Planning'}]
         data = json.dumps({'@context': 'https://schema.org', '@graph': graph}).replace('<', r'\u003c')
         content = content.replace('</head>', meta + '<script type="application/ld+json">' + data + '</script></head>')
-    # Keep the shared coupon validator and its form in sync across releases.
-    for asset in ('maison.js', 'consultation.js', 'editions.js'):
+    # Keep shared forms, pricing and invitation translations in sync across releases.
+    for asset in ('maison.js', 'consultation.js', 'editions.js', 'si.js'):
+        if f'src="{asset}' not in content:
+            continue
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
         content = re.sub(r'src="' + re.escape(asset) + r'(?:\?[^"]*)?"',
                          f'src="{asset}?v={version}"', content)

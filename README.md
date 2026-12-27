@@ -1,6 +1,6 @@
 # Serandib Wedding Planning
 
-Public wedding planning site for Sri Lankan celebrations. The static site includes venue search and shortlists, budget and checklist tools, portfolio galleries, consultation, and animated digital invitation package previews.
+Public wedding planning site for Sri Lankan celebrations. The static site includes venue search and shortlists, budget and checklist tools, portfolio galleries, consultation, and interactive digital invitation demos.
 
 ## Develop locally
 
@@ -20,6 +20,6 @@ Open http://localhost:3000/. Use the supplied server for MP4/MP3 byte ranges.
 
 The existing GitHub Pages workflow validates the source, builds the project for the configured Pages URL, and deploys `_site`. The public site is https://levigamage06.github.io/serandib-preview/.
 
-The Digital Invitations page includes read-only tours of fictional invitations. To link full invitation applications, build with `--invitation-base-url` pointing to their separately hosted application. See [Package tours](PACKAGE-TOURS.md).
+The Digital Invitations page links directly to three published demos. The image previews are served locally. See [the invitation collection](PACKAGE-TOURS.md) for preview assets and the optional review host.
 
 Consultation submits through FormSubmit. See [Email activation](EMAIL-ACTIVATION.md) for mailbox-side verification. The email and WhatsApp draft options give couples a direct way to contact Serandib.

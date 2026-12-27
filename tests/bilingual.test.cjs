@@ -16,12 +16,18 @@ test('only Digital Invitations loads the language controls and translations', ()
     }
   }
 });
-test('invitation headlines and preview scenes have Sinhala copy', () => {
+test('headlines, card descriptions and accessible demo labels have Sinhala copy', () => {
   const context={window:{}};
   vm.runInNewContext(read('si.js'),context);
-  const scenes=Array.from(read('invitations.html').matchAll(/data-scene="([^"]+)"/g),m=>m[1].replaceAll('&amp;','&'));
-  assert.ok(scenes.length>=12);
-  for (const label of [...scenes,'Three worlds.','Play','Pause','Retry']) {
+  const html=read('invitations.html');
+  const copy=Array.from(html.matchAll(/class="design-description">([^<]+)</g),m=>m[1]);
+  const labels=Array.from(html.matchAll(/aria-label="(Open the [^"]+|Enquire about [^"]+)"/g),
+    m=>m[1].replaceAll('&amp;','&'));
+  assert.equal(copy.length,4);
+  assert.equal(labels.length,9);
+  assert.equal(new Set(labels).size,6);
+  for (const label of [...copy,...labels,'Digital wedding','invitations','View design',
+      'Package details','Build my invitation','Custom invitation options','Enquire','Compare packages']) {
     assert.match(context.window.serandibSI[label],/[අ-෴]/,label);
   }
 });

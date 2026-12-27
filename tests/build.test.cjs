@@ -20,7 +20,22 @@ test('project-path production build retains safe previews and correct form callb
   const html = fs.readFileSync(path.join(tmp, '_site/consultation.html'), 'utf8');
   assert.match(html, /value="https:\/\/example.test\/celebrate\/thank-you.html"/);
   const invitations = fs.readFileSync(path.join(tmp, '_site/invitations.html'), 'utf8');
-  for (const tier of ['essential','signature','luxury']) assert.ok(invitations.includes(`href="#${tier}-preview"`));
+  for (const tier of ['essential','signature','luxury']) {
+    assert.ok(invitations.includes('href="#'+tier+'-preview"'));
+    const card=invitations.split('id="'+tier+'-preview"')[1].split('</article>')[0];
+    const demo='https://invitation-collection.floralbugle1024.chatgpt.site/#'+tier;
+    const links=Array.from(card.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g),m=>m[1]);
+    assert.deepEqual(links,[demo,demo,'consultation.html?service='+tier[0].toUpperCase()+tier.slice(1)+'%20digital%20invitation']);
+    assert.equal(card.match(/target="_blank" rel="noopener noreferrer"/g).length,2);
+    for (const i of [0,1,2]) {
+      const file='assets/collection/'+tier+'-'+i+'.webp';
+      assert.ok(card.includes('src="'+file+'"'));
+      assert.ok(fs.statSync(path.join(tmp,'_site',file)).size>0);
+    }
+  }
+  assert.match(invitations,/src="si\.js\?v=[a-f0-9]{12}"/);
+  assert.ok(invitations.includes('src="assets/collection/custom.webp"'));
+  assert.ok(!invitations.includes('assets/invitation-tours/'));
   assert.ok(!invitations.includes('127.0.0.1') && !invitations.includes('preview.chatgpt.site'));
   assert.ok(fs.readFileSync(path.join(tmp, '_site/404.html'),'utf8').includes('<base href="https://example.test/celebrate/">'));
   assert.ok(!fs.existsSync(path.join(tmp,'_site/tests')) && !fs.existsSync(path.join(tmp,'_site/.github')));
@@ -30,6 +45,8 @@ test('explicit invitation host is inserted after HTML formatting; malformed host
   const html=fs.readFileSync(path.join(tmp,'_site/invitations.html'),'utf8');
   for(const route of ['essential-garden.html','signature-folio.html','luxury-nocturne.html']) assert.ok(html.includes(`href="https://invites.example.test/weddings/${route}"`));
   assert.match(html, /separately hosted invitation application/);
+  assert.equal(html.split('https://invites.example.test/weddings/').length-1,6);
+  assert.ok(!html.includes('invitation-collection.floralbugle1024.chatgpt.site'));
   result=build(tmp,['--invitation-base-url','javascript:alert(1)']); assert.notEqual(result.status,0);
 }));
 

@@ -1,4 +1,5 @@
 window.serandibSI = {
+  "These demos open the separately hosted invitation application.": "මෙම ආදර්ශ ඇරයුම් වෙනම වෙබ් අඩවියක විවෘත වේ.",
   "Digital wedding": "ඩිජිටල් මංගල",
   "invitations": "ඇරයුම්",
   "Open an invitation to see it as your guests will.": "ඔබේ අමුත්තන්ට ඇරයුම පෙනෙන විදිහ බලන්න කැමති නිර්මාණයක් තෝරන්න.",

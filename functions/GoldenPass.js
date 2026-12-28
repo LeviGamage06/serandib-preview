@@ -291,39 +291,23 @@ async function enroll(db,req,b,now){
   if(!row)return fail("We could not register this entry. One membership per number and profile. Check availability or contact Serandib for help.",409);
   return reply({member:publicCard(row)},201);
 }
-// Browser-only sign-in. The separate login script has no dashboard or member data.
-function ownerSignIn(req, message, pageVisit) {
-  if (!pageVisit || !req.headers.get("accept")?.includes("text/html")) return fail(message,403);
-  const nonce=random();
-  const markup = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${studioTitle}</title><link rel="stylesheet" href="/maison-fonts.css">
-    <style>
-      *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#092f40;text-align:center;font:16px/1.65 Inter,Arial,sans-serif}
-      main{min-height:100svh;display:grid;align-content:center;justify-items:center;padding:40px 22px}
-      img{width:150px;height:auto}small{font-size:11px;letter-spacing:.2em;color:#785631;margin:34px 0 12px}
-      h1{font:400 clamp(44px,7vw,80px)/1.07 'Instrument Serif',Georgia,serif;letter-spacing:-.025em;margin:0}
-      em{color:#865f34}p{max-width:40ch;margin:18px auto 25px;color:#304a53;text-wrap:balance}
-      a{color:inherit;text-underline-offset:4px;font-size:14px;padding:12px;display:inline-block}
-      .options{width:min(100%,350px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-      button{font:500 15px/1.45 Inter,Arial,sans-serif;border:1px solid #a9ada4;background:none;color:inherit;padding:14px;
-        border-radius:4px;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;min-height:55px}
-      svg{flex:none;width:23px;height:23px}
-      button:hover{background:#eee9de}.primary{background:#092f40;color:#fffefa;border-color:#092f40}
-      .primary svg{color:#ebd5ac}.primary:hover{background:#17495c}
-      button:disabled{opacity:.6;cursor:wait}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #976929;outline-offset:4px}
-      #feedback{font-size:14px;margin:12px auto 0;max-width:42ch}#feedback:empty{display:none}
-      #feedback[data-error]{color:#853a29}
-      details{width:min(100%,380px);margin-top:16px;font-size:14px}
-      summary{cursor:pointer;line-height:44px;color:#76532c}
-      details p{margin:3px 0 12px}p[lang=si]{font-family:"Noto Serif Sinhala",serif;line-height:1.95}
-      footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:12px;border-top:1px solid #d7d0c3;padding-top:10px}
-      footer a{font-size:13px}
-    </style></head><body><main>
-    <img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning">
-    <small>OWNER ACCESS</small><h1>Golden Pass <em>Studio</em></h1>
-    <p>${message.startsWith("Your session")?"Your session ended. ":""}Use your Serandib CEO passkey and confirm with your fingerprint, face or device PIN.</p>
-    <div class="options">
+// Render exactly the same sign-in options on first visit and when the dashboard locks.
+const accessStyle='<link rel="stylesheet" href="/golden-pass-access.css?v=1">';
+const accessScript=nonce=>`<script nonce="${nonce}" src="/golden-pass-login.js?v=2" data-verifier="${passkeyService}"></script>`;
+function accessPanel(expired){
+  return `<main class="studio-access" aria-labelledby="studioTitle">
+  <div class="studio-frame">
+    <div class="studio-art" aria-hidden="true"><img src="/GoldenPass?api=art" alt="" width="680" height="850"></div>
+    <div class="studio-entry">
+    <img class="wordmark" src="/assets/brand/serandib-wordmark-navy.svg" width="300" height="100" alt="Serandib Wedding Planning">
+    <div class="access-label" id="accessState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+      </svg>${expired?"Session ended":"Owner access"}
+    </div>
+    <h1 id="studioTitle" tabindex="-1" aria-describedby="accessState accessIntro">Golden Pass <em>Studio</em></h1>
+    <p class="access-copy" id="accessIntro">${expired?"Sign in again to view your members and enquiries.":"Use your Serandib CEO passkey and confirm with your fingerprint, face or device PIN."}</p>
+    <div class="studio-options">
       <button id="ceo" type="button" class="primary" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
           <path d="M5 5a10 10 0 0 1 14 0M2 12a10 10 0 0 1 .65-3.5M22 12a10 10 0 0 0-.65-3.5M4 18c1-2 1-4 1-6a7 7 0 0 1 14 0c0 2 .15 4 1 6M7 20c1-2 1.4-5.4 1.4-8a3.6 3.6 0 0 1 7.2 0c0 4 .5 6.4 1.6 8.3M12 12c0 3.5-.6 7-1.8 10M13.8 19l.8 3"/>
@@ -337,14 +321,24 @@ function ownerSignIn(req, message, pageVisit) {
     </div>
     <div id="feedback" role="status" aria-live="polite"></div>
     <noscript>Enable JavaScript to use your CEO passkey.</noscript>
-    <details><summary>Using another device? · වෙනත් උපාංගයකින්</summary>
+    <details><summary>Using another device? · <span lang="si">වෙනත් උපාංගයකින්</span></summary>
       <p>Turn on Bluetooth on both devices. Choose a phone in the browser prompt, then scan its QR code with the phone that holds your CEO passkey and approve there.</p>
       <p lang="si">උපාංග දෙකේම Bluetooth සක්‍රිය කරන්න. ඔබේ CEO passkey එක ඇති දුරකථනයෙන් තිරයේ QR කේතය scan කර, දුරකථනයෙන් තහවුරු කරන්න.</p>
       <p>New passkeys are managed in <a href="/desk">CEO Desk</a>.</p>
     </details>
-    <footer><a href="${studio}/" rel="noreferrer">Sign in with ChatGPT</a><a href="/GoldenPass">Back to Golden Pass</a></footer>
-    <script nonce="${nonce}" src="/golden-pass-login.js?v=1" data-verifier="${passkeyService}" defer></script>
-    </main></body></html>`;
+    <div class="studio-links"><a href="${studio}/" rel="noreferrer">Sign in with ChatGPT</a><a href="/GoldenPass">Back to Golden Pass</a></div>
+    </div>
+  </div></main>`;
+}
+function ownerSignIn(req,expired,pageVisit){
+  if(!pageVisit || !req.headers.get("accept")?.includes("text/html")){
+    return reply({code:"STUDIO_SIGN_IN_REQUIRED",error:expired?"Your session ended. Sign in again.":"Owner sign-in required."},403);
+  }
+  const nonce=random();
+  const markup=`<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#092f40">
+    <title>${studioTitle}</title><link rel="stylesheet" href="/maison-fonts.css">${accessStyle}</head>
+    <body style="margin:0">${accessPanel(expired)}${accessScript(nonce)}</body></html>`;
   return new Response(req.method==="HEAD"?null:markup,{status:403,headers:{...common,
     "content-type":"text/html; charset=utf-8",
     "permissions-policy":"publickey-credentials-get=(self)",
@@ -371,12 +365,14 @@ async function handle(ctx){
   if(api==="ceo-passkey" && url.pathname===studioPath)return passkeyLogin(req,db,ctx);
   if(api==="login"&&req.method==="POST")return login(req,db,now);
   const admin=ownerPage||!["status","join","enquire",null].includes(api);
-  let sid="";
+  let sid="",expires=0;
   if(admin){
     const cookie=getCookie(req);
-    if(!/^[a-f0-9]{64}$/.test(cookie))return ownerSignIn(req,"Owner sign-in required.",pageVisit && ownerPage);
+    if(!/^[a-f0-9]{64}$/.test(cookie))return ownerSignIn(req,false,pageVisit && ownerPage);
     sid=await digest(cookie);
-    if(!(await db.prepare("SELECT 1 AS ok FROM founding_access WHERE session=? AND expires>?").bind(sid,now).first()))return ownerSignIn(req,"Your session ended. Reopen the private studio.",pageVisit && ownerPage);
+    const access=await db.prepare("SELECT expires FROM founding_access WHERE session=? AND expires>?").bind(sid,now).first();
+    if(!access)return ownerSignIn(req,true,pageVisit && ownerPage);
+    expires=Number(access.expires);
   }
   if(req.method==="GET" || pageVisit){
     if(api==="status"){
@@ -403,7 +399,8 @@ async function handle(ctx){
     }
     if(api)return fail("Not found.",404);
     const nonce=random();
-    return new Response(req.method==="HEAD"?null:page(ownerPage,nonce),{headers:{...common,"content-type":"text/html; charset=utf-8","content-security-policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}});
+    return new Response(req.method==="HEAD"?null:page(ownerPage,nonce,expires-Date.now()),{headers:{...common,
+      ...(ownerPage?{"permissions-policy":"publickey-credentials-get=(self)"}:{}),"content-type":"text/html; charset=utf-8","content-security-policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'"+(ownerPage?" "+passkeyService:"")+"; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}});
   }
   if(req.method!=="POST"||req.headers.get("origin")!==site||!req.headers.get("content-type")?.startsWith("application/json"))return fail("Invalid request.",403);
   const raw=await req.text();if(raw.length>6000)return fail("Request too large.",413);
@@ -451,13 +448,23 @@ const sharedCode=`"use strict";
 const $=id=>document.getElementById(id), root=$("root"), modal=$("dialog"), socialURL=location.origin+"/GoldenPass", services=["Digital invitations","Bridal dressing","Wedding planning"], contact="https://wa.me/94707675485";
 const val=s=>String(s??"").replace(/[&<>"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[s]);
 const key=id=>"SWP-F"+String(id).padStart(3,"0"), date=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Colombo"});
-let toast;
-function tell(message){$("toast").textContent=message;clearTimeout(toast);toast=setTimeout(()=>$("toast").textContent="",5000)}
+let toast,locked=false;
+function tell(message){if(locked)return;$("toast").textContent=message;clearTimeout(toast);toast=setTimeout(()=>$("toast").textContent="",5000)}
 function bind(id,click){if($(id))$(id).onclick=click}
 async function api(path,body){
-  let r=await fetch("?api="+path,body?{method:"POST",referrerPolicy:"origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+  if(locked)throw Error("Session ended");
+  const r=await fetch("?api="+path,body?{method:"POST",referrerPolicy:"origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+  if(r.ok && path==="register.xlsx"){
+    if(!r.headers.get("content-type")?.includes("spreadsheetml.sheet"))throw Error("Excel download unavailable.");
+    const blob=await r.blob();
+    if(locked)throw Error("Session ended");
+    return blob;
+  }
   const data=await r.json().catch(()=>({error:"Connection unavailable. Please refresh."}));
-  if(!r.ok||data.error){if(r.status===403&&path==="members"){if(modal.open)modal.close();root.innerHTML='<section class="inner"><h2>Session ended</h2><p><a href="">Sign in again</a></p></section>'}throw Error(data.error||"Try again later.")}return data;
+  if(r.status===403 && (path==="members" || data?.code==="STUDIO_SIGN_IN_REQUIRED") && typeof endStudioSession==="function")endStudioSession();
+  if(locked)throw Error("Session ended");
+  if(!r.ok||!data||data.error)throw Error(data?.error||"Try again later.");
+  return data;
 }
 const header=owner=>'<header><a href="/"><img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning"></a>'+(owner?'<nav><a href="/GoldenPass" target="_blank" rel="noreferrer">Public page</a><button id="logout" class="text">Sign out</button></nav>':'<nav><a href="/invitations" class="hideSmall">Digital invitations</a><a href="/consultation" class="hideSmall">Bridal dressing</a><a class="concierge" href="'+contact+'" target="_blank" rel="noreferrer">Contact us'+jump+'</a></nav>')+'</header>';
 const footer='<footer><span>Serandib Wedding Planning · Sri Lanka</span><a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a></footer>';
@@ -865,7 +872,7 @@ function wireRecords(m){
    await api("review",{ticket,...content});
    const now=await api("members");data=now;modal.close();nav();details(m.id,ticket);
    $("reviewResult").textContent="Saved · "+ticket;
-  }catch(e){$("reviewResult").textContent=e.message;$("reviewResult").scrollIntoView({block:"center"})}
+  }catch(e){if(locked||!$("reviewResult"))return;$("reviewResult").textContent=e.message;$("reviewResult").scrollIntoView({block:"center"})}
  }
  modal.querySelectorAll("[data-retry]").forEach(btn=>btn.onclick=async()=>{
    if(!confirm("Check the inbox first. Retry this notification only if it was not received."))return;
@@ -927,10 +934,11 @@ const codeName=id=>key(id);
 const tag=s=>s.full?"Fully claimed":s.active?"Open":s.n?"Paused":"Closed";
 const stamp=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"});
 function nav(){
+ if(locked)return;
  root.className="";
  root.innerHTML=header(true)+\`<main class="inner"><div class="between"><div class="stack"><div class="eyebrow">Owner dashboard</div><h1>Golden <em>Pass</em></h1></div><div class="row"><button id="preview" class="line">Preview registration</button><div id="sheetTests"><button class="line" id="webTest">Test website alert</button><button class="line" id="waTest">Test WhatsApp alert</button></div></div></div><div class="between section"><div class="tabs">\${["Members","Enquiries ("+toContact()+")","Social posts","Campaign"].map((k,i)=>'<button id="tab'+i+'" class="'+(["members","requests","posts","settings"][i]===view?"":"line")+'">'+k+'</button>').join("")}</div><span id="live" class="small" aria-live="polite"></span></div><div id="content" class="section"></div></main>\`;
  ["members","requests","posts","settings"].forEach((k,i)=>bind("tab"+i,()=>{view=k;nav()}));
- bind("logout",async()=>{try{await api("logout",{})}finally{location.replace(socialURL)}});
+ bind("logout",async()=>{try{await api("logout",{});location.replace(socialURL)}catch(e){tell("Could not sign out. Please retry.")}});
  for(const [id,channel] of [["webTest","Website"],["waTest","WhatsApp"]])bind(id,async()=>{
   const btn=$(id);
   if(!btn.dataset.ready){btn.dataset.ready="yes";btn.textContent="Confirm "+channel+" test email";tell("One marked sample in your Google Sheet and inbox. No membership or chat message.");return}
@@ -945,7 +953,7 @@ function updated(){if($("live"))$("live").textContent="Updated "+stamp()+" · Sr
 function render(){if(view==="members")members();else if(view==="requests")drawInbox();else if(view==="posts")posts();else settings()}
 function members(){
  $("content").innerHTML=\`<div class="cols"><div class="stack"><section class="band stack"><div class="between"><div class="eyebrow">Memberships claimed</div><span class="status \${data.active?"on":""}">\${tag(data)}</span></div><div class="number" id="total">\${data.n} <em>/ 100</em></div><div class="track"><div style="width:\${data.n}%"></div></div><div class="between"><small>\${100-data.n} remaining · \${data.history.length} redemptions</small><button id="share">Create social post</button></div></section>
- <div class="panel stack"><div class="between"><h3>Member register</h3><a href="?api=register.xlsx" download>Download Excel</a><button class="text" id="sync">Refresh</button></div>
+ <div class="panel stack"><div class="between"><h3>Member register</h3><button class="text" id="downloadRegister">Download Excel</button><button class="text" id="sync">Refresh</button></div>
  <input id="search" type="search" aria-label="Find members" placeholder="Search name, number, coupon or ID"><div id="list" class="members"></div>
  <details class="divider"><summary>Deleted from system (\${data.deleted.length})</summary>
  <p class="small">Sri Lanka time · Check the Google Sheet before retrying a submission.</p>
@@ -953,6 +961,15 @@ function members(){
  <aside class="stack"><div class="panel stack"><h3>\${toContact()} awaiting contact</h3><button id="requestInbox" class="line">Member enquiries</button></div><div class="panel stack"><div class="eyebrow">Campaign status</div><h3>\${data.full?"100 of 100 claimed":data.active?"Registration is open":"Registration is closed"}</h3><p>\${data.full?"The last place has been claimed. No further entries are accepted.":data.active?"The registration page will close at 100 members.":"Visitors cannot register. Confirm your terms before opening."}</p><button class="line" id="manage">Review campaign</button></div>
  <div class="panel stack"><h3>Redemption history</h3><strong>\${money(data.history.reduce((n,r)=>n+r.saved,0))} saved</strong>
  \${data.history.length?data.history.map(h=>'<div class="divider"><small>'+date(h.redeemed)+' · '+key(h.member)+'</small><p>'+val(h.service)+' · '+money(h.saved)+'</p></div>').join(""):"<p>No discounts recorded yet.</p>"}</div></aside></div>\`;
+ bind("downloadRegister",async()=>{
+   const btn=$("downloadRegister");btn.disabled=true;
+   try{
+     const file=await api("register.xlsx");
+     const a=document.createElement("a");
+     a.download="Golden-Pass-"+new Date(Date.now()+19800000).toISOString().slice(0,10)+".xlsx";
+     a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   }catch(e){tell(e.message)}finally{btn.disabled=false}
+ });
  document.querySelectorAll("[data-retry-delete]").forEach(btn=>btn.onclick=async()=>{
    if(!confirm("Only retry if "+key(Number(btn.dataset.retryDelete))+" is missing from the Sheet. Send again?"))return;
    btn.disabled=true;
@@ -991,7 +1008,7 @@ function details(id,ticket){
    }catch(e){error.textContent=e.message;btn.disabled=$("cancelDelete").disabled=false;btn.textContent="Confirm deletion"}
  });
  bind("close",()=>modal.close());if(!modal.open)modal.showModal();showCard(m,false);wireRecords(m);
- if($("redeem")){const f=$("redeem");f.oninput=()=>{$("price").textContent="Savings "+money(f.elements.base.value*.4)+" · Due "+money(f.elements.base.value*.6)};f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;try{await api("redeem",{member:id,ref:m.ref,service:f.elements.service.value,base:Number(f.elements.base.value),confirm:true});modal.close();await refresh(true);tell("Redemption recorded")}catch(err){$("redeemErr").textContent=err.message;btn.disabled=false}}}
+ if($("redeem")){const f=$("redeem");f.oninput=()=>{$("price").textContent="Savings "+money(f.elements.base.value*.4)+" · Due "+money(f.elements.base.value*.6)};f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;try{await api("redeem",{member:id,ref:m.ref,service:f.elements.service.value,base:Number(f.elements.base.value),confirm:true});modal.close();await refresh(true);tell("Redemption recorded")}catch(err){if(locked||!$("redeemErr"))return;$("redeemErr").textContent=err.message;btn.disabled=false}}}
 }
 function settings(){
  $("content").innerHTML=\`<section class="cols"><div class="panel stack"><div class="eyebrow">\${data.active?"Published":"Private draft"}</div><h2>Membership terms</h2><p>Digital invitations, bridal dressing and wedding planning. One redemption per service. Confirm the actual prices, booking period and availability before opening.</p><label>Terms shown at registration<textarea id="terms" rows="9" readonly>\${val(data.terms||defaultTerms)}</textarea></label>
@@ -1003,25 +1020,61 @@ function settings(){
  async function update(active){
  const terms=$("terms").value.trim(),confirm=$("phrase")?.value;
  if(active&&(!$("agreeOpen").checked||confirm!=="OPEN 100")){$("settingError").textContent="Confirm the terms and type OPEN 100 to continue.";return}
- try{await api("settings",{active,confirm,version:data.version});await refresh(true);tell(active?"Registration is open":"Registration is closed")}catch(e){$("settingError").textContent=e.message}
+ try{await api("settings",{active,confirm,version:data.version});await refresh(true);tell(active?"Registration is open":"Registration is closed")}catch(e){if(locked||!$("settingError"))return;$("settingError").textContent=e.message}
  }
  bind("open",()=>update(true));bind("save",()=>update(false));bind("pause",()=>update(false));
 }
 async function refresh(force=false){
- if(refreshing||previewMode||(!force&&document.hidden))return;
+ if(locked||refreshing||previewMode||(!force&&document.hidden))return;
  refreshing=true;
  try{const next=await api("members"),changed=!data||next.version!==data.version||next.n!==data.n||JSON.stringify(next.deleted)!==JSON.stringify(data.deleted)||next.history.length!==data.history.length||JSON.stringify(next.requests)!==JSON.stringify(data.requests);
  if(!data){data=next;nav()}else if(force||changed){if(view==="settings"&&!force){tell("Campaign changed. Refresh before saving.");return}const term=$("search")?.value;data=next;$("tab1").textContent="Enquiries ("+toContact()+")";render();if(term&&$("search")){$("search").value=term;filtered()}}
  updated();
  }catch(e){if($("live"))$("live").textContent="Update failed";tell(e.message)}finally{refreshing=false}
 }
-refresh();setInterval(()=>refresh(),20000);document.addEventListener("visibilitychange",()=>refresh());
+// The server still authorises every operation. Stop showing private data even
+// when the tab is offline or displaying a registration preview at expiry.
+const deadline=Date.now()+studioLifetime;
+const pollTimer=setInterval(resumeStudio,20000);
+const expiryTimer=setTimeout(endStudioSession,studioLifetime);
+function endStudioSession(){
+ if(locked)return;
+ locked=true;
+ clearInterval(pollTimer);clearTimeout(expiryTimer);clearTimeout(toast);
+ document.removeEventListener("visibilitychange",resumeStudio);
+ window.removeEventListener("pagehide",hideStudio);
+ if(modal.open)modal.close();
+ modal.replaceChildren();root.replaceChildren();data=null;
+ const gate=$("sessionGate");
+ document.body.replaceChildren(gate.content);
+ document.dispatchEvent(new Event("studio-locked"));
+ window.scrollTo({top:0,behavior:"instant"});
+ $("studioTitle").focus({preventScroll:true});
+}
+function hideStudio(event){
+ if(!event.persisted)return;
+ // Do not restore a stale member list from back/forward cache. Recheck the
+ // original session on return so a valid login can still resume.
+ endStudioSession();
+ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()},{once:true});
+}
+function resumeStudio(){
+ if(locked)return;
+ if(Date.now()>=deadline)endStudioSession();
+ else if(!document.hidden)refresh();
+}
+document.addEventListener("visibilitychange",resumeStudio);
+window.addEventListener("pagehide",hideStudio);
+resumeStudio();
 
 `;
 const visitorCode=`if(new URLSearchParams(location.search).has("enquiry"))enquiryPage();else api("status").then(s=>landing(s)).catch(()=>{landing({active:false});tell("Unable to check registration. Try again later.")});`;
-function page(owner,nonce){
- const shell=owner?layout.replace("<title>Golden Pass · Serandib Wedding Planning</title>","<title>"+studioTitle+"</title>"):layout;
- return shell+'<script nonce="'+nonce+'">'+("const passText="+JSON.stringify(passText)+";")+sharedCode+(owner?ownerCode:visitorCode)+'</script></body></html>';
+function page(owner,nonce,remaining){
+ const shell=owner?layout.replace("<title>Golden Pass · Serandib Wedding Planning</title>","<title>"+studioTitle+"</title>").replace("</head>",accessStyle+"</head>"):layout;
+ const gate=owner?'<template id="sessionGate">'+accessPanel(true)+'</template>'+accessScript(nonce):"";
+ const lifetime=Number.isFinite(remaining)?Math.max(0,Math.min(remaining,3600000)):0;
+ const code=owner?"const studioLifetime="+lifetime+";"+ownerCode:visitorCode;
+ return shell+gate+'<script nonce="'+nonce+'">'+("const passText="+JSON.stringify(passText)+";")+sharedCode+code+'</script></body></html>';
 }
 
 // Embedded campaign photograph, WebP.

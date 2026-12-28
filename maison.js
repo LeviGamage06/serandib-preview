@@ -1,6 +1,6 @@
-/* The Founding 100 is served at the Serandib production origin. */
+/* Golden Pass is served at the Serandib production origin. */
 (() => {
-  const base = "https://www.serandibweddingplanning.web.lk/founding-100";
+  const base = "https://www.serandibweddingplanning.web.lk/GoldenPass";
   const home = document.querySelector(".arrival-cover[data-welcome-cover]");
   const standard = document.querySelector("#consultation-form");
   const point = standard || home;
@@ -311,7 +311,7 @@
       if(/^F100/i.test(code)){
         message('Use your Golden Pass in the member form. Choose every service together before sending.');
         const go=document.createElement('a');
-        go.href="https://www.serandibweddingplanning.web.lk/founding-100?enquiry=1"+(compact?"&via=whatsapp":"");
+        go.href="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1"+(compact?"&via=whatsapp":"");
         go.textContent=compact?"Continue with Golden Pass on WhatsApp":"Open member enquiry";
         go.style.cssText="display:block;padding:10px 0;text-decoration:underline;color:#073044";
         go.onclick=()=>{

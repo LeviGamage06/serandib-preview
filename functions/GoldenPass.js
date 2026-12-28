@@ -1,3 +1,4 @@
+import {register,localTime} from "../lib/pass-register.js";
 /* Serandib Wedding Planning | Golden Pass. Pages Function for /GoldenPass.
  * FOUNDING_DB is a dedicated D1 binding. Only a public verification key lives here.
  * No settings row means CLOSED. Neither a browser flag nor a client count authorises enrolment.
@@ -103,7 +104,7 @@ async function passkeyLogin(req,db,ctx){
   }
 }
 async function snapshot(db){
-  const x=await db.prepare("SELECT (SELECT COUNT(*) FROM founding_members) n, (SELECT active FROM founding_settings WHERE id=1) a, (SELECT terms FROM founding_settings WHERE id=1) terms, (SELECT changed FROM founding_settings WHERE id=1) version").first();
+  const x=await db.prepare("SELECT (SELECT COUNT(*) FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL) n, (SELECT active FROM founding_settings WHERE id=1) a, (SELECT terms FROM founding_settings WHERE id=1) terms, (SELECT changed FROM founding_settings WHERE id=1) version").first();
   return {n:x.n,active:!!x.a&&x.n<maxMembers,full:x.n>=maxMembers,terms:termsForPass(x.terms||""),version:x.version||0};
 }
 // The public reference is independent of the sequential member number.
@@ -161,12 +162,49 @@ function passBody(m,r){
  });
 }
 async function notifyPass(m,r){
+ return submitForm(isWebPass(r),passBody(m,r));
+}
+async function submitForm(web,fields){
  try{
-  const result=await fetch(isWebPass(r)?"https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse?hl=en":"https://docs.google.com/forms/d/e/1FAIpQLScB0bx8WstvHxcuMTEOqIjZMXTIpu-Q0Z9X3ZwimqzxJJQc1Q/formResponse?hl=en",{
-   method:"POST",body:passBody(m,r).toString(),redirect:"manual",signal:AbortSignal.timeout(9000),
+  const result=await fetch(web?"https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse?hl=en":"https://docs.google.com/forms/d/e/1FAIpQLScB0bx8WstvHxcuMTEOqIjZMXTIpu-Q0Z9X3ZwimqzxJJQc1Q/formResponse?hl=en",{
+   method:"POST",body:fields.toString(),redirect:"manual",signal:AbortSignal.timeout(9000),
    headers:{"Content-Type":"application/x-www-form-urlencoded","Accept-Language":"en"}});
   return result.ok&&/>\s*Your response has been recorded\.\s*</i.test(await result.text());
  }catch{return false}
+}
+// Keep the original ID for enquiries, financial history and Excel. A tombstone
+// frees the unique phone slot without ever reassigning the old pass or its ID.
+async function deleteMember(db,b,now,retry){
+ if(!Number.isSafeInteger(b.member)||b.member<1||b.confirm!==true)return fail("Confirm this action.");
+ let row;
+ if(retry){
+   row=await db.prepare(`UPDATE founding_members SET source=json_set(source,'$.deletionAlert','pending','$.attemptAt',?)
+     WHERE id=? AND json_extract(source,'$.deletedAt') IS NOT NULL
+       AND json_extract(source,'$.deletionAlert') IN ('pending','check')
+       AND json_extract(source,'$.attemptAt')<=? RETURNING id,source`).bind(now,b.member,now-30000).first();
+ }else{
+   if(typeof b.ref!=="string"||!b.ref)return fail("Select a member.");
+   row=await db.prepare(`UPDATE founding_members SET
+     source=json_set(source,'$.deletedPhone',phone,'$.deletedAt',?,'$.deletionAlert','pending','$.attemptAt',?),
+     phone='deleted:'||id
+     WHERE id=? AND ref=? AND json_extract(source,'$.deletedAt') IS NULL RETURNING id,source`)
+     .bind(now,now,b.member,b.ref).first();
+ }
+ if(!row)return fail(retry?"Check the Sheet and wait 30 seconds before retrying.":"Membership changed. Refresh the register.",409);
+ const member="SWP-F"+String(row.id).padStart(3,"0");
+ const when=localTime(JSON.parse(row.source).deletedAt);
+ // Audit event only. Never send a customer name, contact details or coupon.
+ const submitted=await submitForm(false,new URLSearchParams({
+   "entry.1989784498":"Golden Pass · Deleted from system",
+   "entry.1359640738":member,
+   "entry.1681446491":"Deleted from system | "+member+" | "+when+" Sri Lanka | Owner action · No enquiry",
+   "entry.1445007639":"Golden Pass · Deletion record"
+ }));
+ try{
+   await db.prepare(`UPDATE founding_members SET source=json_set(source,'$.deletionAlert',?)
+     WHERE id=? AND json_extract(source,'$.attemptAt')=?`).bind(submitted?"submitted":"check",row.id,now).run();
+ }catch{ /* Pending records remain visible for reconciliation. */ }
+ return reply({done:true,submitted});
 }
 async function sendPass(db,m,r){
  const result=await notifyPass(m,r);
@@ -175,9 +213,10 @@ async function sendPass(db,m,r){
 }
 async function retryPass(db,b,now){
  const ticket=clean(b.ticket,20);
- const r=await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert','pending','$.attempt',?) WHERE ticket=? AND COALESCE(json_extract(NULLIF(review,''),'$.alert'),'') IN ('check','pending') AND COALESCE(json_extract(NULLIF(review,''),'$.attempt'),received)<? RETURNING *").bind(now,ticket,now-30000).first();
+ const r=await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert','pending','$.attempt',?) WHERE member IN (SELECT id FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL) AND ticket=? AND COALESCE(json_extract(NULLIF(review,''),'$.alert'),'') IN ('check','pending') AND COALESCE(json_extract(NULLIF(review,''),'$.attempt'),received)<? RETURNING *").bind(now,ticket,now-30000).first();
  if(!r)return fail("Wait 30 seconds and check the inbox before retrying.",409);
- const m=await db.prepare("SELECT id,phone,name,district,joined,source,ref FROM founding_members WHERE id=?").bind(r.member).first();
+ const m=await db.prepare("SELECT id,phone,name,district,joined,source,ref FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND id=?").bind(r.member).first();
+ if(!m)return fail("Membership no longer available.",409);
  return reply({submitted:await sendPass(db,m,r)});
 }
 async function samplePass(now,b){
@@ -197,13 +236,13 @@ async function requestService(db,b,now){
   if(b.message&&typeof b.message!=="string"||b.message?.trim()&&!message)return fail("Use up to 600 characters and omit angle brackets.");
   const mismatch=()=>fail("Check the coupon and registered WhatsApp number. Contact Serandib if you need help.");
   if(!phone||!/^F100[A-F0-9]{16}$/.test(code))return mismatch();
-  const m=await db.prepare("SELECT id,phone,name,district,ref,joined,source FROM founding_members WHERE phone=? AND substr(ref,-16)=?").bind(phone,code.slice(4).toLowerCase()).first();
+  const m=await db.prepare("SELECT id,phone,name,district,ref,joined,source FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND phone=? AND substr(ref,-16)=?").bind(phone,code.slice(4).toLowerCase()).first();
   if(!m)return mismatch();
 
   const ticket="ENQ-"+random().slice(-12).toUpperCase();
   const created=await db.prepare(`INSERT OR IGNORE INTO founding_requests(member,service,ticket,event_date,area,message,received,review)
-    SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM founding_requests WHERE member=?)
-    AND NOT EXISTS (SELECT 1 FROM founding_history WHERE member=?)`).bind(m.id,service,ticket,event,area,message,now,JSON.stringify({alert:"pending",channel,packages}),m.id,m.id).run();
+    SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM founding_members WHERE id=? AND json_extract(source,'$.deletedAt') IS NULL) AND NOT EXISTS (SELECT 1 FROM founding_requests WHERE member=?)
+    AND NOT EXISTS (SELECT 1 FROM founding_history WHERE member=?)`).bind(m.id,service,ticket,event,area,message,now,JSON.stringify({alert:"pending",channel,packages}),m.id,m.id,m.id).run();
   if(!created.meta.changes){
     const prior=await db.prepare("SELECT ticket FROM founding_requests WHERE member=? LIMIT 1").bind(m.id).first();
     return fail("This Golden Pass has already been used. No new enquiry was sent. Contact Serandib to make changes"+(prior?" to "+prior.ticket:"")+".",409);
@@ -224,9 +263,9 @@ async function reviewRequest(db,b,now){
     if(outcome==="Checked"&&(!checked||((!fb||!ig)&&!note)))return fail("Confirm both accounts. Record both dates or explain which records support your check.");
     const rec=await db.prepare("SELECT m.joined FROM founding_members m JOIN founding_requests r ON m.id=r.member WHERE r.ticket=?").bind(ticket).first();
     if(!rec||outcome==="Checked"&&[fb,ig].some(day=>day&&day>currentDay(rec.joined)))return fail("The accounts must have followed by the application date. Check the dates or use Needs clarification.");
-    change=await db.prepare("UPDATE founding_requests SET review=json_patch(COALESCE(NULLIF(review,''),'{}'),?),reviewed=? WHERE ticket=?").bind(JSON.stringify({outcome,note,fb,ig,checked}),now,ticket).run();
+    change=await db.prepare("UPDATE founding_requests SET review=json_patch(COALESCE(NULLIF(review,''),'{}'),?),reviewed=? WHERE member IN (SELECT id FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL) AND ticket=?").bind(JSON.stringify({outcome,note,fb,ig,checked}),now,ticket).run();
   }else if(b.action==="contacted"){
-    change=await db.prepare("UPDATE founding_requests SET contacted=? WHERE ticket=? AND contacted IS NULL").bind(now,ticket).run();
+    change=await db.prepare("UPDATE founding_requests SET contacted=? WHERE member IN (SELECT id FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL) AND ticket=? AND contacted IS NULL").bind(now,ticket).run();
   }else return fail("Unknown action.");
   return change.meta.changes?reply({done:true}):fail("Refresh and check the enquiry.",409);
 }
@@ -245,8 +284,8 @@ async function enroll(db,req,b,now){
   const row=await db.prepare(`INSERT OR IGNORE INTO founding_members (id,name,phone,district,wedding,service,source,consent,joined,terms,ref,device)
     SELECT (SELECT COALESCE(MAX(id),0)+1 FROM founding_members),?,?,?,?,?,?,?,?,?,?,?
     FROM founding_settings WHERE id=1 AND active=1 AND changed=?
-    AND (SELECT COUNT(*) FROM founding_members)<100
-    AND NOT EXISTS(SELECT 1 FROM founding_members WHERE lower(json_extract(source,'$.fb'))=lower(?) OR lower(json_extract(source,'$.ig'))=lower(?))
+    AND (SELECT COUNT(*) FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL)<100
+    AND NOT EXISTS(SELECT 1 FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND (lower(json_extract(source,'$.fb'))=lower(?) OR lower(json_extract(source,'$.ig'))=lower(?)))
     AND (SELECT COUNT(*) FROM founding_members WHERE device=? AND joined>?)<5
     RETURNING id,name,ref,joined`).bind(name,phone,district,wedding,service,source,0,now,state.terms,ref,device,state.version,fb,ig,device,now-600000).first();
   if(!row)return fail("We could not register this entry. One membership per number and profile. Check availability or contact Serandib for help.",409);
@@ -344,9 +383,23 @@ async function handle(ctx){
       const s=await snapshot(db);
       return reply({active:s.active,full:s.full,paused:!!s.version&&!s.active&&s.n>0,terms:s.active?s.terms:"",version:s.active?s.version:0});
     }
+    if(api==="register.xlsx"){
+      const rows=await db.prepare("SELECT id,name,phone,joined,source FROM founding_members ORDER BY id DESC").all();
+      return new Response(register(rows.results),{headers:{...common,
+        "content-type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "content-disposition":'attachment; filename="Golden-Pass-'+currentDay(now)+'.xlsx"'}});
+    }
     if(api==="members"){
       const [list,hist,requests]=await db.batch([db.prepare("SELECT id,name,phone,district,wedding,service,source,consent,joined,terms,ref FROM founding_members ORDER BY id DESC"),db.prepare("SELECT * FROM founding_history ORDER BY redeemed DESC"),db.prepare("SELECT * FROM founding_requests ORDER BY received DESC")]);
-      return reply({...await snapshot(db),members:list.results.map(m=>({...m,...publicCard(m)})),history:hist.results,requests:requests.results});
+      const members=[],deleted=[],removed=new Set();
+      for(const m of list.results){
+        const p=JSON.parse(m.source);
+        if(p.deletedAt){
+          removed.add(m.id);
+          deleted.push({id:m.id,when:localTime(p.deletedAt),alert:p.deletionAlert});
+        }else members.push({...m,...publicCard(m)});
+      }
+      return reply({...await snapshot(db),members,deleted,history:hist.results,requests:requests.results.filter(r=>!removed.has(r.member))});
     }
     if(api)return fail("Not found.",404);
     const nonce=random();
@@ -363,12 +416,13 @@ async function handle(ctx){
     await db.prepare("UPDATE founding_access SET session=? WHERE session=?").bind(random(),sid).run();
     return reply({done:true},200,{"set-cookie":loginCookie+"=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"});
   }
+  if(api==="delete-member"||api==="retry-deletion")return deleteMember(db,b,now,api==="retry-deletion");
   if(api==="settings"){
     const state=await snapshot(db),terms=bilingualTerms;
     if(b.version!==state.version||state.full)return fail("Refresh the dashboard and check availability.",409);
     if(b.active!==true&&b.active!==false||b.active&&(b.confirm!=="OPEN 100"||terms.length<35||!terms.includes("40%")))return fail("Check the offer terms and confirmation.");
     const write=await db.prepare(`INSERT INTO founding_settings(id,active,terms,changed)
-      SELECT 1,?,?,? WHERE COALESCE((SELECT changed FROM founding_settings WHERE id=1),0)=? AND (SELECT COUNT(*) FROM founding_members)<100
+      SELECT 1,?,?,? WHERE COALESCE((SELECT changed FROM founding_settings WHERE id=1),0)=? AND (SELECT COUNT(*) FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL)<100
       ON CONFLICT(id) DO UPDATE SET active=excluded.active,terms=excluded.terms,changed=excluded.changed`).bind(b.active?1:0,terms,now,state.version).run();
     return write.meta.changes?reply({done:true}):fail("Settings changed. Please refresh.",409);
   }
@@ -377,9 +431,9 @@ async function handle(ctx){
   if(api==="review")return reviewRequest(db,b,now);
   if(api==="redeem"){
     if(!Number.isInteger(b.member)||!services.includes(b.service)||!Number.isSafeInteger(b.base)||b.base<1||b.base>100000000||b.confirm!==true)return fail("Check the service and standard fee.");
-    const member=await db.prepare("SELECT joined FROM founding_members WHERE id=? AND ref=?").bind(b.member,b.ref).first();
+    const member=await db.prepare("SELECT joined FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND id=? AND ref=?").bind(b.member,b.ref).first();
     if(!member)return fail("Invalid membership.",409);
-    const r=await db.prepare("INSERT OR IGNORE INTO founding_history(member,service,base,saved,redeemed) SELECT id,?,?,?,? FROM founding_members WHERE id=? AND ref=? AND EXISTS(SELECT 1 FROM founding_requests WHERE member=? AND instr(', ' || service || ', ', ', ' || ? || ', ')>0 AND reviewed IS NOT NULL AND contacted IS NOT NULL AND json_extract(review,'$.outcome')='Checked' AND json_extract(review,'$.checked')=1)").bind(b.service,b.base,Math.round(b.base*40)/100,now,b.member,b.ref,b.member,b.service).run();
+    const r=await db.prepare("INSERT OR IGNORE INTO founding_history(member,service,base,saved,redeemed) SELECT id,?,?,?,? FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND id=? AND ref=? AND EXISTS(SELECT 1 FROM founding_requests WHERE member=? AND instr(', ' || service || ', ', ', ' || ? || ', ')>0 AND reviewed IS NOT NULL AND contacted IS NOT NULL AND json_extract(review,'$.outcome')='Checked' AND json_extract(review,'$.checked')=1)").bind(b.service,b.base,Math.round(b.base*40)/100,now,b.member,b.ref,b.member,b.service).run();
     return r.meta.changes?reply({done:true}):fail("Check the enquiry review and contact status. A service can be redeemed only once.",409);
   }
   return fail("Not found.",404);
@@ -891,11 +945,21 @@ function updated(){if($("live"))$("live").textContent="Updated "+stamp()+" · Sr
 function render(){if(view==="members")members();else if(view==="requests")drawInbox();else if(view==="posts")posts();else settings()}
 function members(){
  $("content").innerHTML=\`<div class="cols"><div class="stack"><section class="band stack"><div class="between"><div class="eyebrow">Memberships claimed</div><span class="status \${data.active?"on":""}">\${tag(data)}</span></div><div class="number" id="total">\${data.n} <em>/ 100</em></div><div class="track"><div style="width:\${data.n}%"></div></div><div class="between"><small>\${100-data.n} remaining · \${data.history.length} redemptions</small><button id="share">Create social post</button></div></section>
- <div class="panel stack"><div class="between"><h3>Member register</h3><button class="text" id="sync">Refresh</button></div>
- <input id="search" type="search" aria-label="Find members" placeholder="Search name, number, coupon or ID"><div id="list" class="members"></div></div></div>
+ <div class="panel stack"><div class="between"><h3>Member register</h3><a href="?api=register.xlsx" download>Download Excel</a><button class="text" id="sync">Refresh</button></div>
+ <input id="search" type="search" aria-label="Find members" placeholder="Search name, number, coupon or ID"><div id="list" class="members"></div>
+ <details class="divider"><summary>Deleted from system (\${data.deleted.length})</summary>
+ <p class="small">Sri Lanka time · Check the Google Sheet before retrying a submission.</p>
+ \${data.deleted.map(d=>'<div class="divider"><strong>'+key(d.id)+'</strong> · '+val(d.when)+'<br>'+(d.alert==="submitted"?'Google Form submitted':'<button class="line" data-retry-delete="'+d.id+'">Check Sheet · Retry</button>')+'</div>').join("")}</details></div></div>
  <aside class="stack"><div class="panel stack"><h3>\${toContact()} awaiting contact</h3><button id="requestInbox" class="line">Member enquiries</button></div><div class="panel stack"><div class="eyebrow">Campaign status</div><h3>\${data.full?"100 of 100 claimed":data.active?"Registration is open":"Registration is closed"}</h3><p>\${data.full?"The last place has been claimed. No further entries are accepted.":data.active?"The registration page will close at 100 members.":"Visitors cannot register. Confirm your terms before opening."}</p><button class="line" id="manage">Review campaign</button></div>
  <div class="panel stack"><h3>Redemption history</h3><strong>\${money(data.history.reduce((n,r)=>n+r.saved,0))} saved</strong>
  \${data.history.length?data.history.map(h=>'<div class="divider"><small>'+date(h.redeemed)+' · '+key(h.member)+'</small><p>'+val(h.service)+' · '+money(h.saved)+'</p></div>').join(""):"<p>No discounts recorded yet.</p>"}</div></aside></div>\`;
+ document.querySelectorAll("[data-retry-delete]").forEach(btn=>btn.onclick=async()=>{
+   if(!confirm("Only retry if "+key(Number(btn.dataset.retryDelete))+" is missing from the Sheet. Send again?"))return;
+   btn.disabled=true;
+   try{const r=await api("retry-deletion",{member:Number(btn.dataset.retryDelete),confirm:true});
+     await refresh(true);tell(r.submitted?"Google Form submitted.":"Submission unconfirmed. Check the Sheet.");
+   }catch(e){btn.disabled=false;tell(e.message)}
+ });
  bind("requestInbox",()=>{view="requests";nav()});bind("manage",()=>{view="settings";nav()});bind("share",()=>{view="posts";nav()});bind("sync",()=>refresh(true));$("search").oninput=filtered;filtered();
 }
 function filtered(){
@@ -906,7 +970,26 @@ function filtered(){
 function details(id,ticket){
  const m=data.members.find(x=>x.id===id),profile=JSON.parse(m.source),hist=data.history.filter(h=>h.member===id),options=services.filter(s=>!hist.some(h=>h.service===s)&&data.requests.some(r=>r.member===id&&r.service.split(", ").includes(s)&&r.contacted&&r.reviewed&&JSON.parse(r.review).outcome==="Checked"&&JSON.parse(r.review).checked===true));
  modal.innerHTML=\`<div class="stack info"><div class="between"><span class="eyebrow">\${key(id)}</span><button class="text" id="close">Close</button></div><h2>\${val(m.name)}</h2><div>\${val(m.phone)} · Not verified<br>\${val(m.district||"Area not given")} · \${val(m.wedding||"Date undecided")}<br>\${val(m.service)} · \${date(m.joined)}<br>WhatsApp offers · \${m.consent?"Opted in":"No consent"}<br>Source · \${val(profile.from)} · Age · \${val(profile.age||"—")}</div>\${profileData(m)}<div id="reviewResult" role="status"></div>\${recordBlock(m,ticket)}<details><summary>Agreed terms</summary><p class="terms">\${val(m.terms)}</p></details><div id="cardPanel"></div><div class="divider"><h3>Service savings</h3>\${hist.map(h=>'<p>'+val(h.service)+' · '+money(h.saved)+' saved · '+date(h.redeemed)+'</p>').join("")}</div>
- \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:data.requests.some(r=>r.member===id)&&data.requests.filter(r=>r.member===id).every(r=>statusOf(r)==="Redeemed")?"All selected benefits recorded.":"Review the enquiry and mark it contacted before recording a redemption."}</div>\`;
+ \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:data.requests.some(r=>r.member===id)&&data.requests.filter(r=>r.member===id).every(r=>statusOf(r)==="Redeemed")?"All selected benefits recorded.":"Review the enquiry and mark it contacted before recording a redemption."}
+ <div class="divider stack"><button class="line" style="color:#942d22" id="deleteMember">Delete membership</button>
+ <div hidden id="confirmDelete"><strong>Delete \${key(id)} · \${val(m.name)}?</strong>
+ <p>This cancels the pass and frees one place. The number and profiles can register again. Excel keeps the record and a deletion notice goes to Google Sheets. Past enquiries and savings stay on file.</p>
+ <div class="row"><button id="cancelDelete" class="line">Cancel</button><button id="approveDelete" style="background:#862e25;color:white">Confirm deletion</button></div><p id="deleteError" role="alert"></p></div></div></div>\`;
+ bind("deleteMember",()=>{$("confirmDelete").hidden=false;$("deleteMember").hidden=true;$("cancelDelete").focus()});
+ bind("cancelDelete",()=>{$("confirmDelete").hidden=true;$("deleteMember").hidden=false;$("deleteMember").focus()});
+ bind("approveDelete",async()=>{
+   const btn=$("approveDelete"),error=$("deleteError");
+   btn.disabled=$("cancelDelete").disabled=true;btn.textContent="Deleting…";
+   try{
+     const r=await api("delete-member",{member:id,ref:m.ref,confirm:true});
+     if(btn.isConnected)modal.close();
+     data.members=data.members.filter(x=>x.id!==id);
+     data.requests=data.requests.filter(x=>x.member!==id);
+     data.n=data.members.length;
+     view="members";nav();await refresh(true);
+     tell(r.submitted?"Membership deleted · Google Form submitted":"Membership deleted · Check Google Sheet in Deleted from system");
+   }catch(e){error.textContent=e.message;btn.disabled=$("cancelDelete").disabled=false;btn.textContent="Confirm deletion"}
+ });
  bind("close",()=>modal.close());if(!modal.open)modal.showModal();showCard(m,false);wireRecords(m);
  if($("redeem")){const f=$("redeem");f.oninput=()=>{$("price").textContent="Savings "+money(f.elements.base.value*.4)+" · Due "+money(f.elements.base.value*.6)};f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;try{await api("redeem",{member:id,ref:m.ref,service:f.elements.service.value,base:Number(f.elements.base.value),confirm:true});modal.close();await refresh(true);tell("Redemption recorded")}catch(err){$("redeemErr").textContent=err.message;btn.disabled=false}}}
 }
@@ -927,7 +1010,7 @@ function settings(){
 async function refresh(force=false){
  if(refreshing||previewMode||(!force&&document.hidden))return;
  refreshing=true;
- try{const next=await api("members"),changed=!data||next.version!==data.version||next.n!==data.n||next.history.length!==data.history.length||JSON.stringify(next.requests)!==JSON.stringify(data.requests);
+ try{const next=await api("members"),changed=!data||next.version!==data.version||next.n!==data.n||JSON.stringify(next.deleted)!==JSON.stringify(data.deleted)||next.history.length!==data.history.length||JSON.stringify(next.requests)!==JSON.stringify(data.requests);
  if(!data){data=next;nav()}else if(force||changed){if(view==="settings"&&!force){tell("Campaign changed. Refresh before saving.");return}const term=$("search")?.value;data=next;$("tab1").textContent="Enquiries ("+toContact()+")";render();if(term&&$("search")){$("search").value=term;filtered()}}
  updated();
  }catch(e){if($("live"))$("live").textContent="Update failed";tell(e.message)}finally{refreshing=false}

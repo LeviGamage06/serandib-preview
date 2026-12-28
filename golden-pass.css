@@ -1,0 +1,228 @@
+/* The public Golden Pass and its customer-facing studio preview only. */
+.gp {
+  --paper:#faf8f2; --porcelain:#fffefa; --ink:#092f40; --copy:#304a53;
+  --metal:#866037; --line:#d9d2c4; --gutter:clamp(21px,5.7vw,94px);
+  --serif:"Instrument Serif",Georgia,serif; --si:"Noto Serif Sinhala",serif;
+  background:var(--porcelain);color:var(--ink);min-height:100svh;
+  font:400 16px/1.65 Inter,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-size-adjust:100%;
+}
+.gp :is(h1,h2,h3){letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+.gp em{color:var(--metal)}
+.gp p{color:var(--copy);text-wrap:pretty}
+.gp :is(small,.small){color:#485e63;font-size:14px;line-height:1.65}
+.gp [lang="si"]{font-family:var(--si);line-height:1.95;letter-spacing:0}
+.gp a{text-underline-offset:.24em;text-decoration-thickness:1px}
+.gp a:hover{color:var(--metal)}
+.gp :is(a,button,summary,input,textarea):focus-visible{outline:2px solid #976929;outline-offset:4px}
+.gp :where(input,textarea,a,button,summary){scroll-margin-block:48px}
+.gp header{min-height:84px;padding:13px var(--gutter);background:var(--paper);border-color:var(--line)}
+.gp header img{width:159px;margin-left:-12px}
+.gp nav{font:500 14px/1.4 Inter,sans-serif;gap:clamp(24px,3.3vw,56px)}
+.gp nav a{min-height:44px;align-content:center}
+.gp .concierge{display:inline-flex;align-items:center;gap:9px}
+.gp .concierge svg,.gp #couponEntry svg{transform:rotate(-45deg);width:18px;height:18px;color:var(--metal)}
+.gp .kicker,.gp .proof-head span{font:500 11px/1.6 Inter,sans-serif;text-transform:uppercase;letter-spacing:.21em;color:var(--metal)}
+.gp .invitation{display:grid;grid-template-columns:53fr 47fr;min-height:clamp(650px,81svh,840px);background:var(--paper);border-bottom:1px solid var(--line)}
+.gp .still{grid-column:2;grid-row:1;position:relative;min-width:0;background:#122426;overflow:hidden}
+.gp .still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.gp .letter{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(54px,5vw,90px) 4vw;min-width:0;grid-column:1;grid-row:1}
+.gp .crest{display:flex;align-items:center;justify-content:center;gap:19px;color:#9a7546;margin:0 0 22px}
+.gp .crest::before,.gp .crest::after{content:"";width:56px;height:1px;background:#c8b293}
+.gp .crest .blossom{width:48px;height:48px}
+.gp #pass-title{font-size:clamp(79px,8.85vw,154px);font-weight:400;line-height:1.07;letter-spacing:-.044em;margin:14px 0 22px}
+.gp #pass-title em{letter-spacing:-.037em}
+.gp .letter h2{font-size:clamp(28px,2.55vw,43px);line-height:1.13}
+.gp .letter h2 em{font-style:normal}
+.gp .letter p{max-width:43ch;font-size:16px;line-height:1.75;margin:15px auto 0;text-wrap:balance}
+.gp .pass-actions{margin:30px 0 18px;display:flex;align-items:center;justify-content:center;gap:clamp(22px,2.2vw,40px);flex-wrap:wrap}
+.gp :is(button,.btn),.gp #registerLink,.gp #joinBtn,.gp #send{
+  min-height:54px;padding:13px 26px;gap:19px;box-shadow:none;background:var(--ink);border:1px solid var(--ink);border-radius:4px;
+  font:500 15px/1.45 Inter,Arial,sans-serif;letter-spacing:.002em;color:#fffdf7;transition:background .2s,color .2s,border-color .2s;
+}
+.gp .jump{flex:none}
+.gp .btn .jump,.gp #joinBtn svg{color:#ead0a1;transition:transform .23s}
+.gp :is(.btn,button):hover,.gp :is(#registerLink,#joinBtn,#send):hover{box-shadow:none;background:#18475a;border-color:#18475a;color:#fff}
+.gp .btn:hover .jump,.gp #joinBtn:hover svg{transform:translateX(3px)}
+.gp #couponEntry{gap:6px;font-size:15px;font-weight:500}
+.gp .letter small{font-size:13px}
+.gp .letter .links{margin-top:8px}
+.gp .line,.gp .links .line{background:none;color:var(--ink);border-color:#b2b6ad;gap:9px}
+.gp .links .line:hover,.gp .line:hover{color:var(--ink);background:#f1ede4;border-color:var(--metal)}
+.gp footer{padding:34px var(--gutter);background:var(--ink);color:#f8f3e9;border:0;font:400 14px/1.6 Inter,sans-serif;gap:12px}
+.gp footer a{color:#f0d6ad;overflow-wrap:anywhere}
+.gp footer a:hover{color:white}
+.gp #application{width:min(1190px,100% - var(--gutter) * 2);padding:clamp(64px,7vw,110px) 0;margin:0 auto;scroll-margin-top:0;outline:none}
+.gp .issue-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(52px,8vw,135px);align-items:start}
+.gp .proof{position:sticky;top:clamp(20px,6vh,74px);min-width:0}
+.gp #issue-title{font-size:clamp(52px,5vw,79px);letter-spacing:-.034em;margin:12px 0 18px}
+.gp .proof p{max-width:38ch;line-height:1.68}
+.gp .proof-card{
+  container-type:inline-size;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;
+  width:100%;aspect-ratio:1.7;overflow:hidden;margin-top:35px;border-radius:12px;
+  background:linear-gradient(114deg,#092939,#143f50 63%,#082939);color:#f1d9a8;
+  box-shadow:0 18px 38px -21px #08273687;
+}
+.gp .proof-card::before,.gp .proof-card::after{content:"";position:absolute;inset:9px;border:1px solid #e7c68d9e;border-radius:6px;pointer-events:none}
+.gp .proof-card::after{inset:12px;border-color:#e7c68d55;border-radius:4px}
+.gp .foil{position:absolute;inset:-6% -27% auto auto;transform:rotate(-15deg);width:71%;color:#ecc79442;z-index:-1}
+.gp .foil svg{width:100%;display:block;stroke-width:.22}
+.gp .foil svg path{stroke-width:.2}
+.gp .proof-head{display:flex;align-items:center;justify-content:space-between;padding:6cqw 8cqw 0 6cqw}
+.gp .proof-head img{width:26cqw;height:auto}
+.gp .proof-head span{font-size:clamp(9px,2.4cqw,12px);color:inherit;letter-spacing:.19em}
+.gp .proof-title{font:400 12.8cqw/1.1 var(--serif);letter-spacing:-.03em;margin:0 8cqw}
+.gp .proof-title em{color:inherit}
+.gp .signature{margin:0 8cqw 7.5cqw;line-height:1.35;font-size:4cqw;letter-spacing:.02em;overflow-wrap:anywhere;font-family:Inter,var(--si);color:#f9e4ba}
+.gp .signature.long{font-size:3.45cqw}
+.gp .signature.compact{font-size:3.1cqw}
+.gp #join,.gp .part,.gp .personal{display:grid;min-width:0;grid-template-columns:minmax(0,1fr)}
+.gp #join{gap:44px}
+.gp .part{gap:20px}
+.gp .part+.part{border-top:1px solid var(--line);padding-top:38px}
+.gp .part>h3,.gp .termsHead h2{display:flex;align-items:baseline;gap:17px;font-size:clamp(34px,3.1vw,48px);margin:0 0 4px}
+.gp .part h3 i,.gp .review .termsHead h2::before{color:var(--metal);font:italic 24px/1 var(--serif);letter-spacing:0}
+.gp .review .termsHead h2::before{content:"03"}
+.gp .personal{grid-template-columns:minmax(0,1fr) minmax(105px,31%);gap:20px}
+.gp .personal label:nth-child(-n+2){grid-column:1/-1}
+.gp label{color:var(--ink);font:500 14px/1.55 Inter,sans-serif}
+.gp input:not([type=checkbox],[type=radio]),.gp textarea{
+  color:var(--ink);border-radius:4px;font:400 16px/1.45 Inter,var(--si);background:white;
+  padding:14px 15px;min-height:53px;border:1px solid #bcc5c2;margin-top:8px;transition:border-color .2s;
+}
+.gp :is(input,textarea)::placeholder{opacity:1;color:#69777b}
+.gp :is(input,textarea):focus{outline-color:#9b7546;border-color:#9b7546}
+.gp :is(input,textarea):user-invalid{border-color:#9a4836}
+.gp .part p{font-size:15px}
+.gp .part p[lang=si]{font-size:14px;margin-top:-12px}
+.gp .links{display:flex;gap:12px}
+.gp #application .links a{flex:1 1 0;min-height:50px;padding:10px;font-size:14px}
+.gp .links svg{width:18px;height:18px;flex:none}
+.gp #profile-hint{margin-top:-10px}
+.gp label.check{font-weight:400;display:flex;gap:14px;align-items:flex-start;font-size:15px;line-height:1.65;cursor:pointer}
+.gp .check [lang=si]{margin-top:8px;font-size:14px}
+.gp input:is([type=checkbox],[type=radio]){accent-color:var(--ink);height:21px;width:21px;margin:2px 0;flex:none;cursor:pointer}
+.gp #membership-terms{scroll-margin:32px;min-width:0}
+.gp .termsHead{padding:0 0 22px}
+.gp .termsHead p[lang=si],.gp .part .termsHead p[lang=si]{font-size:17px;color:var(--metal);margin:6px 0 0}
+.gp .termsHead p.termBrief{font-size:15px;color:var(--copy);margin-top:14px;line-height:1.65}
+.gp .termsHead p.termBrief[lang=si],.gp .part .termsHead p.termBrief[lang=si]{font-size:14px;margin-top:4px;color:var(--copy);line-height:1.95}
+.gp .termsBody{gap:0;border-top:1px solid #cfc6b5}
+.gp details.passTerms{border-bottom:1px solid #cfc6b5}
+.gp details.passTerms summary{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:12px 1px;color:var(--ink);background:transparent;
+  border:0;border-radius:0;list-style:none;font-size:16px;font-weight:500;
+}
+.gp summary::-webkit-details-marker{display:none}
+.gp .passTerms summary::after{content:"";width:17px;height:17px;flex:none;background:linear-gradient(var(--metal) 0 0) center/100% 1.5px no-repeat,linear-gradient(var(--metal) 0 0) center/1.5px 100% no-repeat}
+.gp .passTerms[open] summary::after{background-size:100% 1.5px,0 0}
+.gp .passTerms[open] summary,.gp .passTerms summary:hover{color:var(--metal);margin-bottom:0}
+.gp .passTerms>div{border-color:#e8e2d7;padding:18px 0;gap:16px}
+.gp .passTerms b{font-weight:500}
+.gp .passTerms[lang=si] p{line-height:2;font-size:15px}
+.gp .privacy{margin:6px 0;background:#f5f2e9;border-left:2px solid #b89867;padding:20px 22px;color:var(--ink)}
+.gp .privacy h3{display:flex;align-items:center;gap:9px;font:500 15px/1.45 Inter,sans-serif;margin:0 0 8px;letter-spacing:0}
+.gp .privacy svg{color:var(--metal);flex:none}
+.gp .privacy p{font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.gp .privacy a{color:var(--ink)}
+.gp #joinBtn,.gp #send{min-height:58px;font-size:16px;width:100%;margin-top:6px}
+.gp #joinError,.gp #enquiryError{border-left:2px solid #a6513b;padding:8px 14px;background:#fdf5f0}
+.gp #cardPanel{scroll-margin:32px}
+.gp #cardPanel:not(:empty){margin:0 auto 48px}
+.gp #cardPanel+#membership-terms{max-width:650px;margin:auto}
+.gp #cardPanel .card{padding:0}
+.gp .voucher{background:#f7f0e1;border:1px solid #decda9;border-radius:4px}
+
+.gp-use .forms{width:min(760px,100% - var(--gutter) * 2);margin:clamp(42px,6vw,88px) auto;gap:18px}
+.gp-use .forms h1{font-size:clamp(54px,6vw,86px);letter-spacing:-.035em}
+.gp-use .forms>p{max-width:65ch}
+.gp-use #enquiry{padding:32px 0 10px;border:0;border-top:1px solid var(--line);border-radius:0;margin:12px 0 0;gap:24px;background:none}
+.gp-use #enquiry .grid label:first-child{grid-column:1/-1}
+.gp-use .picks legend{font:32px/1.15 var(--serif);letter-spacing:-.016em}
+.gp-use .picks label{align-items:center;border-radius:4px;min-height:56px;padding:14px 18px}
+.gp-use .picks label:has(:checked){background:#f6f2e8;border-color:#b19162}
+.gp-use .picks b{font-weight:500;color:#755123}
+.gp-use .picks input{margin:0}
+.gp-use .passLaunch,.gp-use .terms#selection{background:none;padding:0}
+.gp-use .passLaunch p{margin-top:12px}
+.gp-use .terms#selection{font-size:15px;color:#805b2a;border-block:1px solid var(--line);padding:15px 0}
+.gp-use .termsBox{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:16px 20px}
+.gp-use .termsBox>summary{list-style:none;font-size:15px;color:var(--ink);font-family:Inter,var(--si)}
+.gp-use .termsBox>summary::after{content:"+";float:right}
+.gp-use .termsBox[open]>summary::after{content:"−"}
+.gp-use .termsBox[open]>summary{margin-bottom:30px}
+.gp-use .termsBox .termsHead h2,.gp-use .termsBox .termsHead p:first-of-type{display:none}
+.gp-use #enquiry,.gp-use .forms{overflow-wrap:anywhere}
+@media(max-width:1000px){
+  .gp .invitation{min-height:620px}
+  .gp .letter{padding-inline:3vw}
+  .gp .letter p{font-size:15px}
+  .gp .pass-actions{gap:16px}
+  .gp #registerLink{padding-inline:18px;gap:13px}
+  .gp .issue-layout{gap:5.5vw}
+}
+@media(max-width:800px){
+  .gp header{min-height:65px;padding:10px var(--gutter)}
+  .gp header img{width:132px;margin-left:-11px}
+  .gp nav .hideSmall{display:none}
+  .gp .invitation{display:flex;flex-direction:column;min-height:0}
+  .gp .still{width:100%;height:clamp(221px,min(81vw,37svh),432px)}
+  .gp .still img{object-position:center 35%}
+  .gp .letter{position:relative;padding:39px var(--gutter) 42px}
+  .gp .crest{position:absolute;top:0;margin:0;width:64px;height:64px;border-radius:50%;background:var(--paper);transform:translateY(-50%)}
+  .gp .crest::before,.gp .crest::after{display:none}
+  .gp .crest .blossom{width:37px;height:37px}
+  .gp .kicker{font-size:10.5px;letter-spacing:.18em}
+  .gp #pass-title{font-size:clamp(62px,19.6vw,96px);line-height:1.02;margin:11px 0 17px}
+  .gp .letter h2{font-size:clamp(25px,6.65vw,34px);line-height:1.17}
+  .gp .letter p{font-size:15px;line-height:1.64;margin-top:12px;max-width:42ch}
+  .gp .pass-actions{margin:24px 0 14px;gap:22px}
+  .gp .letter small{font-size:13px}
+  .gp #application{width:min(560px,100% - var(--gutter) * 2);padding-block:50px 60px}
+  .gp .issue-layout{grid-template-columns:minmax(0,1fr);gap:42px}
+  .gp .proof{position:static}
+  .gp #issue-title{font-size:clamp(44px,12vw,64px);margin:9px 0 14px}
+  .gp .proof p{font-size:15px}
+  .gp .proof-card{margin:24px auto 0;max-width:420px}
+  .gp .personal{gap:17px 14px}
+  .gp #join{gap:34px}
+  .gp .part{gap:17px}
+  .gp .part+.part{padding-top:30px}
+  .gp .part>h3,.gp .termsHead h2{font-size:36px;gap:12px}
+  .gp .part h3 i,.gp .review .termsHead h2::before{font-size:21px}
+  .gp .privacy{padding:17px 16px}
+  .gp .termsHead p.termBrief{font-size:14px}
+  .gp .termsHead{padding-bottom:17px}
+  .gp .check [lang=si]{font-size:14px}
+  .gp footer{justify-content:center;text-align:center;padding-block:29px;font-size:13px;gap:6px}
+  .gp-use .forms h1{font-size:clamp(43px,11.2vw,68px)}
+  .gp-use .grid{grid-template-columns:minmax(0,1fr)}
+  .gp-use #enquiry{gap:20px}
+  .gp-use .picks label{flex-wrap:nowrap;gap:10px;padding-inline:12px}
+  .gp-use .picks legend{font-size:28px}
+  .gp-use .termsBox{padding:15px}
+}
+@media(min-width:520px) and (max-width:800px){.gp .still img{object-position:center 50%}}
+@media(max-width:410px){
+  .gp .pass-actions{gap:16px}
+  .gp #couponEntry{gap:3px;font-size:14px}
+  .gp #registerLink{padding-inline:15px;gap:9px;font-size:14px}
+  .gp .letter h2{max-width:28ch}
+  .gp .personal{grid-template-columns:minmax(0,1fr) 85px}
+}
+@media(max-width:355px){
+  .gp .pass-actions{flex-direction:column;align-items:stretch;gap:6px;width:100%}
+  .gp #couponEntry{justify-content:center}
+  .gp header img{width:116px}
+  .gp .termsHead h2,.gp .part>h3{font-size:31px}
+  .gp .links{gap:8px}
+  .gp #application .links a{font-size:13px;gap:6px;padding:9px 5px}
+  .gp .privacy a{font-size:13px}
+  .gp label.check{font-size:14px;gap:10px}
+}
+@media(max-height:610px){.gp .proof{position:static}}
+@media(prefers-reduced-motion:no-preference){
+  .gp .letter{animation:pass-arrive .48s ease-out both}
+  @keyframes pass-arrive{from{opacity:.15;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.gp *{transition:none!important}}

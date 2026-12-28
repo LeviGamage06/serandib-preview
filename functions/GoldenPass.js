@@ -266,7 +266,7 @@ const layout=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 [lang=si]{font-family:"Noto Serif Sinhala",sans-serif;line-height:1.9}#application{width:min(960px,92vw)}.termsHead{padding:24px 4px 8px}.termsHead h2{margin:10px 0 8px;font-size:clamp(38px,5vw,58px)}.termsHead p{color:#79562d;font-size:19px}.termsBody{display:grid;grid-template-columns:1fr 1fr;gap:30px}.passTerms{min-width:0}.passTerms h3{margin-bottom:14px;font-size:24px}.passTerms[lang=si] h3{font:20px/1.65 "Noto Serif Sinhala",serif}.passTerms>div{display:flex;gap:12px;padding:16px 0;border-top:1px solid #dfd5c3}.passTerms b{font-weight:600;color:var(--ink);font-size:16px}.passTerms p{margin-top:6px;font-size:15px;line-height:1.65}.passTerms[lang=si] p{line-height:1.98}.passTerms span{flex:none;font:italic 26px/1.05 var(--serif);color:#8d642b}.check>span{min-width:0}.check [lang=si],small[lang=si]{display:block;margin-top:6px;font-size:14px}.termsBox{border:1px solid #d9ceb6;border-radius:12px;padding:14px 20px}.pdfLink{font-weight:500;min-height:54px}.pdfLink:not([href]){opacity:.8}.card canvas,.card,.card>*{min-width:0;max-width:100%}#cardPanel .card{max-width:590px}.card,.panel,.forms,dialog,.stack{overflow-wrap:anywhere}.passLaunch{padding:13px;background:#f8f2e2;border-radius:12px}.passLaunch p{font-size:14px}.waChoice{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.waChoice input{margin:5px 0}.termsBody,.termsHead,.check,.info,.termsHead *{min-width:0}.forms .panel{padding:clamp(16px,3vw,32px)}.card .btn{white-space:normal}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}button,.btn,summary{overflow-wrap:anywhere}a[download]{width:100%}#application .links a{min-height:44px}.grid input{font-size:16px}#sheetTests{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:760px){.termsBody,.grid{grid-template-columns:minmax(0,1fr)}.termsBody{gap:20px}.termsHead{padding:4px 0}.termsBox{padding:12px}.intro .eyebrow{font-size:10px}.picks legend{font-size:26px}.info{min-width:0}#application .links a{flex:1 1 auto}.passTerms>div{padding:12px 0;gap:10px}.passTerms p{font-size:15px}.forms{width:92vw}.intro{min-width:0}.intro h1{max-width:100%}.check{overflow-wrap:anywhere}.member,.between,.row,.tabs,.cols,.grid{min-width:0}.stack > *{min-width:0}}@media(max-width:370px){.intro h1{font-size:49px}.picks label{flex-wrap:wrap}.picks b{font-size:11px}.links{gap:5px}.intro .links a{padding:10px}.termsBody{min-width:0}.card button,.card .btn{padding:12px}.hero{grid-template-columns:minmax(0,1fr)}}
 
 .termsBody{grid-template-columns:minmax(0,1fr);gap:8px}.passTerms summary{display:list-item;padding:14px 18px;background:#f6f0e6;border:1px solid #e5d5ba;border-radius:12px;color:#654724;font-weight:500;min-height:50px}.passTerms[open] summary{background:#073044;color:white;border-color:#073044;margin-bottom:8px}.passTerms[lang=si] summary{font-size:16px}.termsHead p.termBrief{font-size:15px;line-height:1.83;margin-top:8px;color:#234957}.termsHead .termBrief + .termBrief{margin-top:2px}.passTerms div>div{max-width:720px}.passLaunch input{width:20px;height:20px;flex:none;accent-color:#073044;margin:0}
-</style></head><body><div id="root"><main class="inner"><img class="logo" src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib"><p class="mid section">Golden Pass</p><noscript>Please enable JavaScript for membership updates.</noscript></main></div><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
+</style><link rel="stylesheet" href="/golden-pass.css?v=edition-1"></head><body><div id="root"><main class="inner"><img class="logo" src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib"><p class="mid section">Golden Pass</p><noscript>Please enable JavaScript for membership updates.</noscript></main></div><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
 const sharedCode=`"use strict";
 const $=id=>document.getElementById(id), root=$("root"), modal=$("dialog"), socialURL=location.origin+"/GoldenPass", services=["Digital invitations","Bridal dressing","Wedding planning"], contact="https://wa.me/94707675485";
 const val=s=>String(s??"").replace(/[&<>"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[s]);
@@ -279,7 +279,7 @@ async function api(path,body){
   const data=await r.json().catch(()=>({error:"Connection unavailable. Please refresh."}));
   if(!r.ok||data.error){if(r.status===403&&path==="members"){if(modal.open)modal.close();root.innerHTML='<section class="inner"><h2>Session ended</h2><p>Reopen your private studio to sign in again.</p></section>'}throw Error(data.error||"Try again later.")}return data;
 }
-const header=owner=>'<header><a href="/"><img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning"></a>'+(owner?'<nav><a href="/GoldenPass" target="_blank" rel="noreferrer">Public page</a><button id="logout" class="text">Sign out</button></nav>':'<nav><a href="/invitations" class="hideSmall">Digital invitations</a><a href="/consultation" class="hideSmall">Bridal dressing</a><a href="'+contact+'" target="_blank" rel="noreferrer">Contact us</a></nav>')+'</header>';
+const header=owner=>'<header><a href="/"><img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning"></a>'+(owner?'<nav><a href="/GoldenPass" target="_blank" rel="noreferrer">Public page</a><button id="logout" class="text">Sign out</button></nav>':'<nav><a href="/invitations" class="hideSmall">Digital invitations</a><a href="/consultation" class="hideSmall">Bridal dressing</a><a class="concierge" href="'+contact+'" target="_blank" rel="noreferrer">Contact us'+jump+'</a></nav>')+'</header>';
 const footer='<footer><span>Serandib Wedding Planning · Sri Lanka</span><a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a></footer>';
 const social='<div class="links"><a class="btn line" href="https://www.facebook.com/SerandibWeddingPlanning/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-9h3l.5-3H13V8q0-2 2-2h2V3h-3q-5 0-5 5v2H6v3h3v9z"/></svg>Facebook</a><a class="btn line" href="https://www.instagram.com/serandibweddingplanning/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8"/></svg>Instagram</a></div>';
 const picture=src=>new Promise((resolve,reject)=>{const p=new Image();p.onload=()=>resolve(p);p.onerror=()=>reject(Error("Could not load the artwork. Refresh and try again."));p.src=src});
@@ -289,9 +289,13 @@ function write(c,str,y,style,color,width,x=c.canvas.width/2){
 }
 function makePNG(canvas){return new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error("Image unavailable.")),"image/png"))}
 async function download(canvas,name){const a=document.createElement("a");a.href=URL.createObjectURL(await makePNG(canvas));a.download=name+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+const flower = '<svg class="blossom" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+
+  [0,72,144,216,288].map(a=>'<g transform="rotate('+a+' 32 32)"><path d="M32 32C21 26 17 13 24 6C30 0 43 3 43 15C43 22 39 28 32 32Z" stroke-width="1.25"/><path d="M32 32C31 21 37 10 41 9M31 29C25 20 25 12 28 8M31 25C30 18 31 12 35 7" stroke-width=".75"/></g>').join('')+'</svg>';
+const jump = '<svg class="jump" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>';
+const lock = '<svg aria-hidden="true" width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.45"><rect x="3" y="9.5" width="14" height="10.5" rx="2"/><path d="M5.5 9V6a4.5 4.5 0 0 1 9 0v3M10 13.5v2.7"/></svg>';
 function benefits(){
- const group=(lng,title)=>'<details lang="'+lng+'" class="passTerms"><summary>'+title+'</summary>'+passText[lng].map(([k,v],i)=>'<div><span>0'+(i+1)+'</span><div><b>'+val(k)+'</b><p>'+val(v)+'</p></div></div>').join("")+'</details>';
- return '<div class="termsHead"><span class="eyebrow">Serandib &nbsp; / &nbsp; Golden Pass</span><h2>Membership terms</h2><p lang="si">සාමාජිකත්ව කොන්දේසි</p><p class="termBrief">Free · One enquiry · Valid until your wedding</p><p class="termBrief" lang="si">නොමිලේ · එක් විමසීමක් සඳහා පමණයි · විවාහ දිනය තෙක් වලංගුයි</p></div><div class="termsBody">'+group("si","සිංහලෙන් කියවන්න")+group("en","Read in English")+'</div>';
+  const group=(lng,title)=>'<details lang="'+lng+'" class="passTerms"><summary>'+title+'</summary>'+passText[lng].map(([k,v],i)=>'<div><span aria-hidden="true">0'+(i+1)+'</span><div><b>'+val(k)+'</b><p>'+val(v)+'</p></div></div>').join("")+'</details>';
+  return '<section id="membership-terms" aria-labelledby="terms-title"><div class="termsHead"><h2 id="terms-title">Membership terms</h2><p lang="si">සාමාජිකත්ව කොන්දේසි</p><p class="termBrief">Free to join · One enquiry · Valid until your wedding</p><p class="termBrief" lang="si">නොමිලේ · එක් විමසීමක් සඳහා පමණයි · විවාහ දිනය තෙක් වලංගුයි</p></div><div class="termsBody">'+group("si","සිංහලෙන් කියවන්න")+group("en","Read in English")+'</div></section>';
 }
 const goldenPath="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1";
 function bookletPDF(images,code){
@@ -428,8 +432,9 @@ function couponPanel(m,demo){
  return '<div class="voucher"><small>'+(demo?'Sample coupon · preview only':'Your one-use Golden Pass code')+'</small><strong id="issued">'+val(demo?"F100-DEMO-DEMO-DEMO-DEMO":m.coupon)+'</strong><small>'+(demo?'No membership issued':'Valid until your wedding · විවාහ දිනය තෙක් වලංගුයි')+'</small></div>';
 }
 function enquiryPage(preview=false){
+ root.className="gp gp-use";
  root.innerHTML=(preview?'<header><strong>Private preview · no enquiry sent</strong><button class="line" id="return">Back to dashboard</button></header>':header(false))+\`
-  <main class="forms stack"><div class="eyebrow">Serandib · Special 100</div>
+  <main class="forms stack"><div class="kicker">Serandib Wedding Planning</div>
   <h1>Use your <em>Golden Pass</em></h1>
   <p>Enter the code on your membership card and the WhatsApp number you registered with. We'll check your details and contact you to discuss availability and your quote.</p>
   <form class="panel stack" id="enquiry">
@@ -502,65 +507,128 @@ function enquiryPage(preview=false){
 }
 
 function showCard(m,demo){
-  const pane=$("cardPanel");pane.innerHTML='<div class="stack card mid"><h2>'+(demo?'Membership preview':'Your Golden Pass is ready')+'</h2><canvas id="memberCard" aria-label="Membership card"></canvas><p>'+val(m.name)+' · '+(demo?'Preview only':key(m.id))+'</p>'+couponPanel(m,demo)+'<button id="copyCoupon" class="line">Copy coupon code</button><button id="saveCard" disabled>Save card · PNG</button><a class="btn line pdfLink" id="passPDF" role="button">Preparing PDF…</a><small lang="si">කේතය සහ කොන්දේසි සිංහලෙන් සහ ඉංග්‍රීසියෙන් PDF ලෙස ලබාගන්න.</small>'+(demo?'':'<small>Keep your coupon private. Save this card now. Use this code once with your registered WhatsApp number at www.serandibweddingplanning.web.lk/GoldenPass. Select every service you want in that enquiry. Your date is subject to availability.</small>')+'</div>';
+  const pane=$("cardPanel");pane.innerHTML='<div class="stack card mid"><h2 tabindex="-1">'+(demo?'Membership preview':'Your Golden Pass is ready')+'</h2><canvas id="memberCard" aria-label="Membership card"></canvas><p>'+val(m.name)+' · '+(demo?'Preview only':key(m.id))+'</p>'+couponPanel(m,demo)+'<button id="copyCoupon" class="line">Copy coupon code</button><button id="saveCard" disabled>Save card · PNG</button><a class="btn line pdfLink" id="passPDF" role="button">Preparing PDF…</a><small lang="si">කේතය සහ කොන්දේසි සිංහලෙන් සහ ඉංග්‍රීසියෙන් PDF ලෙස ලබාගන්න.</small>'+(demo?'':'<small>Keep your coupon private. Save this card now. Use this code once with your registered WhatsApp number at www.serandibweddingplanning.web.lk/GoldenPass. Select every service you want in that enquiry. Your date is subject to availability.</small>')+'</div>';
   bind("copyCoupon",async()=>{try{await navigator.clipboard.writeText(pane.querySelector("#issued").textContent);tell("Coupon copied")}catch{tell("Select and copy the coupon above.")}});
   const cn=$("memberCard");drawCard(cn,m,demo).then(()=>{if(!cn.isConnected)return;offerPDF($("passPDF"),cn,m,demo);$("saveCard").disabled=false;bind("saveCard",()=>download(cn,demo?"Serandib-sample":key(m.id)))}).catch(e=>tell(e.message));
 }
 
 
 function formContent(s,preview){
-return \`<section class="forms stack" id="application">
-<div class="eyebrow">\${preview?"Private preview · nothing saved":"A gift for our first 100 couples"}</div><h2>Your name in <em>gold.</em></h2>
-<p>Six details, then your pass is ready to save. No wedding date needed today. Follow both pages using the accounts you enter here. Only the first 100 applications qualify.</p>\${social}<p lang="si">ඔබේ ගිණුම් දෙකෙන්ම අපගේ පිටු දෙක අනුගමනය කර පහතින් ලියාපදිංචි වන්න.</p>
-<form id="join" class="stack panel"><div class="grid">
-<label>Full name<input required name="name" autocomplete="name" maxlength="64" minlength="2" placeholder="As you’d like it on your pass"></label>
-<label>WhatsApp number<input required type="tel" name="phone" maxlength="26" autocomplete="tel" placeholder="+94 7X XXX XXXX"></label>
-<label>Where you live<input required name="district" autocomplete="address-level2" minlength="2" maxlength="56" placeholder="Your town or area"></label>
-<label>Age<input required type="number" inputmode="numeric" min="18" max="120" step="1" name="age" placeholder="In years · 18+"></label>
-<label>Facebook profile link<input required type="url" name="fb" inputmode="url" maxlength="350" placeholder="https://www.facebook.com/…" spellcheck="false" autocapitalize="none"></label>
-<label>Instagram profile link<input required type="url" name="ig" inputmode="url" maxlength="350" placeholder="https://www.instagram.com/…" spellcheck="false" autocapitalize="none"></label></div>
-<input name="website" hidden autocomplete="off">
-<small>Copy each link from your own profile. We compare these accounts with our records at every enquiry. Never send us a password.</small>
-<div class="divider stack">\${benefits()}
-<label class="check"><input type="checkbox" required name="following"><span>I follow both Serandib pages from the Facebook and Instagram accounts linked above. These are my own accounts.<small lang="si">ඉහත සඳහන් මගේම Facebook සහ Instagram ගිණුම්වලින් Serandib පිටු දෙකම අනුගමනය කරන බව තහවුරු කරනවා.</small></span></label>
-<small>We use your details to create your pass, review your enquiry and contact you about it. Your registration stays in our private Cloudflare database. When you enquire, we send these details to our team via Google Forms, Sheets and email. For access, corrections or removal, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</small>
-<label class="check"><input name="agree" type="checkbox" required><span>I accept these terms and agree to this use of my details.<small lang="si">මෙම කොන්දේසිවලට සහ ඉහත සඳහන් අරමුණු සඳහා මගේ තොරතුරු භාවිත කිරීමට එකඟ වෙමි.</small></span></label></div>
-<div id="joinError" role="alert" class="alert"></div><button id="joinBtn" type="submit">\${preview?"Preview my pass":"Get my Golden Pass"}</button></form><div id="cardPanel"></div></section>\`
+ return \`<section id="application" aria-labelledby="issue-title" tabindex="-1">
+  <div class="issue-layout">
+   <div class="proof">
+    <div class="kicker">\${preview?"Private preview · nothing saved":"Your complimentary pass"}</div>
+    <h2 id="issue-title">Your name in <em>gold.</em></h2>
+    <p>Enter your name to see it on your pass. You can register before you’ve chosen a wedding date.</p>
+    <div class="proof-card" aria-hidden="true">
+     <div class="foil">\${flower}</div>
+     <div class="proof-head"><img src="/assets/brand/serandib-wordmark-ivory.svg" width="110" height="37" alt=""><span>Preview</span></div>
+     <div class="proof-title">Golden <em>Pass</em></div>
+     <div class="signature" id="signature" dir="auto">Your name</div>
+    </div>
+   </div>
+   <form id="join">
+    <section class="part" aria-labelledby="about-title">
+     <h3 id="about-title"><i aria-hidden="true">01</i> Your details</h3>
+     <div class="personal">
+      <label>Full name<input required name="name" autocomplete="name" maxlength="64" minlength="2" placeholder="Name to print on your pass" enterkeyhint="next"></label>
+      <label>WhatsApp number<input required type="tel" name="phone" maxlength="26" autocomplete="tel" placeholder="+94 7X XXX XXXX" enterkeyhint="next"></label>
+      <label>Where you live<input required name="district" autocomplete="address-level2" minlength="2" maxlength="56" placeholder="Town or area" enterkeyhint="next"></label>
+      <label>Age<input required type="number" inputmode="numeric" min="18" max="120" step="1" name="age" placeholder="18+" enterkeyhint="next"></label>
+     </div>
+    </section>
+    <section class="part" aria-labelledby="social-title">
+     <h3 id="social-title"><i aria-hidden="true">02</i> Your social profiles</h3>
+     <p>Follow both Serandib pages, then paste the links to the profiles you used.</p>
+     <p lang="si">ඔබේම ගිණුම්වලින් අපේ පිටු දෙකම අනුගමනය කර ඔබේ ප්‍රොෆයිල් දෙකේ සබැඳි පහතින් ඇතුළත් කරන්න.</p>
+     \${social}
+     <label>Facebook profile link<input required type="url" name="fb" inputmode="url" maxlength="350" placeholder="https://www.facebook.com/…" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="profile-hint" enterkeyhint="next"></label>
+     <label>Instagram profile link<input required type="url" name="ig" inputmode="url" maxlength="350" placeholder="https://www.instagram.com/…" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="profile-hint"></label>
+     <input name="website" hidden autocomplete="off">
+     <small id="profile-hint">We check these profiles against our records when you enquire. Never send us a password.</small>
+     <label class="check"><input type="checkbox" required name="following"><span>I follow both Serandib pages from the Facebook and Instagram accounts linked above. These are my own accounts.<small lang="si">ඉහත සඳහන් මගේම Facebook සහ Instagram ගිණුම්වලින් Serandib පිටු දෙකම අනුගමනය කරන බව තහවුරු කරනවා.</small></span></label>
+    </section>
+    <section class="part review">
+     \${benefits()}
+     <div class="privacy"><h3>\${lock} How we use your details</h3>
+      <p>We use your details to create your pass, review your enquiry and contact you about it. Your registration stays in our private Serandib client database. When you enquire, our system automatically records everything and notifies us, so nothing ever gets missed or overlooked. For access, corrections or removal, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</p>
+     </div>
+     <label class="check"><input name="agree" type="checkbox" required><span>I accept these terms and agree to this use of my details.<small lang="si">මෙම කොන්දේසිවලට සහ ඉහත සඳහන් අරමුණු සඳහා මගේ තොරතුරු භාවිත කිරීමට එකඟ වෙමි.</small></span></label>
+     <div id="joinError" role="alert" class="alert" tabindex="-1"></div>
+     <button id="joinBtn" type="submit"><span>\${preview?"Preview my pass":"Get my Golden Pass"}</span>\${jump}</button>
+    </section>
+   </form>
+  </div><div id="cardPanel"></div></section>\`
 }
 
 function bindRegistration(s,preview){
   const form=$("join");if(!form)return;
+  const field=form.elements.namedItem("name"),signature=$("signature");
+  function personalise(){
+    const name=field.value.trim().replace(/\\s+/g," ");
+    signature.textContent=name||"Your name";
+    signature.classList.toggle("long",name.length>22);
+    signature.classList.toggle("compact",name.length>40);
+  }
+  field.addEventListener("input",personalise);
+  field.addEventListener("change",personalise);
+  personalise();
   for(const id of ["fb","ig"])form.elements[id].addEventListener("blur",e=>{const t=e.target;t.value=t.value.trim().replace(/^(?=(?:www\\.|m\\.)?(?:facebook|instagram)\\.com\\/)/i,"https://")});
   form.onsubmit=async e=>{
-    e.preventDefault();const f=Object.fromEntries(new FormData(form));f.agree=!!f.agree;f.from=new URLSearchParams(location.search).get("from");f.version=s.version;f.following=!!f.following;f.conditions="gp-wedding-v2";
+    e.preventDefault();if($("joinBtn").disabled)return;const f=Object.fromEntries(new FormData(form));f.agree=!!f.agree;f.from=new URLSearchParams(location.search).get("from");f.version=s.version;f.following=!!f.following;f.conditions="gp-wedding-v2";
     $("joinError").textContent="";$("joinBtn").disabled=true;
+    const submitLabel=$("joinBtn").querySelector("span"),ready=submitLabel.textContent;
+    submitLabel.textContent="Preparing your pass…";form.setAttribute("aria-busy","true");
     try{
       const m=preview?{name:f.name}:(await api("join",f)).member;
-      if(!preview){form.reset();$("application").innerHTML='<div id="cardPanel"></div>'+benefits();$("registerLink")?.remove()}
+      if(!preview){form.reset();$("application").removeAttribute("aria-labelledby");$("application").innerHTML='<div id="cardPanel"></div>'+benefits();$("registerLink")?.remove()}
       showCard(m,preview);
       if(!preview){
         const start=document.createElement("button");start.textContent="Enquire with my pass";start.className="line";
         start.onclick=()=>{enquiryPage();$("memberCode").value=m.coupon;$("enquiry").elements.phone.value=f.phone;};
         $("cardPanel").querySelector(".card").append(start);
       }
-      $("cardPanel").scrollIntoView({block:"center"});
-    }catch(error){$("joinError").textContent=error.message;$("joinBtn").disabled=false}
-    if(preview)$("joinBtn").disabled=false;
+      $("cardPanel").querySelector("h2")?.focus({preventScroll:true});
+      $("cardPanel").scrollIntoView({block:"start"});
+    }catch(error){
+      if($("joinError")){$("joinError").textContent=error.message;$("joinError").focus()}
+      else tell(error.message);
+    }finally{
+      if(form.isConnected){submitLabel.textContent=ready;form.removeAttribute("aria-busy");$("joinBtn").disabled=false}
+    }
   }
 }
 function landing(s,preview=false){
  const active=s.active;
- const heading=s.full?"All 100 passes claimed":active?"Save 40% on each service you choose.":"Registration is closed";
- const body=s.full?"Thank you for being part of our first 100. Already have a pass? You can still use it here.":active?"Digital invitations, bridal dressing or wedding planning. Choose one, two or all three in a single enquiry. Follow both pages and register for free. Your pass is valid until your wedding.":"Follow Serandib for registration updates. If you already have a pass, you can use it below.";
+ root.className="gp";
+ const heading=s.full?"All 100 passes claimed":active?'Save <em>40%</em> on each service you choose.':s.paused?"Registration is paused":"Registration is closed";
+ const body=s.full?"Thank you for being part of our first 100. Already have a pass? You can still use it here.":active?"Choose digital invitations, bridal dressing or wedding planning in one enquiry. Your free pass is valid until your wedding.":"Follow Serandib for registration updates. If you already have a pass, you can use it below.";
  root.innerHTML=(preview?'<header><b>Private preview · no places used</b><button id="back" class="line">Back to dashboard</button></header>':header(false))+\`
- <main><section class="hero"><div class="photo" role="img" aria-label="Ivory envelope sealed with a gold frangipani"></div><div class="intro">
- <div class="eyebrow">Serandib &nbsp; · &nbsp; The first 100 couples</div>
- <h1>Golden <em>Pass</em></h1><h3>\${heading}</h3><p>\${body}</p>
- <div class="row">\${active?'<a class="btn" id="registerLink" href="#application">Claim my free pass</a>':""}\${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/GoldenPass?enquiry=1">Use my pass</a>'}</div>
- \${active?'<small>No date needed to join. Availability and <a href="#application">offer terms</a> apply.</small>':""}
- \${social}</div></section>\${active?formContent(s,preview):""}</main>\${footer}\`;
- if(active)bindRegistration(s,preview);if(preview)bind("previewEnquiry",()=>enquiryPage(true));
+ <main>
+  <section class="invitation" aria-labelledby="pass-title">
+   <div class="still"><img src="?api=art" width="680" height="850" fetchpriority="high" alt="An ivory envelope sealed with a golden frangipani on a bed of dark silk"></div>
+   <div class="letter">
+    <div class="crest">\${flower}</div>
+    <div class="kicker">For our first 100 couples</div>
+    <h1 id="pass-title">Golden <em>Pass</em></h1>
+    <h2>\${heading}</h2>
+    <p>\${body}</p>
+    <div class="pass-actions">
+     \${active?'<a class="btn" id="registerLink" href="#application">Claim my free pass'+jump+'</a>':""}
+     \${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/GoldenPass?enquiry=1">Use my pass'+jump+'</a>'}
+    </div>
+    \${active?'<small>No wedding date needed to join. <a href="#membership-terms">Offer terms</a> apply.</small>':social}
+   </div>
+  </section>
+  \${active?formContent(s,preview):""}
+ </main>\${footer}\`;
+ if(active)bindRegistration(s,preview);
+ if(preview)bind("previewEnquiry",()=>enquiryPage(true));
+ if(!preview && active && ["#application","#membership-terms"].includes(location.hash)){
+   requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({behavior:"instant"}));
+ }
 }
+
 `;
 const ownerCode=`const statusOf=r=>r.service.split(", ").every(s=>data.history.some(h=>h.member===r.member&&h.service===s))?"Redeemed":r.contacted?"Contacted":r.reviewed?"Reviewed":"New";
 const toContact=()=>data.requests.filter(x=>!x.contacted&&statusOf(x)!=="Redeemed").length;
@@ -679,6 +747,7 @@ const codeName=id=>key(id);
 const tag=s=>s.full?"Fully claimed":s.active?"Open":s.n?"Paused":"Closed";
 const stamp=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"});
 function nav(){
+ root.className="";
  root.innerHTML=header(true)+\`<main class="inner"><div class="between"><div class="stack"><div class="eyebrow">Owner dashboard</div><h1>Golden <em>Pass</em></h1></div><div class="row"><button id="preview" class="line">Preview registration</button><div id="sheetTests"><button class="line" id="webTest">Test website alert</button><button class="line" id="waTest">Test WhatsApp alert</button></div></div></div><div class="between section"><div class="tabs">\${["Members","Enquiries ("+toContact()+")","Social posts","Campaign"].map((k,i)=>'<button id="tab'+i+'" class="'+(["members","requests","posts","settings"][i]===view?"":"line")+'">'+k+'</button>').join("")}</div><span id="live" class="small" aria-live="polite"></span></div><div id="content" class="section"></div></main>\`;
  ["members","requests","posts","settings"].forEach((k,i)=>bind("tab"+i,()=>{view=k;nav()}));
  bind("logout",async()=>{try{await api("logout",{})}finally{location.replace(socialURL)}});

@@ -155,8 +155,15 @@ for path in out.glob('*.html'):
         if f'src="{asset}' not in content:
             continue
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]
+        script_url = f'{asset}?v={version}'
+        # Some edge caches ignore query strings. Match the layout stylesheet's
+        # strategy and keep the old paths for already-open pages.
+        if cloudflare_pages and asset in {'maison.js', 'consultation.js'}:
+            script_url = f'{Path(asset).stem}-{version}.js'
+            if not (out / script_url).exists():
+                shutil.copyfile(out / asset, out / script_url)
         content = re.sub(r'src="' + re.escape(asset) + r'(?:\?[^"]*)?"',
-                         f'src="{asset}?v={version}"', content)
+                         f'src="{script_url}"', content)
     content = re.sub(r'(<div class="footer-links">.*?)(</div>)',
                      lambda m: m[1] + social_links + m[2], content, count=1, flags=re.S)
     path.write_text(content)

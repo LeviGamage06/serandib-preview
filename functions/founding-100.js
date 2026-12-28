@@ -43,7 +43,7 @@ async function login(req,db,now){
 }
 async function snapshot(db){
   const x=await db.prepare("SELECT (SELECT COUNT(*) FROM founding_members) n, (SELECT active FROM founding_settings WHERE id=1) a, (SELECT terms FROM founding_settings WHERE id=1) terms, (SELECT changed FROM founding_settings WHERE id=1) version").first();
-  return {n:x.n,active:!!x.a&&x.n<maxMembers,full:x.n>=maxMembers,terms:x.terms||"",version:x.version||0};
+  return {n:x.n,active:!!x.a&&x.n<maxMembers,full:x.n>=maxMembers,terms:termsForPass(x.terms||""),version:x.version||0};
 }
 // The public reference is independent of the sequential member number.
 function couponFor(ref){
@@ -66,23 +66,86 @@ function expiry(joined){
 function publicCard(m){
   return {id:m.id,name:m.name,joined:m.joined,coupon:couponFor(m.ref),expires:expiry(m.joined)};
 }
+// One durable request owns the entire pass. Notification failures never unlock it.
+const passRule="Your Golden Pass is valid for ONE enquiry. Select all the services you want together before sending. A successful submission uses your code, even if you selected only one service. For changes, contact Serandib with your enquiry reference. Each selected service qualifies for 40% off its genuine standard Serandib fee, once, subject to the terms below.";
+function termsForPass(t){
+  if(!t||t.includes("ONE enquiry"))return t;
+  return passRule+"\n\n"+t;
+}
+function profileLink(raw,ig){
+ const text=clean(raw,350);
+ if(!text||/\s/.test(text))return "";
+ try{
+  const u=new URL(text),domain=ig?"instagram.com":"facebook.com";
+  if(!["https:","http:"].includes(u.protocol)||u.username||u.password||u.port||![domain,"www."+domain,"m."+domain].includes(u.hostname))return "";
+  const path=u.pathname.replace(/\/$/,"");
+  if(!ig&&path==="/profile.php"&&/^\d{3,24}$/.test(u.searchParams.get("id")||""))return "https://www.facebook.com/profile.php?id="+u.searchParams.get("id");
+  if(!ig&&/^\/share\/[a-z0-9_-]{4,100}$/i.test(path))return "https://www.facebook.com"+path+"/";
+  if(!(ig?/^\/[a-z0-9_.]{1,30}$/i:/^\/[a-z0-9._-]{1,100}$/i).test(path)||/^\/(p|reels?|accounts|explore|stories|watch|groups|events|share|pages|profile\.php|login|l\.php|marketplace|help|photo\.php|settings|direct|sharer\.php)$/i.test(path))return "";
+  return "https://www."+domain+path+"/";
+ }catch{return ""}
+}
+function passBody(m,r){
+ const p=JSON.parse(m.source);
+ const lines=["GOLDEN PASS | "+r.ticket,"Member | "+(m.id?"SWP-F"+String(m.id).padStart(3,"0"):"TEST ONLY"),
+ "Registered | "+currentDay(m.joined),"Home | "+m.district,"Age | "+(p.age||"—"),"Facebook | "+(p.fb||"—"),"Instagram | "+(p.ig||"—"),
+ "Wedding | "+r.event_date,"Venue | "+r.area,"Note | "+(r.message||"—")];
+ return new URLSearchParams({
+  "entry.1989784498":/^[=+\-@]/.test(m.name)?"'"+m.name:m.name,
+  "entry.1359640738":m.phone,"entry.1681446491":lines.join("\n"),
+  "entry.1445007639":r.service,"entry.880652112":m.id?couponFor(m.ref):"F100-DEMO-DEMO-DEMO-DEMO",
+  "entry.1183698198":"","entry.929804791":"","entry.504174933":""
+ });
+}
+async function notifyPass(m,r){
+ try{
+  const result=await fetch("https://docs.google.com/forms/d/e/1FAIpQLScB0bx8WstvHxcuMTEOqIjZMXTIpu-Q0Z9X3ZwimqzxJJQc1Q/formResponse?hl=en",{
+   method:"POST",body:passBody(m,r).toString(),redirect:"manual",signal:AbortSignal.timeout(9000),
+   headers:{"Content-Type":"application/x-www-form-urlencoded","Accept-Language":"en"}});
+  return result.ok&&/>\s*Your response has been recorded\.\s*</i.test(await result.text());
+ }catch{return false}
+}
+async function sendPass(db,m,r){
+ const result=await notifyPass(m,r);
+ try{await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert',?) WHERE ticket=?").bind(result?"submitted":"check",r.ticket).run()}catch{}
+ return result;
+}
+async function retryPass(db,b,now){
+ const ticket=clean(b.ticket,20);
+ const r=await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert','pending','$.attempt',?) WHERE ticket=? AND COALESCE(json_extract(NULLIF(review,''),'$.alert'),'') IN ('check','pending') AND COALESCE(json_extract(NULLIF(review,''),'$.attempt'),received)<? RETURNING *").bind(now,ticket,now-30000).first();
+ if(!r)return fail("Wait 30 seconds and check the inbox before retrying.",409);
+ const m=await db.prepare("SELECT id,phone,name,district,joined,source,ref FROM founding_members WHERE id=?").bind(r.member).first();
+ return reply({submitted:await sendPass(db,m,r)});
+}
+async function samplePass(now){
+ const m={id:0,name:"SERANDIB QA · Golden Pass",phone:"+12025550100",district:"Colombo",joined:now,source:JSON.stringify({age:"26",fb:"Sample profile",ig:"Sample profile"})};
+ const r={ticket:"ENQ-"+random().slice(-12).toUpperCase(),event_date:currentDay(now+86400000*170),area:"Galle · Sample venue",message:"Sample email only. No customer, membership or booking was created.",service:services.join(", ")};
+ return reply({submitted:await notifyPass(m,r),ticket:r.ticket});
+}
 async function requestService(db,b,now){
   const code=clean(b.coupon,40).replace(/[\s-]/g,"").toUpperCase(),phone=normalisePhone(b.phone);
-  const service=b.service,event=clean(b.event,10),area=clean(b.area,80),message=clean((typeof b.message==="string"?b.message:"").replace(/[\r\n\t]+/g," "),600);
-  if(b.agree!==true||b.website||!services.includes(service)||!area||!event||!/^\d{4}-\d{2}-\d{2}$/.test(event)||!Number.isFinite(Date.parse(event))||new Date(event).toISOString().slice(0,10)!==event||event<currentDay(now))return fail("Check the service, wedding date, location and contact permission.");
-  if(b.message?.trim()&&!message)return fail("Please check your note. Use up to 600 characters and omit angle brackets.");
-  const mismatch=()=>fail("The code and registered WhatsApp number do not match. Check both or contact Serandib.",400);
+  const picks=Array.isArray(b.services)?b.services:[];
+  if(!picks.length||picks.length>3||picks.some(s=>!services.includes(s))||new Set(picks).size!==picks.length||b.singleUse!==true)return fail("Select all your services and confirm that this is your only enquiry. Refresh the form if needed.");
+  const service=services.filter(s=>picks.includes(s)).join(", "),event=clean(b.event,10),area=clean(b.area,80),message=clean((typeof b.message==="string"?b.message:"").replace(/[\r\n\t]+/g," "),600);
+  if(b.agree!==true||b.website||!area||!/^\d{4}-\d{2}-\d{2}$/.test(event)||!Number.isFinite(Date.parse(event))||new Date(event).toISOString().slice(0,10)!==event||event<currentDay(now))return fail("Check your wedding date, location and contact permission.");
+  if(b.message&&typeof b.message!=="string"||b.message?.trim()&&!message)return fail("Use up to 600 characters and omit angle brackets.");
+  const mismatch=()=>fail("Check the coupon and registered WhatsApp number. Contact Serandib if you need help.");
   if(!phone||!/^F100[A-F0-9]{16}$/.test(code))return mismatch();
-  const m=await db.prepare("SELECT id,ref,joined FROM founding_members WHERE phone=? AND substr(ref,-16)=?").bind(phone,code.slice(4).toLowerCase()).first();
+  const m=await db.prepare("SELECT id,phone,name,district,ref,joined,source FROM founding_members WHERE phone=? AND substr(ref,-16)=?").bind(phone,code.slice(4).toLowerCase()).first();
   if(!m)return mismatch();
   if(now>=expiry(m.joined))return fail("Your membership has expired. Contact us for current rates.",410);
   const ticket="ENQ-"+random().slice(-12).toUpperCase();
-  const created=await db.prepare("INSERT OR IGNORE INTO founding_requests(member,service,ticket,event_date,area,message,received) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM founding_history WHERE member=? AND service=?)").bind(m.id,service,ticket,event,area,message,now,m.id,service).run();
-  if(created.meta.changes)return reply({ticket},201);
-  const prior=await db.prepare("SELECT r.ticket,h.redeemed FROM founding_requests r LEFT JOIN founding_history h ON r.member=h.member AND r.service=h.service WHERE r.member=? AND r.service=?").bind(m.id,service).first();
-  if(prior&&!prior.redeemed)return reply({ticket:prior.ticket,existing:true});
-  return fail("This service benefit has already been used. Please contact Serandib.",409);
+  const created=await db.prepare(`INSERT OR IGNORE INTO founding_requests(member,service,ticket,event_date,area,message,received,review)
+    SELECT ?,?,?,?,?,?,?,'{"alert":"pending"}' WHERE NOT EXISTS (SELECT 1 FROM founding_requests WHERE member=?)
+    AND NOT EXISTS (SELECT 1 FROM founding_history WHERE member=?)`).bind(m.id,service,ticket,event,area,message,now,m.id,m.id).run();
+  if(!created.meta.changes){
+    const prior=await db.prepare("SELECT ticket FROM founding_requests WHERE member=? LIMIT 1").bind(m.id).first();
+    return fail("This Golden Pass has already been used. No new enquiry was sent. Contact Serandib to make changes"+(prior?" to "+prior.ticket:"")+".",409);
+  }
+  await sendPass(db,m,{ticket,service,event_date:event,area,message});
+  return reply({ticket},201);
 }
+
 async function reviewRequest(db,b,now){
   const ticket=clean(b.ticket,20);
   if(!/^ENQ-[A-F0-9]{12}$/.test(ticket))return fail("Invalid enquiry.");
@@ -91,7 +154,7 @@ async function reviewRequest(db,b,now){
     const fb=followDate(b.fbObserved,now),ig=followDate(b.igObserved,now);
     const outcome=clean(b.outcome,40),note=clean(b.note,300);
     if(fb===null||ig===null||!["Checked","Needs clarification","No history available"].includes(outcome)||b.matched!==true||(!note&&b.note))return fail("Check the details and the review note.");
-    change=await db.prepare("UPDATE founding_requests SET review=?,reviewed=? WHERE ticket=?").bind(JSON.stringify({outcome,note,fb,ig}),now,ticket).run();
+    change=await db.prepare("UPDATE founding_requests SET review=json_patch(COALESCE(NULLIF(review,''),'{}'),?),reviewed=? WHERE ticket=?").bind(JSON.stringify({outcome,note,fb,ig}),now,ticket).run();
   }else if(b.action==="contacted"){
     change=await db.prepare("UPDATE founding_requests SET contacted=? WHERE ticket=? AND contacted IS NULL").bind(now,ticket).run();
   }else return fail("Unknown action.");
@@ -102,22 +165,19 @@ async function enroll(db,req,b,now){
   const state=await snapshot(db);
   if(!state.active)return fail("Registration is closed.",409);
   if(b.version!==state.version)return fail("Terms changed. Refresh the page and review the new terms.",409);
-  const name=clean(b.name,64),phone=normalisePhone(b.phone),district=clean(b.district,56),wedding=clean(b.wedding,22);
-  const service=clean(b.service,40), age=clean(b.age,12), fb=clean(b.fb,160), ig=clean(b.ig,160);
-  if(b.website||b.agree!==true||name.length<2||!phone||![...services,"Still deciding"].includes(service)||!/^([0-9]{4}-(0[1-9]|1[0-2]))?$/.test(wedding))return fail("Check your name, contact number, service and agreement.");
-  if(!["","18–24","25–34","35–44","45+"].includes(age))return fail("Check the age range.");
-  if(fb&&!/^https:\/\/(www\.|m\.)?facebook\.com\/[^\s]+$/i.test(fb)||ig&&!/^(@?[a-z0-9_.]{1,30}|https:\/\/(www\.)?instagram\.com\/[a-z0-9_.]+\/?)$/i.test(ig))return fail("Check your optional Facebook link or Instagram username.");
-  const fbSince=followDate(b.fbSince,now),igSince=followDate(b.igSince,now);
-  if(fbSince===null||igSince===null)return fail("Please check the optional follow months.");
-  const source=JSON.stringify({age,fb,ig,fbSince,igSince,from:["fb","ig"].includes(b.from)?b.from:"direct"});
+  const name=clean(b.name,64),phone=normalisePhone(b.phone),district=clean(b.district,56),wedding="",service="Still deciding";
+  const age=clean(b.age,3),fb=profileLink(b.fb,false),ig=profileLink(b.ig,true);
+  if(b.website||b.agree!==true||name.length<2||!phone||district.length<2||!/^\d{2,3}$/.test(age)||+age<18||+age>120)return fail("Check your name, WhatsApp number, home area, age (18+) and consent.");
+  if(!fb||!ig)return fail("Paste both full profile links from Facebook and Instagram. Use your profile, not a post or Reel.");
+  const source=JSON.stringify({age,fb,ig,from:["fb","ig"].includes(b.from)?b.from:"direct"});
   const device=await digest([req.headers.get("cf-connecting-ip")||"private",Math.floor(now/86400000),"founding100"].join("|"));
   const ref=random().slice(-16);
   const row=await db.prepare(`INSERT OR IGNORE INTO founding_members (id,name,phone,district,wedding,service,source,consent,joined,terms,ref,device)
-    SELECT (SELECT COALESCE(MAX(id),0)+1 FROM founding_members),?,?,?,?,?,?,?,?,terms,?,?
+    SELECT (SELECT COALESCE(MAX(id),0)+1 FROM founding_members),?,?,?,?,?,?,?,?,?,?,?
     FROM founding_settings WHERE id=1 AND active=1 AND changed=?
     AND (SELECT COUNT(*) FROM founding_members)<100
     AND (SELECT COUNT(*) FROM founding_members WHERE device=? AND joined>?)<5
-    RETURNING id,name,ref,joined`).bind(name,phone,district,wedding,service,source,b.promos===true?1:0,now,ref,device,state.version,device,now-600000).first();
+    RETURNING id,name,ref,joined`).bind(name,phone,district,wedding,service,source,0,now,state.terms,ref,device,state.version,device,now-600000).first();
   if(!row)return fail("We could not register this entry. One membership per number. Check availability or contact Serandib for help.",409);
   return reply({member:publicCard(row)},201);
 }
@@ -170,12 +230,14 @@ async function handle({request:req,env}){
       ON CONFLICT(id) DO UPDATE SET active=excluded.active,terms=excluded.terms,changed=excluded.changed`).bind(b.active?1:0,terms,now,state.version).run();
     return write.meta.changes?reply({done:true}):fail("Settings changed. Please refresh.",409);
   }
+  if(api==="test-pass"&&b.confirm===true)return samplePass(now);
+  if(api==="retry-pass")return retryPass(db,b,now);
   if(api==="review")return reviewRequest(db,b,now);
   if(api==="redeem"){
     if(!Number.isInteger(b.member)||!services.includes(b.service)||!Number.isSafeInteger(b.base)||b.base<1||b.base>100000000||b.confirm!==true)return fail("Check the service and standard fee.");
     const member=await db.prepare("SELECT joined FROM founding_members WHERE id=? AND ref=?").bind(b.member,b.ref).first();
     if(!member||now>=expiry(member.joined))return fail("Invalid or expired membership.",409);
-    const r=await db.prepare("INSERT OR IGNORE INTO founding_history(member,service,base,saved,redeemed) SELECT id,?,?,?,? FROM founding_members WHERE id=? AND ref=? AND EXISTS(SELECT 1 FROM founding_requests WHERE member=? AND service=? AND reviewed IS NOT NULL AND contacted IS NOT NULL AND json_extract(review,'$.outcome') != 'Needs clarification')").bind(b.service,b.base,Math.round(b.base*40)/100,now,b.member,b.ref,b.member,b.service).run();
+    const r=await db.prepare("INSERT OR IGNORE INTO founding_history(member,service,base,saved,redeemed) SELECT id,?,?,?,? FROM founding_members WHERE id=? AND ref=? AND EXISTS(SELECT 1 FROM founding_requests WHERE member=? AND instr(', ' || service || ', ', ', ' || ? || ', ')>0 AND reviewed IS NOT NULL AND contacted IS NOT NULL AND json_extract(review,'$.outcome') != 'Needs clarification')").bind(b.service,b.base,Math.round(b.base*40)/100,now,b.member,b.ref,b.member,b.service).run();
     return r.meta.changes?reply({done:true}):fail("Check the enquiry review and contact status. A service can be redeemed only once.",409);
   }
   return fail("Not found.",404);
@@ -183,8 +245,9 @@ async function handle({request:req,env}){
 export async function onRequest(ctx){try{return await handle(ctx)}catch{return fail("The membership service is unavailable. Please try again later.",503)}}
 
 
-const layout=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073044"><title>The Founding 100 · Serandib Wedding Planning</title><link rel="icon" href="/assets/brand/serandib-icon.svg"><link rel="stylesheet" href="/maison-fonts.css"><style>*{box-sizing:border-box}html{color-scheme:light;scroll-behavior:smooth}body{margin:0;color:#073044;background:#f7f5f0;font:16px/1.55 Inter,Arial,sans-serif;--ink:#073044;--paper:#f7f5f0;--gold:#78553e;--line:#d6d9d3;--serif:"Instrument Serif",Georgia,serif}p,h1,h2,h3{margin:0}h1,h2,h3,.number{font-family:var(--serif);font-weight:400;line-height:1.02}h1{font-size:clamp(52px,6.1vw,90px);letter-spacing:-.028em}h2{font-size:clamp(36px,3.8vw,54px)}h3{font-size:30px}p{color:#294b59}em{font-weight:400}a{color:inherit;text-underline-offset:4px}button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:500 15px/1.35 Inter,Arial;min-height:46px;border:1px solid var(--ink);border-radius:60px;color:var(--paper);background:var(--ink);padding:12px 22px;text-decoration:none}button:hover,.btn:hover{background:#275363;color:white}button:disabled{opacity:.55;cursor:wait}.line{color:var(--ink);background:transparent;border:1px solid #a3b3b5}.text{color:var(--ink);background:none;border:0;padding:0 6px;text-decoration:underline;text-underline-offset:5px}.text:hover{color:var(--gold);background:none}button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #b49062;outline-offset:3px}header,.row,.between,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.between,header,footer{justify-content:space-between}header,footer{padding:18px 5.5vw;border-bottom:1px solid var(--line)}header img{width:165px;height:auto;display:block}nav{gap:26px;font-size:14px}nav a,footer a{text-decoration:none}nav a:hover,footer a:hover{text-decoration:underline}.eyebrow{font:500 12px/1.55 Inter,Arial;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}small,.small,footer{font:14px/1.55 Inter,Arial;color:#415c63}footer{border:0;border-top:1px solid var(--line);padding-block:24px}.hero{display:grid;grid-template-columns:1fr 1fr;min-height:min(750px,calc(100svh - 90px))}.photo{background:#09232b url("?api=art") center/cover;min-height:620px}.intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:23px;padding:6vw}.intro h1{font-size:clamp(69px,7.7vw,130px);line-height:.94}.intro h1 em{color:var(--gold)}.intro p{max-width:450px;font-size:17px}.intro .row{gap:10px}.status{display:inline-flex;gap:8px;align-items:center;font-size:14px;padding:5px 13px;border-radius:18px;background:#e9e6de;color:var(--gold)}.on{background:#ddeadf;color:#1b5037}.warm{color:var(--gold)}.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.links a{font-size:15px;display:inline-flex;align-items:center;gap:8px}.links svg{width:19px;height:19px}.terms{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.inner{max-width:1240px;margin:0 auto;padding:42px 5vw 68px}.stack{display:grid;align-content:start;gap:20px}.section{margin-top:32px}.panel{padding:28px;border:1px solid var(--line);border-radius:14px;background:#fffefa}.band{background:#073044;color:var(--paper);padding:30px;border-radius:15px}.band .eyebrow,.band p,.band small{color:#e7ded0}.band button{color:var(--ink);background:var(--paper);border-color:var(--paper)}.band button:hover{background:#eee3d6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(292px,1fr);gap:24px;align-items:start}.forms{width:min(820px,92vw);margin:44px auto 64px}input,select,textarea{border-radius:8px;font:inherit;color:var(--ink);background:white;border:1px solid #a7b6b6;padding:12px;width:100%;min-width:0;margin-top:6px}label{font-size:15px;display:block}textarea{resize:vertical}summary{cursor:pointer}input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0;accent-color:#073044}.check{display:flex;align-items:flex-start;gap:11px}.alert{color:#8e3222;white-space:pre-line}.card{max-width:580px;margin:auto}.card canvas,.art{width:100%;height:auto;display:block;border-radius:10px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:16px 24px;color:white;background:#123544;box-shadow:0 10px 50px #0002;border-radius:10px;z-index:10}#toast:empty,[hidden]{display:none!important}.number{font-size:68px}.track{background:#ffffff30;height:5px;overflow:hidden;border-radius:3px}.track div{background:#f4dfba;height:100%}.members{display:grid}.member{width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;justify-content:space-between;border-radius:0;padding:15px 3px;overflow-wrap:anywhere}.member:hover{background:#f3eee7;color:var(--ink)}.member span{max-width:100%}.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{font-size:14px}.tabs .line{border-color:transparent}.divider{border-top:1px solid var(--line);padding-top:18px}.art{max-height:520px;object-fit:contain}.artLayout{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}.info{overflow-wrap:anywhere}dialog{padding:26px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;width:min(600px,94vw);max-height:90svh}dialog::backdrop{background:#021723a8}input[type=search]{margin:0}.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}.mid{text-align:center}.logo{display:block;height:62px;margin:auto}#live{font-variant-numeric:tabular-nums}.copy{white-space:pre-wrap;overflow-wrap:anywhere}.member small{display:block}.no{font-size:13px;letter-spacing:.05em;color:var(--gold)}@media(max-width:850px){.cols{grid-template-columns:1fr}.intro{gap:18px;padding:36px 5vw}.hero{min-height:0}.photo{min-height:540px}header img{width:138px}nav{gap:16px}.artLayout{grid-template-columns:1fr 1fr;gap:16px}}@media(max-width:690px){.hero,.grid,.artLayout{grid-template-columns:1fr}.photo{min-height:0;height:32svh;min-height:220px;background-position:center 55%}.intro{padding:34px 6vw 44px}.intro h1{font-size:66px}.intro h1 br{display:none}.intro p{font-size:16px}.panel,.band,dialog{padding:19px}.inner{padding-top:26px}nav .hideSmall{display:none}header,footer{padding:14px 5vw}header img{width:125px}header .eyebrow{font-size:11px;letter-spacing:.08em}nav{font-size:14px;gap:10px}.art{max-height:430px}.tabs{gap:2px}.tabs button{padding:10px 13px}.grid{gap:16px}.between{gap:12px}.stack{gap:16px}.member{flex-wrap:wrap}.forms{margin:24px auto}.number{font-size:54px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.voucher{background:#f3eee7;color:#073044;padding:16px 10px;border-radius:12px;display:grid;gap:6px;overflow-wrap:anywhere}.voucher strong{font-size:clamp(15px,3.1vw,22px);font-weight:500;letter-spacing:.018em}.card{min-width:0}button{white-space:normal}.small a{display:inline-block}input[type="month"],input[type="date"]{appearance:none;min-height:50px}.forms,.stack,.grid,.cols,.panel,.member{min-width:0}.forms .panel{overflow-wrap:anywhere}.member:focus-visible{outline-offset:0}#couponEntry{font-size:16px;min-height:44px;display:inline-flex;align-items:center}#enquiry h2{overflow-wrap:anywhere}@media(max-width:460px){.intro h1{font-size:58px}.links .btn{padding:11px 14px}.panel{padding:16px}.hero .photo{min-height:175px;height:26svh}} </style></head><body><div id="root"><main class="inner"><img class="logo" src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib"><p class="mid section">The Founding 100</p><noscript>Please enable JavaScript for membership updates.</noscript></main></div><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
+const layout=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073044"><title>Golden Pass · Serandib Wedding Planning</title><link rel="icon" href="/assets/brand/serandib-icon.svg"><link rel="stylesheet" href="/maison-fonts.css"><style>*{box-sizing:border-box}html{color-scheme:light;scroll-behavior:smooth}body{margin:0;color:#073044;background:#f7f5f0;font:16px/1.55 Inter,Arial,sans-serif;--ink:#073044;--paper:#f7f5f0;--gold:#78553e;--line:#d6d9d3;--serif:"Instrument Serif",Georgia,serif}p,h1,h2,h3{margin:0}h1,h2,h3,.number{font-family:var(--serif);font-weight:400;line-height:1.02}h1{font-size:clamp(52px,6.1vw,90px);letter-spacing:-.028em}h2{font-size:clamp(36px,3.8vw,54px)}h3{font-size:30px}p{color:#294b59}em{font-weight:400}a{color:inherit;text-underline-offset:4px}button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:500 15px/1.35 Inter,Arial;min-height:46px;border:1px solid var(--ink);border-radius:60px;color:var(--paper);background:var(--ink);padding:12px 22px;text-decoration:none}button:hover,.btn:hover{background:#275363;color:white}button:disabled{opacity:.55;cursor:wait}.line{color:var(--ink);background:transparent;border:1px solid #a3b3b5}.text{color:var(--ink);background:none;border:0;padding:0 6px;text-decoration:underline;text-underline-offset:5px}.text:hover{color:var(--gold);background:none}button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #b49062;outline-offset:3px}header,.row,.between,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.between,header,footer{justify-content:space-between}header,footer{padding:18px 5.5vw;border-bottom:1px solid var(--line)}header img{width:165px;height:auto;display:block}nav{gap:26px;font-size:14px}nav a,footer a{text-decoration:none}nav a:hover,footer a:hover{text-decoration:underline}.eyebrow{font:500 12px/1.55 Inter,Arial;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}small,.small,footer{font:14px/1.55 Inter,Arial;color:#415c63}footer{border:0;border-top:1px solid var(--line);padding-block:24px}.hero{display:grid;grid-template-columns:1fr 1fr;min-height:min(750px,calc(100svh - 90px))}.photo{background:#09232b url("?api=art") center/cover;min-height:620px}.intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:23px;padding:6vw}.intro h1{font-size:clamp(69px,7.7vw,130px);line-height:.94}.intro h1 em{color:var(--gold)}.intro p{max-width:450px;font-size:17px}.intro .row{gap:10px}.status{display:inline-flex;gap:8px;align-items:center;font-size:14px;padding:5px 13px;border-radius:18px;background:#e9e6de;color:var(--gold)}.on{background:#ddeadf;color:#1b5037}.warm{color:var(--gold)}.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.links a{font-size:15px;display:inline-flex;align-items:center;gap:8px}.links svg{width:19px;height:19px}.terms{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.inner{max-width:1240px;margin:0 auto;padding:42px 5vw 68px}.stack{display:grid;align-content:start;gap:20px}.section{margin-top:32px}.panel{padding:28px;border:1px solid var(--line);border-radius:14px;background:#fffefa}.band{background:#073044;color:var(--paper);padding:30px;border-radius:15px}.band .eyebrow,.band p,.band small{color:#e7ded0}.band button{color:var(--ink);background:var(--paper);border-color:var(--paper)}.band button:hover{background:#eee3d6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(292px,1fr);gap:24px;align-items:start}.forms{width:min(820px,92vw);margin:44px auto 64px}input,select,textarea{border-radius:8px;font:inherit;color:var(--ink);background:white;border:1px solid #a7b6b6;padding:12px;width:100%;min-width:0;margin-top:6px}label{font-size:15px;display:block}textarea{resize:vertical}summary{cursor:pointer}input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0;accent-color:#073044}.check{display:flex;align-items:flex-start;gap:11px}.alert{color:#8e3222;white-space:pre-line}.card{max-width:580px;margin:auto}.card canvas,.art{width:100%;height:auto;display:block;border-radius:10px}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:16px 24px;color:white;background:#123544;box-shadow:0 10px 50px #0002;border-radius:10px;z-index:10}#toast:empty,[hidden]{display:none!important}.number{font-size:68px}.track{background:#ffffff30;height:5px;overflow:hidden;border-radius:3px}.track div{background:#f4dfba;height:100%}.members{display:grid}.member{width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;justify-content:space-between;border-radius:0;padding:15px 3px;overflow-wrap:anywhere}.member:hover{background:#f3eee7;color:var(--ink)}.member span{max-width:100%}.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{font-size:14px}.tabs .line{border-color:transparent}.divider{border-top:1px solid var(--line);padding-top:18px}.art{max-height:520px;object-fit:contain}.artLayout{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}.info{overflow-wrap:anywhere}dialog{padding:26px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:16px;width:min(600px,94vw);max-height:90svh}dialog::backdrop{background:#021723a8}input[type=search]{margin:0}.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}.mid{text-align:center}.logo{display:block;height:62px;margin:auto}#live{font-variant-numeric:tabular-nums}.copy{white-space:pre-wrap;overflow-wrap:anywhere}.member small{display:block}.no{font-size:13px;letter-spacing:.05em;color:var(--gold)}@media(max-width:850px){.cols{grid-template-columns:1fr}.intro{gap:18px;padding:36px 5vw}.hero{min-height:0}.photo{min-height:540px}header img{width:138px}nav{gap:16px}.artLayout{grid-template-columns:1fr 1fr;gap:16px}}@media(max-width:690px){.hero,.grid,.artLayout{grid-template-columns:1fr}.photo{min-height:0;height:32svh;min-height:220px;background-position:center 55%}.intro{padding:34px 6vw 44px}.intro h1{font-size:66px}.intro h1 br{display:none}.intro p{font-size:16px}.panel,.band,dialog{padding:19px}.inner{padding-top:26px}nav .hideSmall{display:none}header,footer{padding:14px 5vw}header img{width:125px}header .eyebrow{font-size:11px;letter-spacing:.08em}nav{font-size:14px;gap:10px}.art{max-height:430px}.tabs{gap:2px}.tabs button{padding:10px 13px}.grid{gap:16px}.between{gap:12px}.stack{gap:16px}.member{flex-wrap:wrap}.forms{margin:24px auto}.number{font-size:54px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.voucher{background:#f3eee7;color:#073044;padding:16px 10px;border-radius:12px;display:grid;gap:6px;overflow-wrap:anywhere}.voucher strong{font-size:clamp(15px,3.1vw,22px);font-weight:500;letter-spacing:.018em}.card{min-width:0}button{white-space:normal}.small a{display:inline-block}input[type="month"],input[type="date"]{appearance:none;min-height:50px}.forms,.stack,.grid,.cols,.panel,.member{min-width:0}.forms .panel{overflow-wrap:anywhere}.member:focus-visible{outline-offset:0}#couponEntry{font-size:16px;min-height:44px;display:inline-flex;align-items:center}#enquiry h2{overflow-wrap:anywhere}@media(max-width:460px){.intro h1{font-size:58px}.links .btn{padding:11px 14px}.panel{padding:16px}.hero .photo{min-height:175px;height:26svh}} .intro{gap:18px;padding:5.3vw}.intro h1{font-size:clamp(68px,7.45vw,135px);line-height:1.04}.intro h3{max-width:425px;font-size:clamp(30px,2.65vw,44px);line-height:1.07}.intro .eyebrow{display:flex;align-items:center;gap:12px}.intro .eyebrow:before{content:"✦";font-size:21px;color:#ac7d36}.forms h2 em{color:#87612d}.hero .photo{background-position:center 54%}#registerLink,#joinBtn,#send{background:linear-gradient(105deg,#e4c487,#f9e8bc 56%,#dfb776);color:#073044;border:1px solid #bc9559;font-weight:600;min-height:52px}#registerLink:hover,#joinBtn:hover,#send:hover{box-shadow:0 4px 16px #78553e26;border-color:#8d6831}.intro .row{gap:20px}.terms{line-height:1.64}.terms#selection{padding:14px;background:#faf3e5}.picks{border:0;margin:0;padding:0;min-width:0}.picks legend{padding:0;font:30px/1.2 var(--serif);margin:5px 0 12px}.picks label{cursor:pointer;padding:14px;border-radius:10px;border:1px solid #d6d9d3;align-items:center;margin-bottom:8px}.picks label:has(input:checked){background:#fcf1d6;border-color:#b5985f}.picks b{margin-left:auto;color:#795631;font-size:14px;font-weight:500;white-space:nowrap}.voucher{background:linear-gradient(115deg,#eddaab,#fcf4e1,#efdbad)}.member small,.member span{overflow-wrap:anywhere}.links a{min-height:40px;padding:8px 16px}.alert:empty{display:none}.forms{scroll-margin-top:22px}#cardPanel:empty{display:none}#cardPanel .card{width:100%}#join label input{font-size:16px}.info .small{overflow-wrap:anywhere}.photo{position:relative}.photo:after{content:"";position:absolute;inset:20px;border:1px solid #fdf3dba8;pointer-events:none}@media(max-width:690px){.intro{padding:24px 6vw 30px;gap:14px}.intro h1{font-size:clamp(52px,15.2vw,77px)}.intro h3{font-size:30px}.intro .row{gap:14px}.intro .eyebrow{letter-spacing:.11em;font-size:11px;gap:6px}.photo:after{inset:10px}.hero .photo{height:26svh;min-height:165px}.grid>*{min-width:0}.picks label{font-size:14px;padding:12px 8px;gap:7px}.picks b{font-size:12px}.stack{min-width:0}.forms small{overflow-wrap:anywhere}#registerLink{padding-inline:16px}.links a{font-size:14px}.forms input{font-size:16px}}
+</style></head><body><div id="root"><main class="inner"><img class="logo" src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib"><p class="mid section">Golden Pass</p><noscript>Please enable JavaScript for membership updates.</noscript></main></div><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
 const sharedCode=`"use strict";
 const $=id=>document.getElementById(id), root=$("root"), modal=$("dialog"), socialURL=location.origin+"/founding-100", services=["Digital invitations","Bridal dressing","Wedding planning"], contact="https://wa.me/94707675485";
 const val=s=>String(s??"").replace(/[&<>"]/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[s]);
@@ -208,59 +271,82 @@ function write(c,str,y,style,color,width,x=c.canvas.width/2){
 function makePNG(canvas){return new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error("Image unavailable.")),"image/png"))}
 async function download(canvas,name){const a=document.createElement("a");a.href=URL.createObjectURL(await makePNG(canvas));a.download=name+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 async function drawCard(el,m,demo){
-  el.width=1350;el.height=840;const c=el.getContext("2d");
-  const [logo]=await Promise.all([picture("/assets/brand/serandib-wordmark-ivory.svg"),typefaces()]);
-  c.fillStyle="#073044";c.fillRect(0,0,1350,840);
-  c.strokeStyle="#b8a78a";c.lineWidth=2;c.strokeRect(38,38,1274,764);
-  c.drawImage(logo,485,83,380,127);
-  write(c,demo?"P R I V A T E   P R E V I E W":"T H E   F O U N D I N G   1 0 0",310,"25px Inter","#e7cda5");
-  write(c,m.name,478,'106px "Instrument Serif", Georgia, serif',"#f7f5f0",1120);
-  write(c,demo?"Sample coupon":m.coupon,601,"48px Inter","#f7f5f0");
-  write(c,demo?"No membership issued":key(m.id)+"   ·   Expires "+date(m.expires),734,"28px Inter","#e7cda5");
+ el.width=1350;el.height=840;const c=el.getContext("2d");
+ const [logo]=await Promise.all([picture("/assets/brand/serandib-wordmark-navy.svg"),typefaces()]);
+ const gradient=c.createLinearGradient(0,0,1360,790);
+ ["#bb9051","#f5e4b5","#fff4d2","#e4be7b","#f7dfa0","#ce9e55"].forEach((tone,i)=>gradient.addColorStop([0,.25,.4,.69,.82,1][i],tone));
+ c.fillStyle=gradient;c.fillRect(0,0,1350,840);
+ c.strokeStyle="#76521f55";c.lineWidth=2;c.strokeRect(30,30,1290,780);c.strokeRect(39,39,1272,762);
+ c.strokeStyle="#80510e20";c.lineWidth=1.1;
+ for(let i=0;i<55;i++){const rad=130+i*6;c.beginPath();c.arc(1320,35,rad,0,Math.PI*2);c.stroke();c.beginPath();c.arc(30,805,rad,0,Math.PI*2);c.stroke()}
+ const ink="#073044";
+ c.drawImage(logo,507,65,336,112);
+ write(c,demo?"P R I V A T E   P R E V I E W":"S P E C I A L   1 0 0    /    "+String(m.id).padStart(3,"0"),235,"23px Inter","#714e2b");
+ write(c,"Golden Pass",376,'italic 144px "Instrument Serif", Georgia, serif',ink);
+ write(c,m.name,473,'68px "Instrument Serif", Georgia, serif',ink,1050);
+ c.fillStyle=ink;c.fillRect(233,534,884,91);
+ write(c,demo?"F100-DEMO-DEMO-DEMO-DEMO":m.coupon,596,"43px Inter","#ffedc5",832);
+ write(c,"40% off each chosen service   ·   One enquiry",687,"31px Inter",ink);
+ write(c,demo?"Sample only":key(m.id)+"   /   Expires "+date(m.expires)+"   /   serandibweddingplanning.web.lk",751,"23px Inter",ink);
 }
+
 function colomboDay(){
  return new Date(Date.now()+19800000).toISOString().slice(0,10);
 }
 function couponPanel(m,demo){
- return '<div class="voucher"><small>'+(demo?'Sample coupon · preview only':'Your private coupon code')+'</small><strong id="issued">'+val(demo?"F100-DEMO-DEMO-DEMO-DEMO":m.coupon)+'</strong><small>'+(demo?'No membership issued':'Valid for 24 months · expires '+date(m.expires))+'</small></div>';
+ return '<div class="voucher"><small>'+(demo?'Sample coupon · preview only':'Your one-use Golden Pass code')+'</small><strong id="issued">'+val(demo?"F100-DEMO-DEMO-DEMO-DEMO":m.coupon)+'</strong><small>'+(demo?'No membership issued':'Valid for 24 months · expires '+date(m.expires))+'</small></div>';
 }
 function enquiryPage(preview=false){
  root.innerHTML=(preview?'<header><strong>Private preview · no enquiry sent</strong><button class="line" id="return">Back to dashboard</button></header>':header(false))+\`
-  <main class="forms stack"><div class="eyebrow">The Founding 100 · Members</div>
-  <h1>Use your <em>coupon</em></h1>
+  <main class="forms stack"><div class="eyebrow">Serandib · Special 100</div>
+  <h1>Use your <em>Golden Pass</em></h1>
   <p>Enter the code on your membership card and the WhatsApp number you registered with. We'll check your details and contact you to discuss availability and your quote.</p>
   <form class="panel stack" id="enquiry">
     <div class="grid">
       <label>Coupon code<input id="memberCode" name="coupon" required maxlength="40" placeholder="F100-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
       <label>Registered WhatsApp number<input name="phone" autocomplete="tel" type="tel" required maxlength="26" placeholder="+94 7X XXX XXXX"></label>
-      <label>Service<select name="service" required><option value="">Select a service</option>\${services.map(x=>'<option>'+x+'</option>').join("")}</select></label>
+
       <label>Wedding date<input type="date" name="event" required min="\${colomboDay()}"></label>
     </div>
+    <fieldset class="picks"><legend>Choose one, two or all three</legend>
+    \${services.map(x=>'<label class="check"><input type="checkbox" name="services" value="'+x+'"><span>'+x+'</span><b>40% off</b></label>').join("")}</fieldset>
     <label>Wedding town or venue<input name="area" maxlength="80" required placeholder="Town or venue"></label>
     <label>Anything we should know? (optional)<textarea name="message" rows="3" maxlength="600" placeholder="Preferred package, timing or a good time to call"></textarea></label>
     <input name="website" hidden autocomplete="off">
-    <div class="small">Send one enquiry per service. Wedding planning is currently fully booked. You may request an availability check. Submitting this form does not reserve a date or use your discount.</div>
-    <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my coupon with my membership, storing this enquiry privately and contacting me about it.</label>
-    <small>If you shared social profiles or follow dates, we may compare them with our records. We never ask for your account password.</small>
-    <p class="alert" role="alert" id="enquiryError"></p><button id="send" type="submit">\${preview?"Preview confirmation":"Send member enquiry"}</button>
+    <div class="small">Submit all your choices together. This pass can only be used once. Wedding planning is currently fully booked. You may request an availability check. We confirm availability and your quote separately.</div>
+    <p id="selection" class="terms" aria-live="polite">No services selected yet.</p>
+    <label class="check"><input type="checkbox" name="singleUse" required> I have selected every service I want. This enquiry will use my pass and I can’t use the code again.</label>
+    <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my membership, sending my details to the Serandib team via Google Forms, Sheets and email, and contacting me about this enquiry.</label>
+    <small>We may compare your social profiles with our records. We never ask for your account password.</small>
+    <p class="alert" role="alert" id="enquiryError"></p><button id="send" type="submit">\${preview?"Preview confirmation":"Send enquiry & use my pass"}</button>
   </form>
   <p class="small">Lost your code or need to update an enquiry? <a href="\${contact}" target="_blank" rel="noreferrer">Contact Serandib on WhatsApp</a>.</p>
-  \${preview?"":'<a href="/founding-100">Back to The Founding 100</a>'}
+  \${preview?"":'<a href="/founding-100">Back to Golden Pass</a>'}
  </main>\${footer}\`;
  if(preview)bind("return",()=>{previewMode=false;nav()});
  const f=$("enquiry");
+ const options=[...f.querySelectorAll('[name="services"]')];
+ function sync(picks){
+   if(Array.isArray(picks))options.forEach(x=>x.checked=picks.includes(x.value));
+   const list=options.filter(x=>x.checked).map(x=>x.value);
+   $("selection").textContent=list.length?"Your selection · "+list.join(" + "):"Select at least one service.";
+   f.elements.singleUse.checked=false;
+ }
+ options.forEach(x=>x.onchange=sync);
  if(!preview)try{
    const c=sessionStorage.getItem('swp-members-transfer');
    sessionStorage.removeItem('swp-members-transfer');
-   if(c){const v=JSON.parse(c);if(v.until>Date.now()){$("memberCode").value=v.code;if(services.includes(v.service))f.elements.service.value=v.service}}
+   if(c){const v=JSON.parse(c);if(v.until>Date.now()){$("memberCode").value=v.code;sync(v.services||[v.service])}}
  }catch{}
  f.onsubmit=async e=>{
    e.preventDefault();const b=Object.fromEntries(new FormData(f));b.agree=!!b.agree;
+   b.services=new FormData(f).getAll("services");b.singleUse=!!b.singleUse;
+   if(!b.services.length){$("enquiryError").textContent="Choose at least one service.";options[0].focus();return}
    $("send").disabled=true;$("enquiryError").textContent="";
    try{
     const r=preview?{ticket:"ENQ-PREVIEW"}:await api("enquire",b);
     f.reset();
-    f.innerHTML='<div class="eyebrow">'+val(r.ticket)+'</div><h2>'+(r.existing?'Already received':preview?'Preview only':'Enquiry received')+'</h2><p>'+(r.existing?'We already have a request for this service. Your original details have not changed. Contact us with your reference to update it.':preview?'No enquiry was submitted.':'We’ll contact you on your registered number about '+val(b.service.toLowerCase())+'. Save this reference for follow-up.')+'</p><small>Your discount has not been redeemed. Your date is not reserved.</small>'+(preview?'':'<a class="btn line" href="/founding-100?enquiry=1">Enquire about another service</a>');
+    f.innerHTML='<div class="eyebrow">'+val(r.ticket)+'</div><h2>'+(preview?'Preview only':'Enquiry received')+'</h2><p>'+val(b.services.join(" · "))+'</p><p>'+(preview?'No enquiry was submitted.':'Your pass has been used. Save this reference. We’ll contact you on your registered WhatsApp number.')+'</p><small>Your date is not reserved. To request changes, contact Serandib with your reference.</small>';
     f.scrollIntoView({block:"center"});
    }catch(err){$("enquiryError").textContent=err.message;$("send").disabled=false}
  };
@@ -268,40 +354,44 @@ function enquiryPage(preview=false){
 }
 
 function showCard(m,demo){
-  const pane=$("cardPanel");pane.innerHTML='<div class="stack card mid"><h2>'+(demo?'Membership preview':'Welcome to the Founding 100')+'</h2><canvas id="memberCard" aria-label="Membership card"></canvas><p>'+val(m.name)+' · '+(demo?'Preview only':key(m.id))+'</p>'+couponPanel(m,demo)+'<button id="copyCoupon" class="line">Copy coupon code</button><button id="saveCard" disabled>Save membership card</button>'+(demo?'':'<small>Keep your coupon private. Use it with your registered WhatsApp number at serandibweddingplanning.web.lk/founding-100. Your date is subject to availability.</small>')+'</div>';
+  const pane=$("cardPanel");pane.innerHTML='<div class="stack card mid"><h2>'+(demo?'Membership preview':'Your Golden Pass is ready')+'</h2><canvas id="memberCard" aria-label="Membership card"></canvas><p>'+val(m.name)+' · '+(demo?'Preview only':key(m.id))+'</p>'+couponPanel(m,demo)+'<button id="copyCoupon" class="line">Copy coupon code</button><button id="saveCard" disabled>Save my Golden Pass</button>'+(demo?'':'<small>Keep your coupon private. Save this card now. Use this code once with your registered WhatsApp number at www.serandibweddingplanning.web.lk/founding-100. Select every service you want in that enquiry. Your date is subject to availability.</small>')+'</div>';
   bind("copyCoupon",async()=>{try{await navigator.clipboard.writeText(pane.querySelector("#issued").textContent);tell("Coupon copied")}catch{tell("Select and copy the coupon above.")}});
   const cn=$("memberCard");drawCard(cn,m,demo).then(()=>{if(!cn.isConnected)return;$("saveCard").disabled=false;bind("saveCard",()=>download(cn,demo?"Serandib-sample":key(m.id)))}).catch(e=>tell(e.message));
 }
 
 
 function formContent(s,preview){
-return \`<section class="forms stack" id="application"><div class="eyebrow">\${preview?"Owner preview · no data will be saved":"Complimentary membership"}</div><h2>Join the Founding 100</h2>
-<p>One registration per couple. Save your coupon and membership card as soon as they appear. Return with your code and registered number when you’re ready to enquire.</p>
-<form id="join" class="stack panel"><div class="grid"><label>Name for your card<input required name="name" autocomplete="given-name" maxlength="64" minlength="2" placeholder="Your first name"></label><label>WhatsApp number<input required type="tel" name="phone" maxlength="26" autocomplete="tel" placeholder="+94 7X XXX XXXX"></label>
-<label>Wedding district (optional)<input name="district" maxlength="56" placeholder="District or town"></label>
-<label>Wedding month (optional)<input name="wedding" type="month"></label>
-<label>Service of interest<select name="service"><option>Still deciding</option>\${services.map(x=>'<option>'+x+'</option>').join("")}</select></label>
-<label>Age range (optional)<select name="age"><option value="">Prefer not to say</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select></label></div>
+return \`<section class="forms stack" id="application">
+<div class="eyebrow">\${preview?"Private preview · nothing saved":"A gift for our first 100 couples"}</div><h2>Your name in <em>gold.</em></h2>
+<p>Six details, then your pass is ready to save. No wedding date needed today. One pass per couple.</p>
+<form id="join" class="stack panel"><div class="grid">
+<label>Full name<input required name="name" autocomplete="name" maxlength="64" minlength="2" placeholder="As you’d like it on your pass"></label>
+<label>WhatsApp number<input required type="tel" name="phone" maxlength="26" autocomplete="tel" placeholder="+94 7X XXX XXXX"></label>
+<label>Where you live<input required name="district" autocomplete="address-level2" minlength="2" maxlength="56" placeholder="Your town or area"></label>
+<label>Age<input required type="number" inputmode="numeric" min="18" max="120" step="1" name="age" placeholder="In years · 18+"></label>
+<label>Facebook profile link<input required type="url" name="fb" inputmode="url" maxlength="350" placeholder="https://www.facebook.com/…" spellcheck="false" autocapitalize="none"></label>
+<label>Instagram profile link<input required type="url" name="ig" inputmode="url" maxlength="350" placeholder="https://www.instagram.com/…" spellcheck="false" autocapitalize="none"></label></div>
 <input name="website" hidden autocomplete="off">
-<details><summary>Social profiles (optional)</summary><div class="grid section"><label>Facebook profile link<input type="url" name="fb" placeholder="https://www.facebook.com/…" maxlength="160"></label><label>Instagram username<input name="ig" maxlength="30" placeholder="@username"></label><label>Following on Facebook since<input type="month" name="fbSince" min="2004-01" max="\${colomboDay().slice(0,7)}"></label><label>Following on Instagram since<input type="month" name="igSince" min="2010-10" max="\${colomboDay().slice(0,7)}"></label></div><p class="small">Following is optional. Only include dates you know. When you enquire, we can compare these details with our records. The dates you enter are self-reported.</p></details>
-<div class="divider stack"><h3>Membership terms</h3><div class="terms">\${val(s.terms)}</div>
-<small>Serandib Wedding Planning uses your details to issue your card, match enquiries, contact you about membership and record savings. We store them privately in Cloudflare D1 for membership administration. To correct or remove your information, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</small>
-<label class="check"><input name="agree" type="checkbox" required> I accept these terms and agree to the use of my details for membership.</label>
-<label class="check"><input name="promos" type="checkbox"> I would also like wedding offers by WhatsApp. I can reply STOP at any time.</label></div>
-<div id="joinError" role="alert" class="alert"></div><button id="joinBtn" type="submit">\${preview?"Preview card":"Register for free"}</button></form><div id="cardPanel"></div></section>\`
+<small>Copy each link from your own profile. We use the links to match your details with our records. You don’t need to follow us or share a password.</small>
+<div class="divider stack"><h3>Before you claim</h3><div class="terms">\${val(s.terms)}</div>
+<small>We use your details to create your pass, review your enquiry and contact you about it. Your registration stays in our private Cloudflare database. When you enquire, we send these details to our team via Google Forms, Sheets and email. For access, corrections or removal, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</small>
+<label class="check"><input name="agree" type="checkbox" required> I accept the offer terms and agree to this use of my details.</label></div>
+<div id="joinError" role="alert" class="alert"></div><button id="joinBtn" type="submit">\${preview?"Preview my pass":"Get my Golden Pass"}</button></form><div id="cardPanel"></div></section>\`
 }
+
 function bindRegistration(s,preview){
   const form=$("join");if(!form)return;
+  for(const id of ["fb","ig"])form.elements[id].addEventListener("blur",e=>{const t=e.target;t.value=t.value.trim().replace(/^(?=(?:www\\.|m\\.)?(?:facebook|instagram)\\.com\\/)/i,"https://")});
   form.onsubmit=async e=>{
-    e.preventDefault();const f=Object.fromEntries(new FormData(form));f.promos=!!f.promos;f.agree=!!f.agree;f.from=new URLSearchParams(location.search).get("from");f.version=s.version;
+    e.preventDefault();const f=Object.fromEntries(new FormData(form));f.agree=!!f.agree;f.from=new URLSearchParams(location.search).get("from");f.version=s.version;
     $("joinError").textContent="";$("joinBtn").disabled=true;
     try{
       const m=preview?{name:f.name}:(await api("join",f)).member;
-      if(!preview){form.reset();$("application").innerHTML='<div id="cardPanel"></div><div class="terms">'+val(s.terms)+'</div>';$("registerLink")?.remove()}
+      if(!preview){form.reset();$("application").innerHTML='<div id="cardPanel"></div><div class="terms">'+val(s.terms)+'</div>';$("registerLink")?.remove();$("application").querySelector("h2")?.remove();$("application").querySelector("p")?.remove()}
       showCard(m,preview);
       if(!preview){
-        const start=document.createElement("button");start.textContent="Enquire with this coupon";start.className="line";
-        start.onclick=()=>{enquiryPage();$("memberCode").value=m.coupon;$("enquiry").elements.phone.value=f.phone;if(services.includes(f.service))$("enquiry").elements.service.value=f.service};
+        const start=document.createElement("button");start.textContent="Enquire with my pass";start.className="line";
+        start.onclick=()=>{enquiryPage();$("memberCode").value=m.coupon;$("enquiry").elements.phone.value=f.phone;};
         $("cardPanel").querySelector(".card").append(start);
       }
       $("cardPanel").scrollIntoView({block:"center"});
@@ -310,20 +400,20 @@ function bindRegistration(s,preview){
   }
 }
 function landing(s,preview=false){
-  const active=s.active;
-  const heading=s.full?"100 of 100 memberships claimed.":active?"40% off Serandib services":"Registration is closed";
-  const body=s.full?"Registration is now closed. Thank you for being part of our beginning.":active?"The first 100 couples receive a private coupon for digital invitations, bridal dressing and wedding planning. One use per service, valid for 24 months. Dates are subject to availability.":s.paused?"We’ve paused registrations. Follow us for the next update.":"A private invitation for our first 100 couples. Follow Serandib on Facebook and Instagram for the opening announcement.";
-  root.innerHTML=(preview?'<header><b>Private preview · no places used</b><button id="back" class="line">Back to dashboard</button></header>':header(false))+\`
-    <main><section class="hero"><div class="photo" role="img" aria-label="An ivory envelope with a golden frangipani wax seal"></div><div class="intro">
-    <div class="eyebrow">Serandib membership &nbsp; · &nbsp; Sri Lanka</div>
-    <h1>The Founding<br> <em>100</em></h1><h3>\${heading}</h3><p>\${body}</p>
-    <div class="row">\${active?'<a class="btn" id="registerLink" href="#application">Join for free</a>':""}\${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/founding-100?enquiry=1">Use my coupon</a>'}</div><small>Follow Serandib for wedding inspiration</small>\${social}
-    </div></section>\${active?formContent(s,preview):""}</main>\${footer}\`;
-  if(active)bindRegistration(s,preview);if(preview)bind("previewEnquiry",()=>enquiryPage(true));
+ const active=s.active;
+ const heading=s.full?"All 100 passes claimed":active?"Save 40% on each service you choose.":"Registration is closed";
+ const body=s.full?"Thank you for being part of our first 100. Already have a pass? You can still use it here.":active?"Digital invitations, bridal dressing or wedding planning. Choose one, two or all three in a single enquiry. Your pass is free and valid for 24 months.":"Follow Serandib for registration updates. If you already have a pass, you can use it below.";
+ root.innerHTML=(preview?'<header><b>Private preview · no places used</b><button id="back" class="line">Back to dashboard</button></header>':header(false))+\`
+ <main><section class="hero"><div class="photo" role="img" aria-label="Ivory envelope sealed with a gold frangipani"></div><div class="intro">
+ <div class="eyebrow">Serandib &nbsp; · &nbsp; The first 100 couples</div>
+ <h1>Golden <em>Pass</em></h1><h3>\${heading}</h3><p>\${body}</p>
+ <div class="row">\${active?'<a class="btn" id="registerLink" href="#application">Claim my free pass</a>':""}\${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/founding-100?enquiry=1">Use my pass</a>'}</div>
+ \${active?'<small>No date needed to join. Availability and <a href="#application">offer terms</a> apply.</small>':""}
+ \${social}</div></section>\${active?formContent(s,preview):""}</main>\${footer}\`;
+ if(active)bindRegistration(s,preview);if(preview)bind("previewEnquiry",()=>enquiryPage(true));
 }
-
 `;
-const ownerCode=`const statusOf=r=>data.history.some(h=>h.member===r.member&&h.service===r.service)?"Redeemed":r.contacted?"Contacted":r.reviewed?"Reviewed":"New";
+const ownerCode=`const statusOf=r=>r.service.split(", ").every(s=>data.history.some(h=>h.member===r.member&&h.service===s))?"Redeemed":r.contacted?"Contacted":r.reviewed?"Reviewed":"New";
 const toContact=()=>data.requests.filter(x=>!x.contacted&&statusOf(x)!=="Redeemed").length;
 function drawInbox(){
  $("content").innerHTML='<section class="panel stack"><div class="between"><h2>Member enquiries</h2><button id="sync" class="line">Refresh</button></div><p>'+toContact()+' awaiting contact · '+data.requests.length+' total</p><input type="search" id="findRequest" placeholder="Name, coupon, service or reference" aria-label="Search enquiries"><div id="inbox"></div></section>';
@@ -341,7 +431,7 @@ function drawInbox(){
 }
 function profileData(m){
  const p=JSON.parse(m.source);
- return '<div class="divider small"><b>Registration record · '+date(m.joined)+'</b><br>Facebook · '+val(p.fb||"Not supplied")+'<br>Reported follow month · '+val(p.fbSince||"Unknown")+'<br>Instagram · '+val(p.ig||"Not supplied")+'<br>Reported follow month · '+val(p.igSince||"Unknown")+'<br>Coupon · '+val(m.coupon)+'<br>Expires · '+date(m.expires)+'</div>';
+ return '<div class="divider small"><b>Registration record · '+date(m.joined)+'</b><br>Facebook · '+val(p.fb||"Not supplied")+'<br>Instagram · '+val(p.ig||"Not supplied")+'<br>Pass · \${data.requests.some(x=>x.member===m.id)?"Used":"Not used"}<br>Coupon · '+val(m.coupon)+'<br>Expires · '+date(m.expires)+'</div>';
 }
 function recordBlock(m,ticket){
  const queries=data.requests.filter(x=>x.member===m.id);
@@ -350,7 +440,9 @@ function recordBlock(m,ticket){
  const v=r.review?JSON.parse(r.review):{};
  return \`<details class="divider" \${ticket===r.ticket||queries.length===1?'open':''}><summary>\${val(r.service)} · \${statusOf(r)}</summary>
   <div class="stack section"><div><span class="eyebrow">\${r.ticket}</span><p>\${date(r.received)} · Wedding \${r.event_date}<br>\${val(r.area)}</p><p>\${val(r.message)}</p></div>
-  <small>Coupon and registration number matched. Compare the reported follow months above with your own records. Do not infer dates you cannot confirm.</small>
+  <small>Golden Pass · Used · \${v.alert==="submitted"?"Sent to Google Forms for email delivery":v.alert==="pending"?"Notification pending":"Check delivery in the inbox"}</small>
+  \${["pending","check"].includes(v.alert)?'<button type="button" data-retry="'+r.ticket+'" class="line">Retry missing notification</button>':""}
+  <small>Coupon and registration number matched. Compare these profiles with your own records. Do not infer dates you cannot confirm.</small>
   <form class="stack" data-review="\${r.ticket}">
     <label>Record review<select name="outcome">\${["Checked","Needs clarification","No history available"].map(a=>'<option '+(v.outcome===a?'selected':'')+'>'+a+'</option>').join("")}</select></label>
     <div class="grid"><label>Facebook since (if known)<input type="month" max="\${colomboDay().slice(0,7)}" name="fbObserved" value="\${val(v.fb)}"></label><label>Instagram since (if known)<input type="month" max="\${colomboDay().slice(0,7)}" name="igObserved" value="\${val(v.ig)}"></label></div>
@@ -370,14 +462,20 @@ function wireRecords(m){
    $("reviewResult").textContent="Saved · "+ticket;
   }catch(e){$("reviewResult").textContent=e.message;$("reviewResult").scrollIntoView({block:"center"})}
  }
+ modal.querySelectorAll("[data-retry]").forEach(btn=>btn.onclick=async()=>{
+   if(!confirm("Check the inbox first. Retry this notification only if it was not received."))return;
+   btn.disabled=true;
+   try{const r=await api("retry-pass",{ticket:btn.dataset.retry});btn.textContent=r.submitted?"Sent to Google Forms":"Check connection and retry";btn.disabled=!!r.submitted;await refresh(true)}
+   catch(e){tell(e.message);btn.disabled=false}
+ });
  modal.querySelectorAll("[data-review]").forEach(form=>form.onsubmit=e=>{e.preventDefault();save(form.dataset.review,{...Object.fromEntries(new FormData(form)),action:"review",matched:true})});
  modal.querySelectorAll("[data-contacted]").forEach(btn=>btn.onclick=()=>save(btn.dataset.contacted,{action:"contacted"}));
 }
 
 let postFormat="feed";
 function caption(s){
- const text=s.full?"100 of 100 memberships claimed. Registration is now closed. Thank you for being part of our beginning.":s.active?(s.n?s.n+" of 100 memberships claimed. "+(100-s.n)+" remaining.":"Registration is open for our first 100 couples.")+"\\n\\nEnjoy 40% off Serandib service fees for digital invitations, bridal dressing and wedding planning. Check the terms and availability before registering.\\n\\nRegister free at "+socialURL:s.n?"Registration is paused. "+s.n+" of 100 memberships claimed. Follow us for updates.":"Something special is on the way for our first 100 couples.\\n\\nFollow Serandib Wedding Planning on Facebook and Instagram for the opening announcement. Registration is not open yet.";
- return "The Founding 100\\n\\n"+text+"\\n\\n#SerandibWeddingPlanning #SriLankaWeddings #TheFounding100";
+ const text=s.full?"100 of 100 memberships claimed. Registration is now closed. Thank you for being part of our beginning.":s.active?(s.n?s.n+" of 100 memberships claimed. "+(100-s.n)+" remaining.":"100 personalised Golden Passes. One could have your name on it.")+"\\n\\nඔයා save කරපු wedding ideas දැන් plan කරමු. 🤍\\n\\nChoose digital invitations, bridal dressing or wedding planning. Save 40% on each Serandib service you select. One pass, one enquiry. Pick all your services together. Valid for 24 months. Availability and terms apply.\\n\\nRegister free at "+socialURL:s.n?"Registration is paused. "+s.n+" of 100 memberships claimed. Follow us for updates.":"Something special is on the way for our first 100 couples.\\n\\nFollow Serandib Wedding Planning on Facebook and Instagram for the opening announcement. Registration is not open yet.";
+ return "Serandib Golden Pass\\n\\n"+text+"\\n\\n#SerandibWeddingPlanning #SriLankaWeddings #SerandibGoldenPass";
 }
 async function drawPost(cn,s,format){
  const [image,mark]=await Promise.all([picture("?api=art"),picture("/assets/brand/serandib-wordmark-navy.svg"),typefaces()]);
@@ -389,12 +487,12 @@ async function drawPost(cn,s,format){
  const offset=story?45:0;
  c.drawImage(mark,369,cut+38+offset,342,114);
  const top=cut+212+offset;
- write(c,"T H E   F O U N D I N G   1 0 0",top,"26px Inter",brown);
- const value=s.full?"100 of 100":s.active||s.n?s.n+" of 100":"Coming soon";
+ write(c,"G O L D E N   P A S S    /    1 0 0",top,"26px Inter",brown);
+ const value=s.full?"100 of 100":s.active&&!s.n?"40% off":s.active||s.n?s.n+" of 100":"Coming soon";
  write(c,value,top+176,'italic 182px "Instrument Serif",Georgia,serif',navy);
  const sub=s.full?"Registration is now closed.":s.active?(100-s.n)+" memberships remaining":s.n?"Registration is paused.":"An invitation for our first 100 couples.";
  write(c,sub,top+260,'55px "Instrument Serif",serif',navy);
- const line=s.full?"Thank you for being part of our beginning.":s.active?"40% off Serandib service fees · Terms apply":"Follow Serandib for the opening announcement.";
+ const line=s.full?"Thank you for being part of our beginning.":s.active?"40% off each selected service · One enquiry":"Follow Serandib for the opening announcement.";
  write(c,line,top+338,"31px Inter",navy);
  c.fillStyle="#b79e85";c.fillRect(450,top+391,180,2);
  write(c,s.active?"serandibweddingplanning.web.lk/founding-100":"@serandibweddingplanning",top+467,"28px Inter",brown);
@@ -408,11 +506,11 @@ function posts(){
  async function copy(text){try{await navigator.clipboard.writeText(text);tell("Copied")}catch{$("postText").focus();$("postText").select();tell("Select and copy the text manually.")}}
  bind("copy",()=>copy(caption(s)));bind("copyURL",()=>copy(socialURL));
  const cn=$("post");drawPost(cn,s,postFormat).then(async()=>{
- const file=new File([await makePNG(cn)],"Serandib-Founding-100-"+postFormat+".png",{type:"image/png"});
+ const file=new File([await makePNG(cn)],"Serandib-Golden-Pass-"+postFormat+".png",{type:"image/png"});
  if(sequence!==version||cn!==$("post"))return;
  const payload={files:[file],text:caption(s)};
  $("saveImage").disabled=false;$("shareFile").hidden=!navigator.canShare?.(payload);$("shareFile").disabled=false;
- bind("saveImage",()=>download(cn,"Serandib-Founding-100-"+postFormat));
+ bind("saveImage",()=>download(cn,"Serandib-Golden-Pass-"+postFormat));
  bind("shareFile",async()=>{try{await navigator.share(payload)}catch(e){if(e.name!=="AbortError")tell("Download the PNG and use Copy caption instead.")}});
  }).catch(e=>tell(e.message));
 }
@@ -424,9 +522,15 @@ const codeName=id=>key(id);
 const tag=s=>s.full?"Fully claimed":s.active?"Open":s.n?"Paused":"Closed";
 const stamp=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"});
 function nav(){
- root.innerHTML=header(true)+\`<main class="inner"><div class="between"><div class="stack"><div class="eyebrow">Owner dashboard</div><h1>The Founding <em>100</em></h1></div><button id="preview" class="line">Preview registration</button></div><div class="between section"><div class="tabs">\${["Members","Enquiries ("+toContact()+")","Social posts","Campaign"].map((k,i)=>'<button id="tab'+i+'" class="'+(["members","requests","posts","settings"][i]===view?"":"line")+'">'+k+'</button>').join("")}</div><span id="live" class="small" aria-live="polite"></span></div><div id="content" class="section"></div></main>\`;
+ root.innerHTML=header(true)+\`<main class="inner"><div class="between"><div class="stack"><div class="eyebrow">Owner dashboard</div><h1>Golden <em>Pass</em></h1></div><div class="row"><button id="preview" class="line">Preview registration</button><button class="line" id="sendTest">Test alert</button></div></div><div class="between section"><div class="tabs">\${["Members","Enquiries ("+toContact()+")","Social posts","Campaign"].map((k,i)=>'<button id="tab'+i+'" class="'+(["members","requests","posts","settings"][i]===view?"":"line")+'">'+k+'</button>').join("")}</div><span id="live" class="small" aria-live="polite"></span></div><div id="content" class="section"></div></main>\`;
  ["members","requests","posts","settings"].forEach((k,i)=>bind("tab"+i,()=>{view=k;nav()}));
  bind("logout",async()=>{try{await api("logout",{})}finally{location.replace(socialURL)}});
+ bind("sendTest",async()=>{
+   if(!$("sendTest").dataset.ready){$("sendTest").dataset.ready="yes";$("sendTest").textContent="Send test to serandib.enquiries@gmail.com";tell("This creates one marked test row in Google Forms. No pass is used.");return}
+   const btn=$("sendTest");btn.disabled=true;
+   try{const x=await api("test-pass",{confirm:true});tell((x.submitted?"Check the inbox · ":"Check Google Forms · ")+x.ticket);btn.textContent=(x.submitted?"Sample sent · ":"Check inbox · ")+x.ticket}
+   catch(e){tell(e.message);btn.disabled=false}
+ });
  bind("preview",()=>{previewMode=true;landing({active:true,terms:$("terms")?.value||data.terms||defaultTerms},true);bind("back",()=>{previewMode=false;nav();window.scrollTo(0,0)});window.scrollTo(0,0)});
  render();updated()
 }
@@ -443,13 +547,13 @@ function members(){
 }
 function filtered(){
  let term=$("search").value.trim().toLowerCase(),rows=data.members.filter(m=>[m.name,m.phone,key(m.id),m.coupon,m.coupon.replaceAll("-",""),m.phone.replace(/^\\+94/,"0")].join(" ").toLowerCase().includes(term));
- $("list").innerHTML=rows.length?rows.map(m=>'<button class="member" data-key="'+m.id+'"><span><span class="no">'+key(m.id)+'</span> · '+val(m.name)+'<small>'+val(m.phone)+' · '+val(m.service)+'</small></span><small>'+date(m.joined)+'</small></button>').join(""):'<p class="small">'+(term?"No matching members.":"No registrations yet.")+'</p>';
+ $("list").innerHTML=rows.length?rows.map(m=>'<button class="member" data-key="'+m.id+'"><span><span class="no">'+key(m.id)+'</span> · '+val(m.name)+'<small>'+val(m.phone)+' · '+val(m.service)+'</small></span><small>'+date(m.joined)+' · '+(data.requests.some(r=>r.member===m.id)?"Pass used":"Pass available")+'</small></button>').join(""):'<p class="small">'+(term?"No matching members.":"No registrations yet.")+'</p>';
  document.querySelectorAll("[data-key]").forEach(node=>node.onclick=()=>details(Number(node.dataset.key)));
 }
 function details(id,ticket){
- const m=data.members.find(x=>x.id===id),profile=JSON.parse(m.source),hist=data.history.filter(h=>h.member===id),options=services.filter(s=>!hist.some(h=>h.service===s)&&Date.now()<m.expires&&data.requests.some(r=>r.member===id&&r.service===s&&r.contacted&&r.reviewed&&JSON.parse(r.review).outcome!=="Needs clarification"));
- modal.innerHTML=\`<div class="stack info"><div class="between"><span class="eyebrow">\${key(id)}</span><button class="text" id="close">Close</button></div><h2>\${val(m.name)}</h2><div>\${val(m.phone)} · Not verified<br>\${val(m.district||"District not given")} · \${val(m.wedding||"Date undecided")}<br>\${val(m.service)} · \${date(m.joined)}<br>WhatsApp offers · \${m.consent?"Opted in":"No consent"}<br>Source · \${val(profile.from)} · Age range · \${val(profile.age||"—")}</div>\${profileData(m)}<div id="reviewResult" role="status"></div>\${recordBlock(m,ticket)}<details><summary>Agreed terms</summary><p class="terms">\${val(m.terms)}</p></details><div id="cardPanel"></div><div class="divider"><h3>Service savings</h3>\${hist.map(h=>'<p>'+val(h.service)+' · '+money(h.saved)+' saved · '+date(h.redeemed)+'</p>').join("")}</div>
- \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:hist.length===3?"All three services redeemed.":Date.now()>=m.expires?"Membership expired.":"Review the enquiry and mark it contacted before recording a redemption."}</div>\`;
+ const m=data.members.find(x=>x.id===id),profile=JSON.parse(m.source),hist=data.history.filter(h=>h.member===id),options=services.filter(s=>!hist.some(h=>h.service===s)&&Date.now()<m.expires&&data.requests.some(r=>r.member===id&&r.service.split(", ").includes(s)&&r.contacted&&r.reviewed&&JSON.parse(r.review).outcome!=="Needs clarification"));
+ modal.innerHTML=\`<div class="stack info"><div class="between"><span class="eyebrow">\${key(id)}</span><button class="text" id="close">Close</button></div><h2>\${val(m.name)}</h2><div>\${val(m.phone)} · Not verified<br>\${val(m.district||"Area not given")} · \${val(m.wedding||"Date undecided")}<br>\${val(m.service)} · \${date(m.joined)}<br>WhatsApp offers · \${m.consent?"Opted in":"No consent"}<br>Source · \${val(profile.from)} · Age · \${val(profile.age||"—")}</div>\${profileData(m)}<div id="reviewResult" role="status"></div>\${recordBlock(m,ticket)}<details><summary>Agreed terms</summary><p class="terms">\${val(m.terms)}</p></details><div id="cardPanel"></div><div class="divider"><h3>Service savings</h3>\${hist.map(h=>'<p>'+val(h.service)+' · '+money(h.saved)+' saved · '+date(h.redeemed)+'</p>').join("")}</div>
+ \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:data.requests.some(r=>r.member===id)&&data.requests.filter(r=>r.member===id).every(r=>statusOf(r)==="Redeemed")?"All selected benefits recorded.":Date.now()>=m.expires?"Membership expired.":"Review the enquiry and mark it contacted before recording a redemption."}</div>\`;
  bind("close",()=>modal.close());if(!modal.open)modal.showModal();showCard(m,false);wireRecords(m);
  if($("redeem")){const f=$("redeem");f.oninput=()=>{$("price").textContent="Savings "+money(f.elements.base.value*.4)+" · Due "+money(f.elements.base.value*.6)};f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;try{await api("redeem",{member:id,ref:m.ref,service:f.elements.service.value,base:Number(f.elements.base.value),confirm:true});modal.close();await refresh(true);tell("Redemption recorded")}catch(err){$("redeemErr").textContent=err.message;btn.disabled=false}}}
 }

@@ -5,13 +5,13 @@ const HEADINGS = ['Desk ID','Enquiry','Channel','Received','Member','Registered'
 function installGoldenPassSync(){
   checkOwner_();
   const p=PropertiesService.getUserProperties();
-  p.deleteProperty('revision');
+  p.deleteProperty('couponRevision');
   const applied=syncGoldenPass();
   if(!applied)throw Error('Wait for the current sync to finish.');
   if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='syncGoldenPass')){
     ScriptApp.newTrigger('syncGoldenPass').timeBased().everyMinutes(1).create();
   }
-  console.log('Golden Pass private sync installed. No other tabs are managed.');
+  console.log('Golden Pass private sync installed. Coupons F to I are managed separately.');
 }
 
 function checkOwner_(){
@@ -37,7 +37,7 @@ function syncGoldenPass(){
   if(!lock.tryLock(1000))return false;
   try{
     const state=PropertiesService.getUserProperties();
-    const revision=Date.now()-Number(state.getProperty('lastCheck')||0)<3600000 ? state.getProperty('revision') : '';
+    const revision=Date.now()-Number(state.getProperty('lastCheck')||0)<3600000 ? state.getProperty('couponRevision') : '';
     const data=callStudio_({action:'read',revision:revision||''});
     if(data.unchanged && revision && data.revision===revision)return true;
     if(data.version!==1||!Array.isArray(data.rows)||!Array.isArray(data.removed)||!Array.isArray(data.samples)||
@@ -66,7 +66,10 @@ function syncGoldenPass(){
       callStudio_({action:'ack',tickets:receipts});
       receipts.forEach(ticket=>state.deleteProperty('sent.'+ticket));
     }
-    state.setProperties({revision:data.revision,lastCheck:String(Date.now())});
+    // A problem in the coupon mirror must not hold up private enquiry alerts.
+    writeCouponRows_(book.getSheetByName('Coupons'),data);
+    SpreadsheetApp.flush();
+    state.setProperties({couponRevision:data.revision,lastCheck:String(Date.now())});
     console.log('Golden Pass synced. Active rows: '+data.rows.length+'. Notifications acknowledged: '+receipts.length+'.');
     return true;
   }finally{lock.releaseLock()}
@@ -128,4 +131,47 @@ function mailFields_(c){
     'Facebook | '+c[10],'Instagram | '+c[11],'Wedding | '+c[14],'Venue | '+c[15],'Note | '+c[17],
     'Channel | '+c[2],'Packages | '+c[13]];
   return [c[3],c[6],c[7],lines.join('\n'),c[12],c[16]];
+}
+
+// Only F:I of the private Coupons tab belongs to this mirror. The website
+// catalogue and ordinary, manually managed coupon rules use separate columns.
+const COUPONS_TAB_ID=153519439;
+function writeCouponRows_(sheet,data){
+  if(!sheet||sheet.getName()!=='Coupons'||sheet.getSheetId()!==COUPONS_TAB_ID)throw Error('Check Coupons tab.');
+  const title=['Golden Pass code','Status','Applies to','Pass ID'];
+  const pattern=/^F100-(?:[A-F0-9]{4}-){3}[A-F0-9]{4}$/;
+  const ids=new Set(),codes=new Set(),removed=new Set(data.removed);
+  const next=data.rows.map(item=>{
+    const id=item.cells[4],code=item.cells[16];
+    if(!/^SWP-F[0-9]{3,}$/.test(id)||!pattern.test(code)||ids.has(id)||codes.has(code)||removed.has(id))
+      throw Error('Conflicting Golden Pass codes.');
+    ids.add(id);
+    codes.add(code);
+    return [code,item.used||item.cells[1]?'OFF':'ON','40% · All selected services',id];
+  });
+  if(next.length>100||sheet.getMaxRows()<101)throw Error('Check the space for Golden Pass codes.');
+  const range=sheet.getRange(1,6,101,4);
+  const [header,...old]=range.getDisplayValues();
+  const empty=!header.some(Boolean);
+  if(range.getFormulas().some(row=>row.some(Boolean))||(!empty&&title.some((v,i)=>header[i]!==v)))
+    throw Error('Check Coupons columns F to I.');
+  let end=0;
+  old.forEach(([code,state,scope,id],i)=>{
+    if(!code&&!state&&!scope&&!id)return;
+    if(empty||!pattern.test(code)||!['ON','OFF'].includes(state)||scope!=='40% · All selected services'||
+        (!removed.has(id)&&!ids.has(id)))throw Error('Check existing data in Coupons F to I.');
+    end=i+1;
+  });
+  if(empty){
+    [268,88,235,120].forEach((width,i)=>sheet.setColumnWidth(6+i,width));
+    sheet.getRange(1,6,1,4).setValues([title]).setBackground('#8a601e').setFontColor('#ffffff')
+      .setFontWeight('bold').setVerticalAlignment('middle');
+    sheet.getRange(1,7).setNote('Updated from Golden Pass Studio. ON means available. OFF means used. Manage ordinary coupons in A to C.');
+  }
+  if(next.length){
+    sheet.getRange(2,6,next.length,4).setNumberFormat('@').setValues(next).setBackground('#fcebbe')
+      .setFontColor('#4a350e').setVerticalAlignment('middle');
+    sheet.getRange(2,6,next.length,1).setBackground('#eac373').setFontWeight('bold');
+  }
+  if(end>next.length)sheet.getRange(2+next.length,6,end-next.length,4).clearContent().clearFormat();
 }

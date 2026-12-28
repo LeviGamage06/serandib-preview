@@ -46,3 +46,54 @@ test("Wrong tabs, altered columns and conflicting member IDs fail before writing
  sheet.rows[0][2]="Wrong column";assert.throws(()=>run(sheet));
  assert.equal(sheet.rows.length,1);
 });
+
+function couponTab(){
+ const rows=Array.from({length:101},()=>Array(9).fill(''));
+ rows[0].splice(0,4,'Coupon code','Status','Applies to','How to manage coupons');
+ rows[1].splice(0,4,'ORDINARY','ON','Bridal dressing','Keep these notes');
+ rows[2][3]='Instructions';
+ const gold=[];
+ return {rows,gold,getName:()=>'Coupons',getSheetId:()=>153519439,getMaxRows:()=>101,setColumnWidth(n){assert.ok(n>=6&&n<=9)},
+  getRange(n,col,count=1,width=1){
+   assert.ok(col>=6&&col+width<=10);
+   const data=rows.slice(n-1,n-1+count);
+   return {
+    getDisplayValues:()=>data.map(row=>row.slice(col-1,col-1+width)),
+    getFormulas:()=>data.map(row=>row.slice(col-1,col-1+width).map(v=>v.startsWith('=')?v:'')),
+    setValues(values){data.forEach((row,i)=>row.splice(col-1,width,...values[i]));return this},
+    clearContent(){for(const row of data)row.fill('',col-1,col-1+width);return this},
+    setNumberFormat(){return this},setBackground(c){gold.push([n,col,count,width,c]);return this},
+    setFontColor(){return this},setFontWeight(){return this},setVerticalAlignment(){return this},setNote(){return this},clearFormat(){}
+   };
+  }};
+}
+test("Private Coupons F:I displays available codes in gold without overwriting current or future rules",()=>{
+ const sheet=couponTab();
+ const all=Array.from({length:100},(_,i)=>{
+  const item=member('SWP-F'+String(i+1).padStart(3,'0'));
+  item.cells[16]='F100-ABCD-1234-EFAA-'+String(i+1).padStart(4,'0');return item;
+ });
+ const first=all[0],last=all[99];
+ const write=(rows,removed=[])=>app.writeCouponRows_(sheet,{rows,removed});
+ write([]);write(all);write(all);
+ assert.equal(sheet.rows[100][5],last.cells[16]);
+ assert.equal(sheet.rows[1][6],'ON');
+ assert.ok(sheet.gold.some(r=>r.join()==='2,6,100,1,#eac373'));
+ sheet.rows[2].splice(0,3,'FUTURE','OFF','Custom digital invitation');
+ const regular=sheet.rows.map(r=>r.slice(0,5));
+ first.cells[1]='ENQ-123456789ABC';last.used=true;
+ write(all);
+ assert.equal(sheet.rows[1][6],'OFF');assert.equal(sheet.rows[100][6],'OFF');
+ write(all.slice(1),[first.cells[4]]);
+ assert.equal(sheet.rows[1][5],all[1].cells[16]);
+ assert.equal(sheet.rows[100][5],'');
+ assert.deepEqual(sheet.rows.map(r=>r.slice(0,5)),regular);
+ const mirror=JSON.stringify(sheet.rows.map(r=>r.slice(5)));
+ assert.ok(!mirror.includes(first.cells[16]));
+ assert.doesNotMatch(mirror,/Test member|2025550101|ENQ-/);
+ assert.throws(()=>write([last,last]));
+ assert.throws(()=>app.writeCouponRows_({...sheet,getSheetId:()=>1234},{rows:[],removed:[]}));
+ sheet.rows[3][5]='=MANUAL()';
+ assert.throws(()=>write(all));
+ assert.equal(sheet.rows[3][5],'=MANUAL()');
+});

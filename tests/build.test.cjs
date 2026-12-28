@@ -149,7 +149,9 @@ test('production links and generated forms use final page URLs without changing 
   assert.ok(read('venue-finder.js').includes(origin + 'venue?id='));
   assert.ok(read('shortlist.js').includes(origin + 'venues?'));
   assert.equal(read('venue-data.js'), fs.readFileSync(path.join(tmp, 'venue-data.js'), 'utf8'));
-  assert.ok(read('maison.js').includes(origin + 'GoldenPass?enquiry=1'));
+  assert.ok(read('maison.js').includes(origin+'GoldenPass'));
+  assert.ok(read('maison.js').includes('/GoldenPass?api=validate'));
+  assert.doesNotMatch(read('maison.js'),/Use my pass|WhatsApp with pass|GoldenPass\?enquiry=1/);
 }));
 
 test('Golden Pass aliases go directly to the canonical route and leave APIs and POSTs untouched', async () => {
@@ -165,7 +167,7 @@ test('Golden Pass aliases go directly to the canonical route and leave APIs and 
       for (const method of ['GET','HEAD']) {
         const response = await send(alias + query, method);
         assert.equal(response.status, 308);
-        assert.equal(response.headers.get('location'), origin + '/GoldenPass' + query);
+        assert.equal(response.headers.get('location'), query.startsWith('?enquiry')?origin+'/consultation?via=whatsapp':origin + '/GoldenPass' + query);
       }
     }
     assert.equal((await send(alias + '?api=art')).headers.get('content-type'), 'image/webp');
@@ -173,7 +175,8 @@ test('Golden Pass aliases go directly to the canonical route and leave APIs and 
     assert.equal((await send(alias + '?api=enquire', 'POST')).status, 403);
   }
   assert.equal((await send('/GoldenPass')).status, 200);
-  assert.equal((await send('/GoldenPass?enquiry=1&via=whatsapp')).status, 200);
+  assert.equal((await send('/GoldenPass?enquiry=1&via=whatsapp')).headers.get('location'),origin+'/consultation?via=whatsapp');
+  assert.equal((await send('/GoldenPass?enquiry=1&coupon=abc')).headers.get('location'),origin+'/consultation');
   const studio = await send('/GoldenPass?studio');
   assert.equal(studio.status, 308);
   assert.equal(studio.headers.get('location'), origin + '/GoldenPassStudio');

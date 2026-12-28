@@ -55,7 +55,7 @@ test('closed, paused and full periods retain access to an existing pass without 
     const {root}=await visitor(state);
     assert.ok(root.innerHTML.includes(message));
     assert.doesNotMatch(root.innerHTML,/id="join"|id="registerLink"/);
-    assert.match(root.innerHTML,/href="\/GoldenPass\?enquiry=1"/);
+    assert.match(root.innerHTML,/href="\/consultation"/);
   }
 });
 

@@ -30,7 +30,7 @@ function fixture(t){
  });
  const call=async (api,data,auth=true,origin=site)=>{
    const {onRequest}=await import("../functions/GoldenPass.js");
-   const url=site+(['join','enquire'].includes(api)?'/GoldenPass':'/GoldenPassStudio')+'?api='+api;
+   const url=site+(['join','enquire','validate','status'].includes(api)?'/GoldenPass':'/GoldenPassStudio')+'?api='+api;
    const request=new Request(url,{method:data?"POST":"GET",body:JSON.stringify(data),
     headers:{origin,"content-type":"application/json",cookie:auth?"__Host-serandib100="+cookie:""}});
    return onRequest({request,env:{FOUNDING_DB:storage}});
@@ -141,5 +141,67 @@ for(const channel of ["WhatsApp","Website"])test(channel+" Golden Pass uses only
  assert.deepEqual(after.rows,[]);
  assert.deepEqual(after.samples,[]);
  assert.doesNotMatch(JSON.stringify(after),/Sample|2025550101|fixture-coupon|Test note/);
+ assert.equal(forms.length,0);
+});
+
+test("One hundred registrations close sign-up, not validation, and deletion reopens a place",async t=>{
+ const {call,db}=fixture(t);
+ const {member}=await (await call("join",entry,false)).json();
+ const insert=db.prepare("INSERT INTO founding_members(id,phone,source,ref) VALUES(?,?,'{}',?)");
+ for(let id=2;id<=99;id++)insert.run(id,'demo'+id,String(id).padStart(16,'0'));
+ const status=async()=> (await call("status",undefined,false)).json();
+ assert.equal((await status()).active,true);
+ insert.run(100,"demo100","abc0000000000000");
+ assert.equal((await status()).full,true);
+ assert.equal((await status()).active,false);
+ assert.equal((await call("join",entry,false)).status,409);
+ assert.deepEqual(await (await call("validate",{phone:entry.phone,coupon:member.coupon},false)).json(),{member:"SWP-F001"});
+ await call("delete-member",{member:100,ref:"abc0000000000000",confirm:true});
+ assert.equal((await status()).active,true);
+ db.exec("UPDATE founding_settings SET active=0");
+ assert.equal((await status()).active,false);
+ assert.equal((await call("validate",{phone:entry.phone,coupon:member.coupon},false)).status,200);
+});
+for(const channel of ["Website","WhatsApp"])test(channel+" private validation, Excel and sheet agree through the whole coupon lifecycle",async t=>{
+ const {call,db,forms,storage}=fixture(t);
+ const {applySync}=await import("../lib/pass-sync.js");
+ const {member}=await (await call("join",{...entry,phone:"0771234567"},false)).json();
+ const data={coupon:member.coupon.toLowerCase().replaceAll("-",""),phone:"+94 77 123 4567"};
+ const validate=async d=>call("validate",d,false);
+ const snapshot=async()=> (await (await applySync({action:"read"},storage,Date.now(),ref=>"F100-"+ref.toUpperCase().match(/.{4}/g).join("-"))).json()).rows;
+ assert.equal((await call("validate",data,false,"https://example.test")).status,403);
+ assert.equal((await call("validate",undefined,false)).status,404);
+ const bad=await validate({...data,phone:"0771234568"});
+ assert.equal(bad.status,400);
+ assert.deepEqual(await bad.json(),await (await validate({...data,coupon:"F100-XXXX"})).json());
+ for(let i=0;i<2;i++){
+   const valid=await validate(data);
+   assert.match(valid.headers.get("cache-control"),/no-store/);
+   assert.deepEqual(await valid.json(),{member:"SWP-F001"});
+ }
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM founding_requests').get().n,0);
+ assert.equal((await snapshot())[0].cells[16],member.coupon);
+ assert.equal((await snapshot())[0].used,false);
+ const fresh=await (await call("register.xlsx")).text();
+ assert.ok(fresh.includes(member.coupon)&&fresh.includes('FFF4D38F')&&fresh.includes('r="E2" s="1"')&&fresh.includes('>ON<'));
+ const body={...data,services:["Digital invitations","Bridal dressing","Wedding planning"],packages:"Luxury digital invitation",event:"2099-07-01",area:"Test venue",message:"Test message",agree:true,singleUse:true,channel};
+ for(const change of [{singleUse:false},{agree:false},{phone:entry.phone},{area:""},{event:"2000-01-01"},{services:["unsupported"]}]){
+   assert.equal((await call("enquire",{...body,...change},false)).status,400);
+ }
+ const attempts=await Promise.all([call("enquire",body,false),call("enquire",body,false)]);
+ assert.deepEqual(attempts.map(x=>x.status).sort(),[201,409]);
+ assert.equal((await validate(data)).status,409);
+ const [item]=await snapshot();
+ assert.equal(item.used,true);
+ assert.equal(item.notify,true);
+ assert.equal(item.cells[2],channel);
+ assert.equal(item.cells[12],body.services.join(", "));
+ assert.equal(item.cells[13],body.packages);
+ assert.match(await (await call("register.xlsx")).text(),/>OFF</);
+ const ref=db.prepare("SELECT ref FROM founding_members").get().ref;
+ await call("delete-member",{member:member.id,ref,confirm:true});
+ assert.equal((await validate(data)).status,400);
+ assert.deepEqual(await snapshot(),[]);
+ assert.ok(!(await (await call("register.xlsx")).text()).includes(member.coupon));
  assert.equal(forms.length,0);
 });

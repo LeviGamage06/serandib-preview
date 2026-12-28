@@ -40,7 +40,8 @@ test("studio bookmarks go straight to one private path without affecting public 
   const extra=await visit("/GoldenPass?from=ig&studio&ref=a%26b");
   assert.equal(extra.headers.get("location"),site+studio+"?from=ig&ref=a%26b");
   const publicPage=await visit("/GoldenPass?enquiry=1&via=whatsapp");
-  assert.equal(publicPage.status,200);
+  assert.equal(publicPage.status,308);
+  assert.equal(publicPage.headers.get("location"),site+"/consultation?via=whatsapp");
   assert.doesNotMatch(await publicPage.text(),/Owner dashboard|GoldenPassStudio/);
 });
 

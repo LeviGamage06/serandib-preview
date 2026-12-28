@@ -7,7 +7,9 @@
   if (!point || document.getElementById("founding-entry")) return;
   const bar = document.createElement("div");
   bar.id = "founding-entry";
+  bar.hidden=true;
   bar.innerHTML = `<style>
+    #founding-entry[hidden]{display:none!important}
     #founding-entry{box-sizing:border-box;background:#073044;color:#f7f5f0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 36px;padding:22px 5vw;text-align:center;font:16px/1.45 Inter,Arial,sans-serif}
     #founding-entry span{font:34px/1.1 'Instrument Serif',Georgia,serif;color:inherit;text-transform:none;letter-spacing:0}
     #founding-entry a{font:500 15px/1.4 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;color:inherit;text-decoration:underline;text-underline-offset:5px;display:inline-flex;align-items:center;min-height:44px}
@@ -15,9 +17,24 @@
     #founding-entry.inside{border-radius:14px;gap:6px 20px;margin:0 0 22px;padding:18px 14px}
     #founding-entry.inside span{width:100%;font-size:31px}
     @media(max-width:600px){#founding-entry span{width:100%}#founding-entry{gap:10px 20px}}
-  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a><a href="${base}?enquiry=1">Use my pass</a><a href="${base}?enquiry=1&via=whatsapp">WhatsApp with pass</a>`;
+  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a>`;
   if (standard) {bar.classList.add('inside');standard.prepend(bar)}
   else home.after(bar);
+  let busy=false;
+  async function availability(){
+    if(document.hidden||busy)return;
+    busy=true;
+    try{
+      const result=await fetch('/GoldenPass?api=status&summary=1',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+      const status=await result.json();
+      bar.hidden=!result.ok||status.active!==true||status.full!==false;
+    }catch{bar.hidden=true}
+    finally{busy=false}
+  }
+  availability();
+  document.addEventListener('visibilitychange',availability);
+  window.addEventListener('pageshow',e=>{if(e.persisted)availability()});
+  setInterval(availability,60000);
 })();
 
 /* Progressive media and enquiry enhancement. All business controllers are retained. */
@@ -281,7 +298,12 @@
       button{border:none;border-radius:10px;font:600 14px Inter,system-ui;cursor:pointer;background:#073044;color:white;padding:0 15px}
       .note,.error{font-size:14px;color:#943b25;overflow-wrap:anywhere}
       .note:not(:empty),.error:not(:empty){margin-top:9px}
-      .ok{color:#0b6048}
+      .ok{color:#0b6048;font-weight:600}
+      .pass-fields{margin-top:12px;display:grid;gap:12px;border-top:1px solid #dac9a5;padding-top:12px}
+      .pass-fields label{font-weight:500}
+      .pass-fields .check{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+      .check input{margin-top:2px}
+      .pass-fields input:not([type=checkbox]){display:block;min-width:0;width:100%;margin-top:6px;padding:10px;border-radius:9px;border:1px solid #788484;font:16px/1.45 Inter,system-ui;color:inherit;background:white}
       .small .choices{grid-template-columns:1fr;gap:6px}
       .small .choices label{min-height:44px;padding:9px}
       .small .promo{padding:11px}
@@ -293,39 +315,156 @@
     <fieldset class="${compact?'small':''}"><legend>How can we help?</legend>
     <div class="hint"><span>Select all that apply.</span><span class="count" aria-live="polite"></span></div>
     <div class="choices"></div><div class="error" role="alert"></div>
-    <div hidden class="promo"><label for="discount">Coupon code <small>(optional)</small></label>
-    <div class="line"><input id="discount" type="text" autocomplete="off" spellcheck="false" placeholder="Enter code" aria-describedby="discount-info"><button type="button">Apply</button></div>
-    <div class="note" role="status" id="discount-info"></div></div></fieldset>`;
+    <div class="promo"><label for="discount">Coupon code <small>(optional)</small></label>
+    <div class="line"><input id="discount" type="text" autocomplete="off" spellcheck="false" maxlength="100" placeholder="Enter code" aria-describedby="discount-info"><button type="button">Apply</button></div>
+    <div class="note" role="status" id="discount-info"></div>
+    <div hidden class="pass-fields">
+      <label class="check" id="planning-label"><input id="planning" type="checkbox" value="Wedding planning">Wedding planning</label>
+      ${compact?'<label>Wedding date<input id="pass-day" type="date" required></label><label>Wedding city or venue<input type="text" maxlength="80" required id="pass-city"></label>':'<small>Enter your wedding date and city above. Availability is subject to confirmation.</small>'}
+      <label class="check"><input type="checkbox" id="pass-confirm">I’ve selected all my services. I agree to have my enquiry recorded privately and sent to Serandib. This uses my pass once, even before I send a WhatsApp message.</label>
+    </div></div></fieldset>`;
     const $=q=>root.querySelector(q),field=$('input[type=text]'),note=$('.note'),error=$('.error'),group=$('.choices');
     let wanted=initial,target='',timer,lastNames='',rev=0;
-    const selected=()=>[...group.querySelectorAll(':checked')].map(x=>x.value);
+    const selected=()=>[...group.querySelectorAll(':checked')].map(x=>x.value).concat(planning.checked?[planning.value]:[]);
     function message(text,ok=false){
       note.classList.toggle('ok',ok);note.textContent=text;
       field.setAttribute('aria-invalid',String(!!text&&!ok&&!text.startsWith('Checking')));
+    }
+    const form=compact?host.getRootNode().querySelector('form'):document.getElementById('consultation-form');
+    const phone=compact?form.querySelector('input[type=tel]'):form.elements.phone;
+    const extra=$('.pass-fields'),confirm=$('#pass-confirm'),planning=$('#planning');
+    const day=compact?$('#pass-day'):form.elements.date;
+    const area=compact?$('#pass-city'):form.elements.location;
+    const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+    const golden=()=>/^F100/i.test(field.value.trim());
+    const pair=()=>JSON.stringify([field.value.trim(),phone.value.trim()]);
+    let verified=null,checking='',originalDate=null;
+    const chosenServices=()=>[...new Set(selected().map(n=>/invitation/i.test(n)?'Digital invitations':n))];
+    function showDetails(on){
+      if(extra.hidden===!on)return;
+      extra.hidden=!on;
+      confirm.checked=false;
+      if(!on)planning.checked=false;
+      if(!compact){
+        // Use the existing date and city inputs for a pass, keeping ordinary enquiries optional.
+        if(on){
+          originalDate={value:day.value,placeholder:day.placeholder};
+          day.type='date';
+          for(const input of [day,area]){
+            input.required=true;
+            input.closest('label').querySelector('small').textContent='(required for Golden Pass)';
+          }
+        }else{
+          day.type='text';day.removeAttribute('min');
+          if(!day.value)day.value=originalDate.value;
+          day.placeholder=originalDate.placeholder;
+          for(const input of [day,area]){
+            input.required=false;
+            input.closest('label').querySelector('small').textContent='(optional)';
+          }
+        }
+      }
+      if(on)day.min=today();
+      host.dispatchEvent(new Event('servicechange'));
+    }
+    function forget(){
+      verified=null;checking='';rev++;target='';clearTimeout(timer);
+      showDetails(false);message('');
+    }
+    async function checkPass(coupon,key){
+      const ticket=++rev;
+      checking=key;
+      message('Checking Golden Pass…');
+      try{
+        const response=await fetch('/GoldenPass?api=validate',{method:'POST',cache:'no-store',credentials:'omit',
+          referrerPolicy:'origin',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
+          body:JSON.stringify({coupon,phone:phone.value.trim()})});
+        const result=await response.json();
+        if(ticket!==rev||key!==pair())return;
+        if(!response.ok||!/^SWP-F[0-9]{3,}$/.test(result.member)){
+          message(result.error||'Could not verify this pass. Please try again.');return;
+        }
+        verified={key,member:result.member,coupon};
+        showDetails(true);sync();
+      }catch{
+        if(ticket===rev&&key===pair())message('Could not verify this pass. Check your connection and try again.');
+      }finally{if(ticket===rev)checking=''}
+    }
+    function validatePass(code){
+      const key=pair();
+      if(verified?.key!==key){
+        if(verified)forget();
+        const clean=code.replace(/[\s-]/g,'').toUpperCase();
+        if(!/^F100[A-F0-9]{16}$/.test(clean)){
+          message('Enter the full code from your Golden Pass.');return false;
+        }
+        if(phone.value.trim().replace(/\D/g,'').length<8){
+          message('Enter your registered WhatsApp number to check your Golden Pass.');return false;
+        }
+        if(checking!==key)checkPass('F100-'+clean.slice(4).match(/.{4}/g).join('-'),key);
+        return false;
+      }
+      if(chosenServices().some(s=>!['Digital invitations','Bridal dressing','Wedding planning'].includes(s))){
+        message('Choose digital invitations, bridal dressing or wedding planning for this pass.');return false;
+      }
+      target='Golden Pass';
+      message('Congratulations! Golden Pass '+verified.member+' gives you 40% off each selected service.',true);
+      return true;
+    }
+    function confirmDetails(){
+      if(!selected().length){error.textContent='Choose at least one service.';group.querySelector('input')?.focus();return false}
+      if(!day.value||day.value<today()||!day.reportValidity()){
+        error.textContent='Enter your upcoming wedding date.';day.focus();return false;
+      }
+      if(!area.value.trim()||area.value.trim().length>80){
+        error.textContent='Enter your wedding city or venue in up to 80 characters.';area.focus();return false;
+      }
+      if(!confirm.checked){error.textContent='Confirm that you have selected all your services.';confirm.focus();return false}
+      error.textContent='';return true;
+    }
+    async function sendPass(channel,messageText){
+      if(!golden()||!validate()||!confirmDetails())throw Error('Check your Golden Pass.');
+      const body={channel,coupon:verified.coupon,phone:phone.value.trim(),services:chosenServices(),
+        packages:selected().filter(n=>/invitation/i.test(n)).join(', '),area:area.value.trim(),
+        event:day.value,message:messageText,agree:true,singleUse:confirm.checked};
+      const response=await fetch('/GoldenPass?api=enquire',{method:'POST',cache:'no-store',credentials:'omit',
+        referrerPolicy:'origin',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),
+        body:JSON.stringify(body)});
+      const saved=await response.json();
+      if(!response.ok){
+        if(response.status===409||/registered WhatsApp/.test(saved.error||''))forget();
+        if(response.status<500&&saved.error)return {error:saved.error};
+        throw Error('Delivery uncertain');
+      }
+      if(!/^ENQ-[0-9A-F]{12}$/.test(saved.ticket))throw Error('Delivery uncertain');
+      return {ticket:saved.ticket,body};
+    }
+    function receipt(box,{ticket,body}){
+      subscribers.delete(paint);
+      box.inert=false;
+      const title=document.createElement('h2'),description=document.createElement('p');
+      title.textContent='Enquiry received';
+      description.textContent='Your Golden Pass has been used. Save your reference '+ticket+'. We’ll contact you on your registered number.';
+      box.replaceChildren(title,description);
+      if(body.channel==='WhatsApp'){
+        const link=document.createElement('a');
+        const text=['Hello Serandib, I submitted a Golden Pass enquiry.',ticket,body.services.join(', '),
+          body.packages,body.event+' · '+body.area,body.message].filter(Boolean).join('\n');
+        link.href='https://wa.me/94707675485?text='+encodeURIComponent(text);
+        link.textContent='Open WhatsApp';link.rel='noopener noreferrer';link.target='_blank';
+        link.className='button';link.style.display='inline-block';
+        description.textContent+=' Tap Send in WhatsApp to share your message.';
+        box.append(link);
+      }
+      title.tabIndex=-1;title.focus();box.scrollIntoView({block:'nearest'});
     }
     function validate(){
       clearTimeout(timer);
       const code=field.value.trim(), names=selected();
       target='';
-      if(!code){message('');return true}
-      if(/^F100/i.test(code)){
-        message('Use your Golden Pass in the member form. Choose every service together before sending.');
-        const go=document.createElement('a');
-        go.href="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1"+(compact?"&via=whatsapp":"");
-        go.textContent=compact?"Continue with Golden Pass on WhatsApp":"Open member enquiry";
-        go.style.cssText="display:block;padding:10px 0;text-decoration:underline;color:#073044";
-        go.onclick=()=>{
-          if(!/^F100[\sa-fA-F0-9-]{16,28}$/i.test(code))return;
-          const picked=[...new Set(names.map(x=>/invitation/i.test(x)?"Digital invitations":x))];
-          const form=compact?host.getRootNode().querySelector("form"):document.querySelector("#consultation-form");
-          const fields=compact&&form?form.querySelectorAll("form > label > input,form > label > textarea"):[];
-          const value=(k,i)=>(compact?fields[i]?.value:form?.elements.namedItem(k)?.value)||"";
-          const packages=names.filter(x=>/invitation/i.test(x)).join(", ").slice(0,120);
-          try{sessionStorage.setItem("swp-members-transfer",JSON.stringify({code,services:picked,packages,phone:value("phone",1),message:value("vision",2),area:compact?"":value("location",3),date:compact?"":value("date",4),until:Date.now()+60000}))}catch{}
-        };
-        note.append(go);
-        return false;
-      }
+      if(!code){if(verified||checking)forget();message('');return true}
+      if(golden())return validatePass(code);
+      if(verified||checking){forget();return false}
       if(!catalog||Date.now()-updated>60000){
         message('Checking coupon…');const ticket=++rev;
         refresh().catch(()=>{if(ticket===rev)message('Could not check this code. Retry or clear it to continue.')});return false;
@@ -341,8 +480,7 @@
       const names=selected();
       $('.count').textContent=names.length+' selected';
       if(names.length)error.textContent='';
-      if(!names.length || (target&&!names.includes(target))){field.value='';target='';rev++;message('')}
-      $('.promo').hidden=!names.length;
+      if(!golden()&&target&&!names.includes(target)){field.value='';forget()}
       if(field.value.trim())validate();
     }
     function paint(){
@@ -350,6 +488,8 @@
       const names=catalog?catalog.names:defaults;
       if(JSON.stringify(names)!==lastNames){
         const keep=selected();lastNames=JSON.stringify(names);
+        if(names.includes('Wedding planning'))planning.checked=false;
+        $('#planning-label').hidden=names.includes('Wedding planning');
         group.replaceChildren(...names.map(n=>{
           const label=document.createElement('label'),input=document.createElement('input');
           input.type='checkbox';input.value=n;input.checked=keep.includes(n)||wanted===n;
@@ -358,22 +498,27 @@
         if(catalog)wanted='';
       }
       sync();
-      if (before !== JSON.stringify([selected(),target,field.value])) host.dispatchEvent(new Event('servicechange'));
+      if (before !== JSON.stringify([selected(),target,field.value])) {confirm.checked=false;host.dispatchEvent(new Event('servicechange'))}
     }
-    group.onchange=()=>{wanted='';sync();host.dispatchEvent(new Event('servicechange'))};
-    field.oninput=()=>{host.dispatchEvent(new Event('servicechange'));rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
+    group.onchange=planning.onchange=()=>{wanted='';confirm.checked=false;sync();host.dispatchEvent(new Event('servicechange'))};
+    function edit(){
+      forget();error.textContent='';host.dispatchEvent(new Event('servicechange'));
+      if(field.value.trim())timer=setTimeout(validate,330);
+    }
+    field.oninput=edit;
+    phone.addEventListener('input',()=>{if(golden())edit()});
     field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validate()}};
     $('button').onclick=validate;
     subscribers.add(paint);paint();
-    const update=()=>{if(Date.now()-updated>30000)refresh().catch(()=>{if(field.value.trim())message('Retry or clear the code to continue.')})};
+    const update=()=>{if(Date.now()-updated>30000)refresh().catch(()=>{if(!golden()&&field.value.trim())message('Retry or clear the code to continue.')})};
     if(!compact)update();
     return {selected,update,select(n){wanted=n;const c=[...group.children].map(l=>l.firstChild).find(x=>x.value===n);if(c)c.checked=true;sync();update()},
       valid(){
-        if(!compact&&!selected().length){error.textContent='Please choose at least one service.';group.querySelector('input')?.focus();return false}
+        if(!compact&&!golden()&&!selected().length){error.textContent='Please choose at least one service.';group.querySelector('input')?.focus();return false}
         if(!validate()){field.focus();return false}
-        return true;
+        return !golden()||confirmDetails();
       },
-      get code(){return target?field.value.trim():''},get target(){return target}};
+      sendPass,receipt,get golden(){return golden()},get code(){return golden()?verified?.coupon||'':target?field.value.trim():''},get target(){return target}};
   };
 })();
 
@@ -455,7 +600,7 @@
     placeChat();
   }
   let opener;
-  let step = 0, last = '';
+  let step = 0, last = '', savingPass=false, receiptShown=false;
   function show(i) {
     step = i;
     controls.forEach((c,k) => c.parentElement.hidden = k !== i);
@@ -463,18 +608,18 @@
     $('#back').hidden = !i;
     $('#services').hidden = i !== 2;
     $('#notice').hidden = i !== 2;
-    $('#next').textContent = i === 2 ? 'Open WhatsApp' : 'Next';
+    $('#next').textContent = i === 2 ? (picker.golden?'Record & continue':'Open WhatsApp') : 'Next';
     error.textContent = '';
     controls[i].focus();
   }
   function openChat() {
     opener = document.activeElement;
-    picker.update();
+    if(!receiptShown)picker.update();
     panel.hidden = false;
     placeChat();
     toggle.setAttribute('aria-expanded','true');
     toggle.setAttribute('aria-label','Close WhatsApp chat');
-    show(step);
+    if(!receiptShown)show(step);
   }
   function closeChat() {
     panel.hidden = true;
@@ -487,6 +632,7 @@
   let invitation = null;
   const customSelected = () => picker.selected().includes('Custom digital invitation');
   document.addEventListener('serandib-invitation', ({detail})=>{
+    if(receiptShown){openChat();return}
     const previous = controls[2].value;
     const note = invitation && previous.startsWith(invitation.text) ? previous.slice(invitation.text.length).trim() : previous.trim();
     invitation = detail;
@@ -496,6 +642,7 @@
     openChat();
   });
   $('#services').addEventListener('servicechange',()=>{
+    if(step===2&&!savingPass)$('#next').textContent=picker.golden?'Record & continue':'Open WhatsApp';
     if (!customSelected() && invitation) {
       if (controls[2].value.startsWith(invitation.text)) controls[2].value=controls[2].value.slice(invitation.text.length).trim();
       invitation = null;
@@ -504,8 +651,10 @@
   toggle.onclick = () => panel.hidden ? openChat() : closeChat();
   ui.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
   $('#back').onclick = () => show(step - 1);
-  $('form').onsubmit = e => {
+  if(new URLSearchParams(location.search).get('via')==='whatsapp'&&document.getElementById('consultation-form'))openChat();
+  $('form').onsubmit = async e => {
     e.preventDefault();
+    if(savingPass||receiptShown)return;
     const [name, phone, original] = controls.map(c => c.value.trim());
     const digits = phone.replace(/[\s()-]/g,'');
     if (!controls[step].value.trim() || (step === 1 &&
@@ -517,6 +666,27 @@
     }
     if (step < 2) return show(step + 1);
     if (!picker.valid()) return;
+    if(picker.golden){
+      if(!navigator.onLine){error.textContent='Check your connection and try again.';return}
+      savingPass=true;panel.inert=true;
+      $('#back').disabled=$('#next').disabled=true;
+      $('#next').textContent='Saving…';
+      error.textContent='';
+      try{
+        const note=['Name: '+name,original,customSelected()&&invitation?.features,
+          customSelected()&&invitation?.budget&&'Budget: '+invitation.budget].filter(Boolean).join(' · ');
+        const result=await picker.sendPass('WhatsApp',note);
+        if(result.error){error.textContent=result.error;return}
+        receiptShown=true;
+        picker.receipt(panel,result);
+      }catch{
+        error.textContent='We could not confirm delivery. Check with Serandib before trying again.';
+      }finally{
+        savingPass=false;panel.inert=false;
+        if(!receiptShown){$('#back').disabled=$('#next').disabled=false;$('#next').textContent='Record & continue'}
+      }
+      return;
+    }
     const services = picker.selected().join(', ');
     const code = picker.code;
     const message = [original, services && 'Services: ' + services,

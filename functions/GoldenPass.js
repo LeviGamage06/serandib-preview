@@ -1,4 +1,5 @@
-import {register,localTime} from "../lib/pass-register.js";
+import {syncRegister,queueSample} from "../lib/pass-sync.js";
+import {register} from "../lib/pass-register.js";
 /* Serandib Wedding Planning | Golden Pass. Pages Function for /GoldenPass.
  * FOUNDING_DB is a dedicated D1 binding. Only a public verification key lives here.
  * No settings row means CLOSED. Neither a browser flag nor a client count authorises enrolment.
@@ -126,7 +127,6 @@ function publicCard(m){
 const passText={"en":[["Who can join","The Golden Pass is free. No payment or purchase is required. It is for the first 100 eligible Serandib followers who register. Applications close automatically at 100 registrations."],["Your two profiles","Follow Serandib Wedding Planning on Facebook and Instagram using your own accounts. Submit the profile links for those same two accounts and keep following from both."],["How we check","With every enquiry we compare both accounts, the dates you followed and how long you have followed us with our internal records. We clarify any missing details before confirming eligibility, to treat everyone fairly."],["Valid until your wedding","There is no fixed expiry date. Use your pass for your wedding, whenever it takes place. Registration does not reserve a date. Services are subject to availability."],["Your 40% saving","Choose one, several or all three services. Get 40% off the genuine standard Serandib fee for each selected service or package. Travel and external supplier fees are excluded. This offer cannot be combined with other offers."],["One enquiry only","Enter your code and registered WhatsApp number on the Golden Pass enquiry page. Select all services together, then submit via the website or choose WhatsApp. A successful submission uses the code once, even before you send the chat message. Keep your reference for changes."]],"si":[["සාමාජිකත්වය ලැබෙන්නේ කාටද?","Golden Pass එක නොමිලේ. මුදල් ගෙවීමක් හෝ සේවාවක් මිලදී ගැනීමක් අවශ්‍ය නැහැ. ලියාපදිංචි වන සුදුසුකම් ඇති මුල්ම Serandib අනුගාමිකයන් 100 දෙනාට මෙය හිමි වෙනවා. 100 දෙනා සම්පූර්ණ වුණාම අයදුම්පත් භාරගැනීම ස්වයංක්‍රීයව නවතිනවා."],["ඔබේම ගිණුම් දෙක","ඔබේම Facebook සහ Instagram ගිණුම්වලින් Serandib Wedding Planning පිටු දෙකම අනුගමනය කරන්න. අයදුම්පතට එම ගිණුම් දෙකේම ප්‍රොෆයිල් සබැඳි ඇතුළත් කරන්න. එම ගිණුම්වලින්ම දිගටම අපව අනුගමනය කරන්න."],["තොරතුරු පරීක්ෂා කරන ආකාරය","සෑම විමසීමකදීම ගිණුම් දෙක, අපව අනුගමනය කළ දිනයන් සහ අනුගමනය කළ කාලය අපගේ අභ්‍යන්තර වාර්තා සමඟ සසඳනවා. සැමට සාධාරණව සැලකීමට, අපැහැදිලි තොරතුරු තිබුණොත් සුදුසුකම තහවුරු කිරීමට පෙර ඒවා පැහැදිලි කරගන්නවා."],["විවාහ දිනය තෙක් වලංගුයි","නිශ්චිත කල් ඉකුත් වීමේ දිනයක් නැහැ. ඔබේ විවාහය කවදා පැවැත්වුණත් එතෙක් මෙය භාවිත කළ හැකියි. ලියාපදිංචියෙන් දිනය වෙන් වෙන්නේ නැහැ. සේවා ලබාදීම අදාළ දිනයේ ඇති ඉඩකඩ අනුවයි."],["ඔබට ලැබෙන 40% වට්ටම","සේවා එකක්, කිහිපයක් හෝ තුනම තෝරන්න. තෝරන සෑම සේවාවකම හෝ පැකේජයකම සැබෑ සාමාන්‍ය Serandib ගාස්තුවෙන් 40%ක් අඩු කරනවා. බාහිර සැපයුම්කරුවන්ගේ ගාස්තු හා ගමන් වියදම් අදාළ නැහැ. වෙනත් දීමනා සමඟ එකතු කළ නොහැකියි."],["එක් විමසීමකට පමණයි","Golden Pass විමසීම් පිටුවේ කේතය හා ලියාපදිංචි WhatsApp අංකය ඇතුළත් කරන්න. අවශ්‍ය සේවා සියල්ල එකවර තෝරා වෙබ් අඩවියෙන් හෝ WhatsApp විකල්පයෙන් යොමු කරන්න. විමසීම සාර්ථකව සටහන් වූ විට කේතය භාවිත වී අවසන්. WhatsApp පණිවිඩය යවන්නේ ඉන් පසුවයි. වෙනස්කම් සඳහා යොමු අංකය තබාගන්න."]]};
 const bilingualTerms=["si","en"].map(lang=>passText[lang].map(([title,text],n)=>(n+1)+". "+title+"\n"+text).join("\n\n")).join("\n\n");
 function termsForPass(t){return bilingualTerms}
-function isWebPass(r){return (r.channel||JSON.parse(r.review||'{}').channel)==="Website"}
 function profileLink(raw,ig){
  const text=clean(raw,350);
  if(!text||/\s/.test(text))return "";
@@ -140,90 +140,30 @@ function profileLink(raw,ig){
   return "https://www."+domain+path+"/";
  }catch{return ""}
 }
-function passBody(m,r){
- const p=JSON.parse(m.source);
- const payload=JSON.parse(r.review||"{}"),web=isWebPass(r),pkg=r.packages||payload.packages||"";
- const protect=s=>/^[=+@-]/.test(s)?"'"+s:s;
- const code=m.id?couponFor(m.ref):"F100-DEMO-DEMO-DEMO-DEMO";
- const lines=["GOLDEN PASS | "+r.ticket,"Member | "+(m.id?"SWP-F"+String(m.id).padStart(3,"0"):"TEST ONLY"),
- "Registered | "+currentDay(m.joined),"Home | "+m.district,"Age | "+(p.age||"—"),"Facebook | "+(p.fb||"—"),"Instagram | "+(p.ig||"—"),
- "Wedding | "+r.event_date,"Venue | "+r.area,"Note | "+(r.message||"—"),"Channel | "+(web?"Website":"WhatsApp"),"Packages | "+(pkg||"—")];
- if(web)return new URLSearchParams({
-  "entry.1204836107":protect(m.name),"entry.236080911":"","entry.1969684539":m.phone,
-  "entry.99424861":r.service,"entry.1179713667":code,"entry.1766454496":r.event_date,
-  "entry.1495782867":protect(r.area),"entry.2093234247":"","entry.1874064472":lines.join("\n"),
-  "entry.427814898":protect(pkg),"entry.227290243":"","entry.531066937":""
- });
- return new URLSearchParams({
-  "entry.1989784498":/^[=+\-@]/.test(m.name)?"'"+m.name:m.name,
-  "entry.1359640738":m.phone,"entry.1681446491":lines.join("\n"),
-  "entry.1445007639":r.service,"entry.880652112":m.id?couponFor(m.ref):"F100-DEMO-DEMO-DEMO-DEMO",
-  "entry.1183698198":protect(pkg),"entry.929804791":"","entry.504174933":""
- });
-}
-async function notifyPass(m,r){
- return submitForm(isWebPass(r),passBody(m,r));
-}
-async function submitForm(web,fields){
- try{
-  const result=await fetch(web?"https://docs.google.com/forms/d/e/1FAIpQLSewRLq8Vox6QqEsX6zylSP2rvhYmKbMeVgSbBtefBeamG0CVg/formResponse?hl=en":"https://docs.google.com/forms/d/e/1FAIpQLScB0bx8WstvHxcuMTEOqIjZMXTIpu-Q0Z9X3ZwimqzxJJQc1Q/formResponse?hl=en",{
-   method:"POST",body:fields.toString(),redirect:"manual",signal:AbortSignal.timeout(9000),
-   headers:{"Content-Type":"application/x-www-form-urlencoded","Accept-Language":"en"}});
-  return result.ok&&/>\s*Your response has been recorded\.\s*</i.test(await result.text());
- }catch{return false}
-}
-// Keep the original ID for enquiries, financial history and Excel. A tombstone
-// frees the unique phone slot without ever reassigning the old pass or its ID.
-async function deleteMember(db,b,now,retry){
+// A private tombstone reserves the old ID and invalidates the pass. Neither a
+// deleted member nor a deletion notice is sent through a general enquiry form.
+async function deleteMember(db,b,now){
  if(!Number.isSafeInteger(b.member)||b.member<1||b.confirm!==true)return fail("Confirm this action.");
- let row;
- if(retry){
-   row=await db.prepare(`UPDATE founding_members SET source=json_set(source,'$.deletionAlert','pending','$.attemptAt',?)
-     WHERE id=? AND json_extract(source,'$.deletedAt') IS NOT NULL
-       AND json_extract(source,'$.deletionAlert') IN ('pending','check')
-       AND json_extract(source,'$.attemptAt')<=? RETURNING id,source`).bind(now,b.member,now-30000).first();
- }else{
-   if(typeof b.ref!=="string"||!b.ref)return fail("Select a member.");
-   row=await db.prepare(`UPDATE founding_members SET
-     source=json_set(source,'$.deletedPhone',phone,'$.deletedAt',?,'$.deletionAlert','pending','$.attemptAt',?),
-     phone='deleted:'||id
-     WHERE id=? AND ref=? AND json_extract(source,'$.deletedAt') IS NULL RETURNING id,source`)
-     .bind(now,now,b.member,b.ref).first();
- }
- if(!row)return fail(retry?"Check the Sheet and wait 30 seconds before retrying.":"Membership changed. Refresh the register.",409);
- const member="SWP-F"+String(row.id).padStart(3,"0");
- const when=localTime(JSON.parse(row.source).deletedAt);
- // Audit event only. Never send a customer name, contact details or coupon.
- const submitted=await submitForm(false,new URLSearchParams({
-   "entry.1989784498":"Golden Pass · Deleted from system",
-   "entry.1359640738":member,
-   "entry.1681446491":"Deleted from system | "+member+" | "+when+" Sri Lanka | Owner action · No enquiry",
-   "entry.1445007639":"Golden Pass · Deletion record"
- }));
- try{
-   await db.prepare(`UPDATE founding_members SET source=json_set(source,'$.deletionAlert',?)
-     WHERE id=? AND json_extract(source,'$.attemptAt')=?`).bind(submitted?"submitted":"check",row.id,now).run();
- }catch{ /* Pending records remain visible for reconciliation. */ }
- return reply({done:true,submitted});
+ if(typeof b.ref!=="string"||!b.ref)return fail("Select a member.");
+ const row=await db.prepare(`UPDATE founding_members SET
+   source=json_set(source,'$.deletedAt',?),phone='deleted:'||id
+   WHERE id=? AND ref=? AND json_extract(source,'$.deletedAt') IS NULL RETURNING id`)
+   .bind(now,b.member,b.ref).first();
+ if(!row)return fail("Membership changed. Refresh the register.",409);
+ return reply({done:true});
 }
-async function sendPass(db,m,r){
- const result=await notifyPass(m,r);
- try{await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert',?) WHERE ticket=?").bind(result?"submitted":"check",r.ticket).run()}catch{}
- return result;
-}
-async function retryPass(db,b,now){
+// Queue notifications durably. Never use the ordinary website or WhatsApp form.
+async function retryPass(db,b){
  const ticket=clean(b.ticket,20);
- const r=await db.prepare("UPDATE founding_requests SET review=json_set(COALESCE(NULLIF(review,''),'{}'),'$.alert','pending','$.attempt',?) WHERE member IN (SELECT id FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL) AND ticket=? AND COALESCE(json_extract(NULLIF(review,''),'$.alert'),'') IN ('check','pending') AND COALESCE(json_extract(NULLIF(review,''),'$.attempt'),received)<? RETURNING *").bind(now,ticket,now-30000).first();
- if(!r)return fail("Wait 30 seconds and check the inbox before retrying.",409);
- const m=await db.prepare("SELECT id,phone,name,district,joined,source,ref FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND id=?").bind(r.member).first();
- if(!m)return fail("Membership no longer available.",409);
- return reply({submitted:await sendPass(db,m,r)});
+ const r=await db.prepare(`UPDATE founding_requests SET review=json_set(review,'$.alert','queued')
+   WHERE ticket=? AND json_extract(review,'$.alert') IN ('check','pending')
+   AND member IN (SELECT id FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL)`).bind(ticket).run();
+ return r.meta.changes?reply({queued:true}):fail("Refresh and check the notification status.",409);
 }
-async function samplePass(now,b){
- const channel=b.channel==="Website"?"Website":"WhatsApp";
- const m={id:0,name:"SERANDIB QA · [TEST] Golden Pass · "+channel,phone:channel==="Website"?"+12025550101":"+12025550102",district:"Colombo",joined:now,source:JSON.stringify({age:"26",fb:"Sample profile",ig:"Sample profile"})};
- const r={channel,packages:"Sample · Essential",ticket:"ENQ-"+random().slice(-12).toUpperCase(),event_date:currentDay(now+86400000*170),area:"Galle · Sample venue",message:"Sample email only. No customer, membership or booking was created.",service:services.join(", ")};
- return reply({submitted:await notifyPass(m,r),ticket:r.ticket});
+async function samplePass(db,now,b){
+ const ticket="ENQ-"+random().slice(-12).toUpperCase();
+ await queueSample(db,b.channel==="Website"?"Website":"WhatsApp",ticket,now);
+ return reply({queued:true,ticket});
 }
 async function requestService(db,b,now){
   const code=clean(b.coupon,40).replace(/[\s-]/g,"").toUpperCase(),phone=normalisePhone(b.phone);
@@ -242,12 +182,11 @@ async function requestService(db,b,now){
   const ticket="ENQ-"+random().slice(-12).toUpperCase();
   const created=await db.prepare(`INSERT OR IGNORE INTO founding_requests(member,service,ticket,event_date,area,message,received,review)
     SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM founding_members WHERE id=? AND json_extract(source,'$.deletedAt') IS NULL) AND NOT EXISTS (SELECT 1 FROM founding_requests WHERE member=?)
-    AND NOT EXISTS (SELECT 1 FROM founding_history WHERE member=?)`).bind(m.id,service,ticket,event,area,message,now,JSON.stringify({alert:"pending",channel,packages}),m.id,m.id,m.id).run();
+    AND NOT EXISTS (SELECT 1 FROM founding_history WHERE member=?)`).bind(m.id,service,ticket,event,area,message,now,JSON.stringify({alert:"queued",channel,packages}),m.id,m.id,m.id).run();
   if(!created.meta.changes){
     const prior=await db.prepare("SELECT ticket FROM founding_requests WHERE member=? LIMIT 1").bind(m.id).first();
     return fail("This Golden Pass has already been used. No new enquiry was sent. Contact Serandib to make changes"+(prior?" to "+prior.ticket:"")+".",409);
   }
-  await sendPass(db,m,{ticket,service,event_date:event,area,message,channel,packages});
   return reply({ticket},201);
 }
 
@@ -362,6 +301,7 @@ async function handle(ctx){
   if(req.method==="GET"&&api==="art")return new Response(Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),{headers:{"content-type":"image/webp","cache-control":"public, max-age=86400"}});
   if(!db)return fail("Membership registration is closed.",503);
   if(req.method==="POST"&&Number(req.headers.get("content-length")||0)>8192)return fail("Request too large.",413);
+  if(api==="pass-sync" && url.pathname===studioPath)return syncRegister(req,db,now,couponFor);
   if(api==="ceo-passkey" && url.pathname===studioPath)return passkeyLogin(req,db,ctx);
   if(api==="login"&&req.method==="POST")return login(req,db,now);
   const admin=ownerPage||!["status","join","enquire",null].includes(api);
@@ -380,22 +320,21 @@ async function handle(ctx){
       return reply({active:s.active,full:s.full,paused:!!s.version&&!s.active&&s.n>0,terms:s.active?s.terms:"",version:s.active?s.version:0});
     }
     if(api==="register.xlsx"){
-      const rows=await db.prepare("SELECT id,name,phone,joined,source FROM founding_members ORDER BY id DESC").all();
+      const rows=await db.prepare("SELECT id,name,phone,joined,source FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL ORDER BY id DESC").all();
       return new Response(register(rows.results),{headers:{...common,
         "content-type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "content-disposition":'attachment; filename="Golden-Pass-'+currentDay(now)+'.xlsx"'}});
     }
     if(api==="members"){
       const [list,hist,requests]=await db.batch([db.prepare("SELECT id,name,phone,district,wedding,service,source,consent,joined,terms,ref FROM founding_members ORDER BY id DESC"),db.prepare("SELECT * FROM founding_history ORDER BY redeemed DESC"),db.prepare("SELECT * FROM founding_requests ORDER BY received DESC")]);
-      const members=[],deleted=[],removed=new Set();
+      const members=[],removed=new Set();
       for(const m of list.results){
         const p=JSON.parse(m.source);
         if(p.deletedAt){
           removed.add(m.id);
-          deleted.push({id:m.id,when:localTime(p.deletedAt),alert:p.deletionAlert});
         }else members.push({...m,...publicCard(m)});
       }
-      return reply({...await snapshot(db),members,deleted,history:hist.results,requests:requests.results.filter(r=>!removed.has(r.member))});
+      return reply({...await snapshot(db),members,history:hist.results,requests:requests.results.filter(r=>!removed.has(r.member))});
     }
     if(api)return fail("Not found.",404);
     const nonce=random();
@@ -413,7 +352,7 @@ async function handle(ctx){
     await db.prepare("UPDATE founding_access SET session=? WHERE session=?").bind(random(),sid).run();
     return reply({done:true},200,{"set-cookie":loginCookie+"=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"});
   }
-  if(api==="delete-member"||api==="retry-deletion")return deleteMember(db,b,now,api==="retry-deletion");
+  if(api==="delete-member")return deleteMember(db,b,now);
   if(api==="settings"){
     const state=await snapshot(db),terms=bilingualTerms;
     if(b.version!==state.version||state.full)return fail("Refresh the dashboard and check availability.",409);
@@ -423,8 +362,8 @@ async function handle(ctx){
       ON CONFLICT(id) DO UPDATE SET active=excluded.active,terms=excluded.terms,changed=excluded.changed`).bind(b.active?1:0,terms,now,state.version).run();
     return write.meta.changes?reply({done:true}):fail("Settings changed. Please refresh.",409);
   }
-  if(api==="test-pass"&&b.confirm===true)return samplePass(now,b);
-  if(api==="retry-pass")return retryPass(db,b,now);
+  if(api==="test-pass"&&b.confirm===true)return samplePass(db,now,b);
+  if(api==="retry-pass")return retryPass(db,b);
   if(api==="review")return reviewRequest(db,b,now);
   if(api==="redeem"){
     if(!Number.isInteger(b.member)||!services.includes(b.service)||!Number.isSafeInteger(b.base)||b.base<1||b.base>100000000||b.confirm!==true)return fail("Check the service and standard fee.");
@@ -646,7 +585,7 @@ function enquiryPage(preview=false){
     </fieldset>
     <p id="selection" class="terms" aria-live="polite">No services selected yet.</p>
     <label class="check"><input type="checkbox" name="singleUse" required> I have selected every service I want. This enquiry will use my pass and I can’t use the code again.</label>
-    <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my membership, sending my details to the Serandib team via Google Forms, Sheets and email, and contacting me about this enquiry.</label>
+    <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my membership, recording my details in the private Golden Pass register and notifying the team by email, and contacting me about this enquiry.</label>
     <small>We check both linked accounts and follow history against our records. We never ask for your account password.</small>
     <p class="alert" role="alert" id="enquiryError"></p><button id="send" type="submit">\${preview?"Preview confirmation":"Send enquiry & use my pass"}</button>
   </form>
@@ -850,7 +789,7 @@ function recordBlock(m,ticket){
  return \`<details class="divider" \${ticket===r.ticket||queries.length===1?'open':''}><summary>\${val(r.service)} · \${statusOf(r)}</summary>
   <div class="stack section"><div><span class="eyebrow">\${r.ticket}</span><p>\${date(r.received)} · Wedding \${r.event_date}<br>\${val(r.area)}</p><p>\${val(r.message)}</p></div>
   <p>\${val(v.channel||"WhatsApp")} · \${val(v.packages||"Packages not specified")}</p>
-  <small>Golden Pass · Used · \${v.alert==="submitted"?"Sent to Google Forms for email delivery":v.alert==="pending"?"Notification pending":"Check delivery in the inbox"}</small>
+  <small>Golden Pass · Used · \${v.alert==="emailed"?"Email sent":v.alert==="queued"?"Queued for the next private sync":v.alert==="submitted"?"Previously submitted":"Check delivery in the inbox"}</small>
   \${["pending","check"].includes(v.alert)?'<button type="button" data-retry="'+r.ticket+'" class="line">Retry missing notification</button>':""}
   <small>Coupon and registration number matched. Compare these profiles with your own records. Do not infer dates you cannot confirm.</small>
   <div class="small">Facebook · \${followed(v.fb,r.received)}<br>Instagram · \${followed(v.ig,r.received)}</div>
@@ -877,7 +816,7 @@ function wireRecords(m){
  modal.querySelectorAll("[data-retry]").forEach(btn=>btn.onclick=async()=>{
    if(!confirm("Check the inbox first. Retry this notification only if it was not received."))return;
    btn.disabled=true;
-   try{const r=await api("retry-pass",{ticket:btn.dataset.retry});btn.textContent=r.submitted?"Sent to Google Forms":"Check connection and retry";btn.disabled=!!r.submitted;await refresh(true)}
+   try{const r=await api("retry-pass",{ticket:btn.dataset.retry});btn.textContent=r.queued?"Email queued":"Check connection and retry";btn.disabled=!!r.queued;await refresh(true)}
    catch(e){tell(e.message);btn.disabled=false}
  });
  modal.querySelectorAll("[data-review]").forEach(form=>form.onsubmit=e=>{e.preventDefault();save(form.dataset.review,{...Object.fromEntries(new FormData(form)),action:"review",matched:true,followChecks:form.elements.followChecks.checked})});
@@ -941,9 +880,9 @@ function nav(){
  bind("logout",async()=>{try{await api("logout",{});location.replace(socialURL)}catch(e){tell("Could not sign out. Please retry.")}});
  for(const [id,channel] of [["webTest","Website"],["waTest","WhatsApp"]])bind(id,async()=>{
   const btn=$(id);
-  if(!btn.dataset.ready){btn.dataset.ready="yes";btn.textContent="Confirm "+channel+" test email";tell("One marked sample in your Google Sheet and inbox. No membership or chat message.");return}
+  if(!btn.dataset.ready){btn.dataset.ready="yes";btn.textContent="Confirm "+channel+" test email";tell("One test email only. No member, spreadsheet row or chat message.");return}
   btn.disabled=true;
-  try{const x=await api("test-pass",{confirm:true,channel});btn.textContent=channel+" · "+(x.submitted?"Sample sent · ":"Check inbox · ")+x.ticket}
+  try{const x=await api("test-pass",{confirm:true,channel});btn.textContent=channel+" · "+(x.queued?"Sample queued · ":"Check inbox · ")+x.ticket}
   catch(e){tell(e.message);btn.disabled=false}
  });
  bind("preview",()=>{previewMode=true;landing({active:true,terms:$("terms")?.value||data.terms||defaultTerms},true);bind("back",()=>{previewMode=false;nav();window.scrollTo(0,0)});window.scrollTo(0,0)});
@@ -955,9 +894,7 @@ function members(){
  $("content").innerHTML=\`<div class="cols"><div class="stack"><section class="band stack"><div class="between"><div class="eyebrow">Memberships claimed</div><span class="status \${data.active?"on":""}">\${tag(data)}</span></div><div class="number" id="total">\${data.n} <em>/ 100</em></div><div class="track"><div style="width:\${data.n}%"></div></div><div class="between"><small>\${100-data.n} remaining · \${data.history.length} redemptions</small><button id="share">Create social post</button></div></section>
  <div class="panel stack"><div class="between"><h3>Member register</h3><button class="text" id="downloadRegister">Download Excel</button><button class="text" id="sync">Refresh</button></div>
  <input id="search" type="search" aria-label="Find members" placeholder="Search name, number, coupon or ID"><div id="list" class="members"></div>
- <details class="divider"><summary>Deleted from system (\${data.deleted.length})</summary>
- <p class="small">Sri Lanka time · Check the Google Sheet before retrying a submission.</p>
- \${data.deleted.map(d=>'<div class="divider"><strong>'+key(d.id)+'</strong> · '+val(d.when)+'<br>'+(d.alert==="submitted"?'Google Form submitted':'<button class="line" data-retry-delete="'+d.id+'">Check Sheet · Retry</button>')+'</div>').join("")}</details></div></div>
+</div></div>
  <aside class="stack"><div class="panel stack"><h3>\${toContact()} awaiting contact</h3><button id="requestInbox" class="line">Member enquiries</button></div><div class="panel stack"><div class="eyebrow">Campaign status</div><h3>\${data.full?"100 of 100 claimed":data.active?"Registration is open":"Registration is closed"}</h3><p>\${data.full?"The last place has been claimed. No further entries are accepted.":data.active?"The registration page will close at 100 members.":"Visitors cannot register. Confirm your terms before opening."}</p><button class="line" id="manage">Review campaign</button></div>
  <div class="panel stack"><h3>Redemption history</h3><strong>\${money(data.history.reduce((n,r)=>n+r.saved,0))} saved</strong>
  \${data.history.length?data.history.map(h=>'<div class="divider"><small>'+date(h.redeemed)+' · '+key(h.member)+'</small><p>'+val(h.service)+' · '+money(h.saved)+'</p></div>').join(""):"<p>No discounts recorded yet.</p>"}</div></aside></div>\`;
@@ -969,13 +906,6 @@ function members(){
      a.download="Golden-Pass-"+new Date(Date.now()+19800000).toISOString().slice(0,10)+".xlsx";
      a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
    }catch(e){tell(e.message)}finally{btn.disabled=false}
- });
- document.querySelectorAll("[data-retry-delete]").forEach(btn=>btn.onclick=async()=>{
-   if(!confirm("Only retry if "+key(Number(btn.dataset.retryDelete))+" is missing from the Sheet. Send again?"))return;
-   btn.disabled=true;
-   try{const r=await api("retry-deletion",{member:Number(btn.dataset.retryDelete),confirm:true});
-     await refresh(true);tell(r.submitted?"Google Form submitted.":"Submission unconfirmed. Check the Sheet.");
-   }catch(e){btn.disabled=false;tell(e.message)}
  });
  bind("requestInbox",()=>{view="requests";nav()});bind("manage",()=>{view="settings";nav()});bind("share",()=>{view="posts";nav()});bind("sync",()=>refresh(true));$("search").oninput=filtered;filtered();
 }
@@ -990,7 +920,7 @@ function details(id,ticket){
  \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:data.requests.some(r=>r.member===id)&&data.requests.filter(r=>r.member===id).every(r=>statusOf(r)==="Redeemed")?"All selected benefits recorded.":"Review the enquiry and mark it contacted before recording a redemption."}
  <div class="divider stack"><button class="line" style="color:#942d22" id="deleteMember">Delete membership</button>
  <div hidden id="confirmDelete"><strong>Delete \${key(id)} · \${val(m.name)}?</strong>
- <p>This cancels the pass and frees one place. The number and profiles can register again. Excel keeps the record and a deletion notice goes to Google Sheets. Past enquiries and savings stay on file.</p>
+ <p>This cancels the pass and frees one place. The number and profiles can register again. New Excel downloads exclude this member. The next sync removes their row from the Golden Pass sheet. Past enquiries and savings stay on file privately.</p>
  <div class="row"><button id="cancelDelete" class="line">Cancel</button><button id="approveDelete" style="background:#862e25;color:white">Confirm deletion</button></div><p id="deleteError" role="alert"></p></div></div></div>\`;
  bind("deleteMember",()=>{$("confirmDelete").hidden=false;$("deleteMember").hidden=true;$("cancelDelete").focus()});
  bind("cancelDelete",()=>{$("confirmDelete").hidden=true;$("deleteMember").hidden=false;$("deleteMember").focus()});
@@ -998,13 +928,13 @@ function details(id,ticket){
    const btn=$("approveDelete"),error=$("deleteError");
    btn.disabled=$("cancelDelete").disabled=true;btn.textContent="Deleting…";
    try{
-     const r=await api("delete-member",{member:id,ref:m.ref,confirm:true});
+     await api("delete-member",{member:id,ref:m.ref,confirm:true});
      if(btn.isConnected)modal.close();
      data.members=data.members.filter(x=>x.id!==id);
      data.requests=data.requests.filter(x=>x.member!==id);
      data.n=data.members.length;
      view="members";nav();await refresh(true);
-     tell(r.submitted?"Membership deleted · Google Form submitted":"Membership deleted · Check Google Sheet in Deleted from system");
+     tell("Membership deleted. The Golden Pass sheet updates on the next sync.");
    }catch(e){error.textContent=e.message;btn.disabled=$("cancelDelete").disabled=false;btn.textContent="Confirm deletion"}
  });
  bind("close",()=>modal.close());if(!modal.open)modal.showModal();showCard(m,false);wireRecords(m);
@@ -1027,7 +957,7 @@ function settings(){
 async function refresh(force=false){
  if(locked||refreshing||previewMode||(!force&&document.hidden))return;
  refreshing=true;
- try{const next=await api("members"),changed=!data||next.version!==data.version||next.n!==data.n||JSON.stringify(next.deleted)!==JSON.stringify(data.deleted)||next.history.length!==data.history.length||JSON.stringify(next.requests)!==JSON.stringify(data.requests);
+ try{const next=await api("members"),changed=!data||next.version!==data.version||next.n!==data.n||JSON.stringify(next.members)!==JSON.stringify(data.members)||next.history.length!==data.history.length||JSON.stringify(next.requests)!==JSON.stringify(data.requests);
  if(!data){data=next;nav()}else if(force||changed){if(view==="settings"&&!force){tell("Campaign changed. Refresh before saving.");return}const term=$("search")?.value;data=next;$("tab1").textContent="Enquiries ("+toContact()+")";render();if(term&&$("search")){$("search").value=term;filtered()}}
  updated();
  }catch(e){if($("live"))$("live").textContent="Update failed";tell(e.message)}finally{refreshing=false}

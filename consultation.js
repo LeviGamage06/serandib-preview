@@ -59,7 +59,7 @@ window.addEventListener('hashchange', () => location.reload());
   };
   const consentText = form.elements.consent?.closest('label')?.querySelector('span');
   if (consentText?.firstChild?.nodeType === 3) {
-    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My details will be recorded privately via Google Forms and emailed to Serandib. ';
+    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My details will be recorded privately and emailed to Serandib. ';
   }
   function postEnquiry() {
     if (!form.elements.consent?.checked || form.elements._honey.value) throw Error('Consent required');
@@ -160,6 +160,19 @@ window.addEventListener('hashchange', () => location.reload());
       sendButton.disabled = true;
       sendButton.textContent = 'Sending enquiry…';
       status.textContent = 'Please keep this page open while we send your details.';
+      if(picker.golden){
+        const b=details();
+        picker.sendPass(['Names: '+b.names,b.email&&'Email: '+b.email,b.guests&&'Guests: '+b.guests,
+          b.vision,b.shortlisted_venues,b.shortlist_link,b.services.includes('Custom digital invitation')&&params.get('features'),
+          b.services.includes('Custom digital invitation')&&params.get('budget')&&'Budget: '+params.get('budget')])
+          .then(r=>{
+            const receipt=document.createElement('div');
+            receipt.className='notice';receipt.tabIndex=-1;receipt.setAttribute('role','status');
+            receipt.textContent='Thank you. Your Golden Pass enquiry has been received. Your reference is '+r.ticket+'. Keep this number for any changes. Your code has been used.';
+            form.replaceChildren(receipt);receipt.focus();
+          }).catch(e=>{unlock();status.textContent=e.message||'Please check with us before retrying.'});
+        return;
+      }
       postEnquiry().then(async response => {
         if (!response.ok || (await response.json()).recorded !== true) return uncertain();
         location.replace(new URL('thank-you?v=serandib-next-2', location.href).href);
@@ -184,6 +197,7 @@ window.addEventListener('hashchange', () => location.reload());
     return JSON.stringify([b, !!form.elements.consent?.checked, picker?.target]);
   }
   function draft(channel) {
+    if(picker?.golden){status.textContent="Use Send enquiry to record your Golden Pass privately.";return}
     clearDraft();
     if (!valid()) return;
     const b = details();

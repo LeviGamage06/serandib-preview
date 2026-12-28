@@ -124,7 +124,7 @@ function publicCard(m){
   return {id:m.id,name:m.name,joined:m.joined,coupon:couponFor(m.ref)};
 }
 // One durable request owns the entire pass. Notification failures never unlock it.
-const passText={"en":[["Who can join","The Golden Pass is free. No payment or purchase is required. It is for the first 100 eligible Serandib followers who register. Applications close automatically at 100 registrations."],["Your two profiles","Follow Serandib Wedding Planning on Facebook and Instagram using your own accounts. Submit the profile links for those same two accounts and keep following from both."],["How we check","With every enquiry we compare both accounts, the dates you followed and how long you have followed us with our internal records. We clarify any missing details before confirming eligibility, to treat everyone fairly."],["Valid until your wedding","There is no fixed expiry date. Use your pass for your wedding, whenever it takes place. Registration does not reserve a date. Services are subject to availability."],["Your 40% saving","Choose one, several or all three services. Get 40% off the genuine standard Serandib fee for each selected service or package. Travel and external supplier fees are excluded. This offer cannot be combined with other offers."],["One enquiry only","Enter your code and registered WhatsApp number on the Golden Pass enquiry page. Select all services together, then submit via the website or choose WhatsApp. A successful submission uses the code once, even before you send the chat message. Keep your reference for changes."]],"si":[["සාමාජිකත්වය ලැබෙන්නේ කාටද?","Golden Pass එක නොමිලේ. මුදල් ගෙවීමක් හෝ සේවාවක් මිලදී ගැනීමක් අවශ්‍ය නැහැ. ලියාපදිංචි වන සුදුසුකම් ඇති මුල්ම Serandib අනුගාමිකයන් 100 දෙනාට මෙය හිමි වෙනවා. 100 දෙනා සම්පූර්ණ වුණාම අයදුම්පත් භාරගැනීම ස්වයංක්‍රීයව නවතිනවා."],["ඔබේම ගිණුම් දෙක","ඔබේම Facebook සහ Instagram ගිණුම්වලින් Serandib Wedding Planning පිටු දෙකම අනුගමනය කරන්න. අයදුම්පතට එම ගිණුම් දෙකේම ප්‍රොෆයිල් සබැඳි ඇතුළත් කරන්න. එම ගිණුම්වලින්ම දිගටම අපව අනුගමනය කරන්න."],["තොරතුරු පරීක්ෂා කරන ආකාරය","සෑම විමසීමකදීම ගිණුම් දෙක, අපව අනුගමනය කළ දිනයන් සහ අනුගමනය කළ කාලය අපගේ අභ්‍යන්තර වාර්තා සමඟ සසඳනවා. සැමට සාධාරණව සැලකීමට, අපැහැදිලි තොරතුරු තිබුණොත් සුදුසුකම තහවුරු කිරීමට පෙර ඒවා පැහැදිලි කරගන්නවා."],["විවාහ දිනය තෙක් වලංගුයි","නිශ්චිත කල් ඉකුත් වීමේ දිනයක් නැහැ. ඔබේ විවාහය කවදා පැවැත්වුණත් එතෙක් මෙය භාවිත කළ හැකියි. ලියාපදිංචියෙන් දිනය වෙන් වෙන්නේ නැහැ. සේවා ලබාදීම අදාළ දිනයේ ඇති ඉඩකඩ අනුවයි."],["ඔබට ලැබෙන 40% වට්ටම","සේවා එකක්, කිහිපයක් හෝ තුනම තෝරන්න. තෝරන සෑම සේවාවකම හෝ පැකේජයකම සැබෑ සාමාන්‍ය Serandib ගාස්තුවෙන් 40%ක් අඩු කරනවා. බාහිර සැපයුම්කරුවන්ගේ ගාස්තු හා ගමන් වියදම් අදාළ නැහැ. වෙනත් දීමනා සමඟ එකතු කළ නොහැකියි."],["එක් විමසීමකට පමණයි","Golden Pass විමසීම් පිටුවේ කේතය හා ලියාපදිංචි WhatsApp අංකය ඇතුළත් කරන්න. අවශ්‍ය සේවා සියල්ල එකවර තෝරා වෙබ් අඩවියෙන් හෝ WhatsApp විකල්පයෙන් යොමු කරන්න. විමසීම සාර්ථකව සටහන් වූ විට කේතය භාවිත වී අවසන්. WhatsApp පණිවිඩය යවන්නේ ඉන් පසුවයි. වෙනස්කම් සඳහා යොමු අංකය තබාගන්න."]]};
+const passText={"en":[["Who can join","The Golden Pass is free. No payment or purchase is required. It is for the first 100 eligible Serandib followers who register. Applications close automatically at 100 registrations."],["Your two profiles","Follow Serandib Wedding Planning on Facebook and Instagram using your own accounts. Submit the profile links for those same two accounts and keep following from both."],["How we check","With every enquiry we compare both accounts, the dates you followed and how long you have followed us with our internal records. We clarify any missing details before confirming eligibility, to treat everyone fairly."],["Valid until your wedding","There is no fixed expiry date. Use your pass for your wedding, whenever it takes place. Registration does not reserve a date. Services are subject to availability."],["Your 40% saving","Choose one, several or all three services. Get 40% off the genuine standard Serandib fee for each selected service or package. Travel and external supplier fees are excluded. This offer cannot be combined with other offers."],["One enquiry only","Enter your code and registered WhatsApp number in the website or WhatsApp enquiry form. Select all services together, then submit via the website or choose WhatsApp. A successful submission uses the code once, even before you send the chat message. Keep your reference for changes."]],"si":[["සාමාජිකත්වය ලැබෙන්නේ කාටද?","Golden Pass එක නොමිලේ. මුදල් ගෙවීමක් හෝ සේවාවක් මිලදී ගැනීමක් අවශ්‍ය නැහැ. ලියාපදිංචි වන සුදුසුකම් ඇති මුල්ම Serandib අනුගාමිකයන් 100 දෙනාට මෙය හිමි වෙනවා. 100 දෙනා සම්පූර්ණ වුණාම අයදුම්පත් භාරගැනීම ස්වයංක්‍රීයව නවතිනවා."],["ඔබේම ගිණුම් දෙක","ඔබේම Facebook සහ Instagram ගිණුම්වලින් Serandib Wedding Planning පිටු දෙකම අනුගමනය කරන්න. අයදුම්පතට එම ගිණුම් දෙකේම ප්‍රොෆයිල් සබැඳි ඇතුළත් කරන්න. එම ගිණුම්වලින්ම දිගටම අපව අනුගමනය කරන්න."],["තොරතුරු පරීක්ෂා කරන ආකාරය","සෑම විමසීමකදීම ගිණුම් දෙක, අපව අනුගමනය කළ දිනයන් සහ අනුගමනය කළ කාලය අපගේ අභ්‍යන්තර වාර්තා සමඟ සසඳනවා. සැමට සාධාරණව සැලකීමට, අපැහැදිලි තොරතුරු තිබුණොත් සුදුසුකම තහවුරු කිරීමට පෙර ඒවා පැහැදිලි කරගන්නවා."],["විවාහ දිනය තෙක් වලංගුයි","නිශ්චිත කල් ඉකුත් වීමේ දිනයක් නැහැ. ඔබේ විවාහය කවදා පැවැත්වුණත් එතෙක් මෙය භාවිත කළ හැකියි. ලියාපදිංචියෙන් දිනය වෙන් වෙන්නේ නැහැ. සේවා ලබාදීම අදාළ දිනයේ ඇති ඉඩකඩ අනුවයි."],["ඔබට ලැබෙන 40% වට්ටම","සේවා එකක්, කිහිපයක් හෝ තුනම තෝරන්න. තෝරන සෑම සේවාවකම හෝ පැකේජයකම සැබෑ සාමාන්‍ය Serandib ගාස්තුවෙන් 40%ක් අඩු කරනවා. බාහිර සැපයුම්කරුවන්ගේ ගාස්තු හා ගමන් වියදම් අදාළ නැහැ. වෙනත් දීමනා සමඟ එකතු කළ නොහැකියි."],["එක් විමසීමකට පමණයි","වෙබ් අඩවියේ හෝ WhatsApp විමසීම් පෝරමයේ කේතය හා ලියාපදිංචි WhatsApp අංකය ඇතුළත් කරන්න. අවශ්‍ය සේවා සියල්ල එකවර තෝරා වෙබ් අඩවියෙන් හෝ WhatsApp විකල්පයෙන් යොමු කරන්න. විමසීම සාර්ථකව සටහන් වූ විට කේතය භාවිත වී අවසන්. WhatsApp පණිවිඩය යවන්නේ ඉන් පසුවයි. වෙනස්කම් සඳහා යොමු අංකය තබාගන්න."]]};
 const bilingualTerms=["si","en"].map(lang=>passText[lang].map(([title,text],n)=>(n+1)+". "+title+"\n"+text).join("\n\n")).join("\n\n");
 function termsForPass(t){return bilingualTerms}
 function profileLink(raw,ig){
@@ -165,6 +165,22 @@ async function samplePass(db,now,b){
  await queueSample(db,b.channel==="Website"?"Website":"WhatsApp",ticket,now);
  return reply({queued:true,ticket});
 }
+// A check never consumes the pass. It returns no profile data and requires
+// the registered phone even if someone else has seen a coupon.
+async function checkPass(db,b){
+  const code=clean(b.coupon,40).replace(/[\s-]/g,"").toUpperCase(),phone=normalisePhone(b.phone);
+  const mismatch=()=>fail("Check your Golden Pass code and registered WhatsApp number.");
+  if(!phone||!/^F100[A-F0-9]{16}$/.test(code))return mismatch();
+  const m=await db.prepare(`SELECT id,
+    EXISTS(SELECT 1 FROM founding_requests r WHERE r.member=m.id)
+    OR EXISTS(SELECT 1 FROM founding_history h WHERE h.member=m.id) AS used
+    FROM founding_members m WHERE json_extract(source,'$.deletedAt') IS NULL
+    AND phone=? AND substr(ref,-16)=?`).bind(phone,code.slice(4).toLowerCase()).first();
+  if(!m)return mismatch();
+  if(m.used)return fail("This Golden Pass has already been used.",409);
+  return reply({pass:"Golden Pass",id:"SWP-F"+String(m.id).padStart(3,"0")});
+}
+
 async function requestService(db,b,now){
   const code=clean(b.coupon,40).replace(/[\s-]/g,"").toUpperCase(),phone=normalisePhone(b.phone);
   const channel=b.channel==="WhatsApp"?"WhatsApp":"Website",packages=clean(b.packages,120);
@@ -304,7 +320,7 @@ async function handle(ctx){
   if(api==="pass-sync" && url.pathname===studioPath)return syncRegister(req,db,now,couponFor);
   if(api==="ceo-passkey" && url.pathname===studioPath)return passkeyLogin(req,db,ctx);
   if(api==="login"&&req.method==="POST")return login(req,db,now);
-  const admin=ownerPage||!["status","join","enquire",null].includes(api);
+  const admin=ownerPage||!["status","join","check-pass","enquire",null].includes(api);
   let sid="",expires=0;
   if(admin){
     const cookie=getCookie(req);
@@ -346,6 +362,7 @@ async function handle(ctx){
   let b;try{b=JSON.parse(raw)}catch{return fail("Invalid request.")}
   if(!b||Array.isArray(b)||typeof b!=="object")return fail("Invalid request.");
   if(api==="join")return enroll(db,req,b,now);
+  if(api==="check-pass")return checkPass(db,b);
   if(api==="enquire")return requestService(db,b,now);
   if(!admin)return fail("Not found.",404);
   if(api==="logout"){
@@ -423,7 +440,7 @@ function benefits(){
   const group=(lng,title)=>'<details lang="'+lng+'" class="passTerms"><summary>'+title+'</summary>'+passText[lng].map(([k,v],i)=>'<div><span aria-hidden="true">0'+(i+1)+'</span><div><b>'+val(k)+'</b><p>'+val(v)+'</p></div></div>').join("")+'</details>';
   return '<section id="membership-terms" aria-labelledby="terms-title"><div class="termsHead"><h2 id="terms-title">Membership terms</h2><p lang="si">සාමාජිකත්ව කොන්දේසි</p><p class="termBrief">Free to join · One enquiry · Valid until your wedding</p><p class="termBrief" lang="si">නොමිලේ · එක් විමසීමක් සඳහා පමණයි · විවාහ දිනය තෙක් වලංගුයි</p></div><div class="termsBody">'+group("si","සිංහලෙන් කියවන්න")+group("en","Read in English")+'</div></section>';
 }
-const goldenPath="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1";
+const goldenPath="https://www.serandibweddingplanning.web.lk/consultation";
 function bookletPDF(images,code){
  // Each RGB page is typeset locally, including complex Sinhala shaping. Keep the coupon selectable.
  const bytes=x=>new TextEncoder().encode(x),arr=[],out=[],offset=[0];let total=0;
@@ -710,8 +727,8 @@ function bindRegistration(s,preview){
       if(!preview){form.reset();$("application").removeAttribute("aria-labelledby");$("application").innerHTML='<div id="cardPanel"></div>'+benefits();$("registerLink")?.remove()}
       showCard(m,preview);
       if(!preview){
-        const start=document.createElement("button");start.textContent="Enquire with my pass";start.className="line";
-        start.onclick=()=>{enquiryPage();$("memberCode").value=m.coupon;$("enquiry").elements.phone.value=f.phone;};
+        const start=document.createElement("button");start.textContent="Enquire";start.className="line";
+        start.onclick=()=>location.assign("/consultation");
         $("cardPanel").querySelector(".card").append(start);
       }
       $("cardPanel").querySelector("h2")?.focus({preventScroll:true});
@@ -728,7 +745,7 @@ function landing(s,preview=false){
  const active=s.active;
  root.className="gp";
  const heading=s.full?"All 100 passes claimed":active?'Save <em>40%</em> on each service you choose.':s.paused?"Registration is paused":"Registration is closed";
- const body=s.full?"Thank you for being part of our first 100. Already have a pass? You can still use it here.":active?"Choose digital invitations, bridal dressing or wedding planning in one enquiry. Your free pass is valid until your wedding.":"Follow Serandib for registration updates. If you already have a pass, you can use it below.";
+ const body=s.full?"Thank you for being part of our first 100. Already have a pass? Enter your code in the enquiry form.":active?"Choose digital invitations, bridal dressing or wedding planning in one enquiry. Your free pass is valid until your wedding.":"Follow Serandib for registration updates. If you already have a pass, enter your code in the enquiry form.";
  root.innerHTML=(preview?'<header><b>Private preview · no places used</b><button id="back" class="line">Back to dashboard</button></header>':header(false))+\`
  <main>
   <section class="invitation" aria-labelledby="pass-title">
@@ -741,7 +758,7 @@ function landing(s,preview=false){
     <p>\${body}</p>
     <div class="pass-actions">
      \${active?'<a class="btn" id="registerLink" href="#application">Claim my free pass'+jump+'</a>':""}
-     \${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/GoldenPass?enquiry=1">Use my pass'+jump+'</a>'}
+     \${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/GoldenPass?enquiry=1">Enquire'+jump+'</a>'}
     </div>
     \${active?'<small>No wedding date needed to join. <a href="#membership-terms">Offer terms</a> apply.</small>':social}
    </div>
@@ -998,7 +1015,7 @@ window.addEventListener("pagehide",hideStudio);
 resumeStudio();
 
 `;
-const visitorCode=`if(new URLSearchParams(location.search).has("enquiry"))enquiryPage();else api("status").then(s=>landing(s)).catch(()=>{landing({active:false});tell("Unable to check registration. Try again later.")});`;
+const visitorCode=`if(new URLSearchParams(location.search).has("enquiry"))location.replace(new URLSearchParams(location.search).get("via")==="whatsapp"?"/consultation?via=whatsapp":"/consultation");else api("status").then(s=>landing(s)).catch(()=>{landing({active:false});tell("Unable to check registration. Try again later.")});`;
 function page(owner,nonce,remaining){
  const shell=owner?layout.replace("<title>Golden Pass · Serandib Wedding Planning</title>","<title>"+studioTitle+"</title>").replace("</head>",accessStyle+"</head>"):layout;
  const gate=owner?'<template id="sessionGate">'+accessPanel(true)+'</template>'+accessScript(nonce):"";

@@ -1,4 +1,5 @@
-/* Golden Pass is served at the Serandib production origin. */
+/* Legacy https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1 links
+   now land on the ordinary consultation form. The server owns capacity. */
 (() => {
   const base = "https://www.serandibweddingplanning.web.lk/GoldenPass";
   const home = document.querySelector(".arrival-cover[data-welcome-cover]");
@@ -15,7 +16,25 @@
     #founding-entry.inside{border-radius:14px;gap:6px 20px;margin:0 0 22px;padding:18px 14px}
     #founding-entry.inside span{width:100%;font-size:31px}
     @media(max-width:600px){#founding-entry span{width:100%}#founding-entry{gap:10px 20px}}
-  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a><a href="${base}?enquiry=1">Use my pass</a><a href="${base}?enquiry=1&via=whatsapp">WhatsApp with pass</a>`;
+  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a><small>Already have a pass? Enter the code when you enquire.</small>`;
+  const claim=bar.querySelector("a"),hint=bar.querySelector("small");
+  const show=active=>{claim.style.display=active?"inline-flex":"none";claim.hidden=!active};
+  show(false);
+  let checking=false;
+  async function availability(){
+    if(checking||document.hidden)return;
+    checking=true;
+    try{
+      const r=await fetch("/GoldenPass?api=status",{cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(10000)});
+      const state=r.ok?await r.json():{};
+      show(state.active===true&&!state.full);
+      hint.textContent=(state.full?"All 100 passes claimed. ":"")+"Enter your Golden Pass code in the enquiry form.";
+    }catch{show(false)}finally{checking=false}
+  }
+  availability();
+  setInterval(availability,30000);
+  document.addEventListener("visibilitychange",availability);
+  window.addEventListener("pageshow",availability);
   if (standard) {bar.classList.add('inside');standard.prepend(bar)}
   else home.after(bar);
 })();
@@ -281,7 +300,11 @@
       button{border:none;border-radius:10px;font:600 14px Inter,system-ui;cursor:pointer;background:#073044;color:white;padding:0 15px}
       .note,.error{font-size:14px;color:#943b25;overflow-wrap:anywhere}
       .note:not(:empty),.error:not(:empty){margin-top:9px}
-      .ok{color:#0b6048}
+      .ok{color:#0b6048;font-weight:600}
+      .pass{display:grid;gap:12px;margin-top:14px}
+      .pass input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;min-width:0;margin-top:5px;font:16px Inter,system-ui;padding:10px;border:1px solid #788484;border-radius:9px;color:#073044;background:#fff}
+      .pass .extra{display:flex;gap:9px;align-items:flex-start;font-size:13px;font-weight:400}
+      .pass .extra input{margin-top:2px}
       .small .choices{grid-template-columns:1fr;gap:6px}
       .small .choices label{min-height:44px;padding:9px}
       .small .promo{padding:11px}
@@ -295,7 +318,13 @@
     <div class="choices"></div><div class="error" role="alert"></div>
     <div hidden class="promo"><label for="discount">Coupon code <small>(optional)</small></label>
     <div class="line"><input id="discount" type="text" autocomplete="off" spellcheck="false" placeholder="Enter code" aria-describedby="discount-info"><button type="button">Apply</button></div>
-    <div class="note" role="status" id="discount-info"></div></div></fieldset>`;
+    <div class="note" role="status" id="discount-info"></div></div>
+    <div class="pass" hidden>
+      <label>Wedding date<input type="date" class="when" required></label>
+      <label>Wedding town or venue<input type="text" class="where" required maxlength="80"></label>
+      <label class="extra"><input type="checkbox" class="planning"> Check wedding planning availability (currently fully booked)</label>
+      <label class="extra"><input type="checkbox" class="once"> I’ve selected all my services. I agree to a single use of my pass when this enquiry is recorded, including before I send a WhatsApp message. Serandib may verify my profiles, save this enquiry privately, email the team and contact me.</label>
+    </div></fieldset>`;
     const $=q=>root.querySelector(q),field=$('input[type=text]'),note=$('.note'),error=$('.error'),group=$('.choices');
     let wanted=initial,target='',timer,lastNames='',rev=0;
     const selected=()=>[...group.querySelectorAll(':checked')].map(x=>x.value);
@@ -303,29 +332,109 @@
       note.classList.toggle('ok',ok);note.textContent=text;
       field.setAttribute('aria-invalid',String(!!text&&!ok&&!text.startsWith('Checking')));
     }
+    const form=host.closest('form');
+    const phone=compact?form.querySelector('input[type=tel]'):form.elements.phone;
+    const pane=$('.pass'),once=$('.once'),planning=$('.planning');
+    const when=$('.when'),where=$('.where');
+    const cleanCode=()=>field.value.replace(/[\s-]/g,'').toUpperCase();
+    const isPass=()=>/^F100[A-F0-9]{16}$/.test(cleanCode());
+    const key=()=>JSON.stringify([cleanCode(),phone.value.trim()]);
+    const services=()=>Array.from(new Set([...selected().map(n=>/invitation/i.test(n)?'Digital invitations':n),...(planning.checked?['Wedding planning']:[])]));
+    let verified='',number='',checking='',until=0;
+    const notice=form.querySelector(compact?'#notice':'.notice');
+    let originalNotice;
+    function showPass(active){
+      if(active&&pane.hidden)originalNotice=notice?.textContent;
+      pane.hidden=!active;
+      if(compact&&form.querySelector('#next')&&!host.hidden)form.querySelector('#next').textContent=active?'Record enquiry':'Open WhatsApp';
+      if(!compact){
+        for(const input of [form.elements.date,form.elements.location]){
+          const label=input.closest('label');
+          if(active&&!input.disabled){
+            if(input===form.elements.date)when.value=input.value;
+            else where.value=input.value;
+          }
+          label.style.display=active?'none':'';
+          input.disabled=active;
+        }
+        const alternate=form.querySelector('.alternate-contact');
+        if(alternate)alternate.hidden=active;
+      }
+      if(notice&&active)notice.textContent='Golden Pass enquiries are recorded privately. Availability and eligibility will be confirmed by Serandib.';
+      if(notice&&!active&&originalNotice)notice.textContent=originalNotice;
+    }
+    function resetPass(){
+      if(!pane.hidden)showPass(false);
+      once.checked=planning.checked=false;
+      verified=number=checking='';until=0;
+    }
+    async function post(action,data){
+      const response=await fetch('/GoldenPass?api='+action,{method:'POST',credentials:'omit',cache:'no-store',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.error||'Unable to verify your pass. Please try again.');
+      return result;
+    }
+    function confirmPass(){
+      const picks=services();
+      if(!picks.length||picks.some(n=>!['Digital invitations','Bridal dressing','Wedding planning'].includes(n))){
+        message('Choose a Golden Pass service.');return false;
+      }
+      target=picks.join(', ');
+      when.min=new Date(Date.now()+19800000).toISOString().slice(0,10);
+      showPass(true);
+      message('Congratulations! Your Golden Pass '+number+' gives you 40% off '+target+'. Subject to verification and availability.',true);
+      return true;
+    }
+    async function sendPass(details){
+      if(!isPass()||verified!==key()||!once.checked||!target)throw Error('Apply the pass and confirm your selection first.');
+      const data={channel:compact?'WhatsApp':'Website',coupon:cleanCode(),phone:phone.value.trim(),
+        services:services(),packages:selected().filter(n=>/invitation/i.test(n)).join(', '),
+        area:where.value.trim(),event:when.value,message:details.filter(Boolean).join(' · '),
+        agree:once.checked,singleUse:once.checked};
+      if(data.message.length>600)throw Error('Please shorten your enquiry by '+(data.message.length-600)+' characters, including contact and package details.');
+      try{
+        const result=await post('enquire',data);
+        if(!/^ENQ-[0-9A-F]{12}$/.test(result.ticket))throw Error('Please check with Serandib before retrying.');
+        return {...data,ticket:result.ticket};
+      }catch(e){
+        verified='';until=0;once.checked=false;
+        message('Please recheck the pass before trying again.');
+        throw e;
+      }
+    }
+    phone.addEventListener('input',()=>{
+      if(!isPass())return;
+      rev++;resetPass();target='';clearTimeout(timer);
+      message('Enter your registered WhatsApp number to check your pass.');
+      timer=setTimeout(validate,500);
+    });
+    planning.onchange=()=>{once.checked=false;sync()};
     function validate(){
       clearTimeout(timer);
       const code=field.value.trim(), names=selected();
       target='';
-      if(!code){message('');return true}
-      if(/^F100/i.test(code)){
-        message('Use your Golden Pass in the member form. Choose every service together before sending.');
-        const go=document.createElement('a');
-        go.href="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1"+(compact?"&via=whatsapp":"");
-        go.textContent=compact?"Continue with Golden Pass on WhatsApp":"Open member enquiry";
-        go.style.cssText="display:block;padding:10px 0;text-decoration:underline;color:#073044";
-        go.onclick=()=>{
-          if(!/^F100[\sa-fA-F0-9-]{16,28}$/i.test(code))return;
-          const picked=[...new Set(names.map(x=>/invitation/i.test(x)?"Digital invitations":x))];
-          const form=compact?host.getRootNode().querySelector("form"):document.querySelector("#consultation-form");
-          const fields=compact&&form?form.querySelectorAll("form > label > input,form > label > textarea"):[];
-          const value=(k,i)=>(compact?fields[i]?.value:form?.elements.namedItem(k)?.value)||"";
-          const packages=names.filter(x=>/invitation/i.test(x)).join(", ").slice(0,120);
-          try{sessionStorage.setItem("swp-members-transfer",JSON.stringify({code,services:picked,packages,phone:value("phone",1),message:value("vision",2),area:compact?"":value("location",3),date:compact?"":value("date",4),until:Date.now()+60000}))}catch{}
-        };
-        note.append(go);
+      if(!code){if(!pane.hidden)resetPass();message('');return true}
+      if(isPass()){
+        if(!phone.value.trim()){message('Enter your registered WhatsApp number to check your Golden Pass.');return false}
+        const current=key();
+        if(verified===current&&until>Date.now())return confirmPass();
+        if(checking===current)return false;
+        checking=current;
+        const ticket=++rev;
+        message('Checking Golden Pass…');
+        post('check-pass',{coupon:cleanCode(),phone:phone.value.trim()}).then(result=>{
+          if(ticket!==rev||current!==key())return;
+          if(result.pass!=='Golden Pass'||!/^SWP-F[0-9]+$/.test(result.id))throw Error('Check the pass and try again.');
+          verified=current;number=result.id;until=Date.now()+120000;
+          confirmPass();
+        }).catch(e=>{
+          if(ticket!==rev||current!==key())return;
+          resetPass();message(e.message||'Could not verify this pass. Please try again.');
+        }).finally(()=>{if(ticket===rev)checking=''});
         return false;
       }
+      if(!pane.hidden)resetPass();
       if(!catalog||Date.now()-updated>60000){
         message('Checking coupon…');const ticket=++rev;
         refresh().catch(()=>{if(ticket===rev)message('Could not check this code. Retry or clear it to continue.')});return false;
@@ -341,8 +450,9 @@
       const names=selected();
       $('.count').textContent=names.length+' selected';
       if(names.length)error.textContent='';
-      if(!names.length || (target&&!names.includes(target))){field.value='';target='';rev++;message('')}
-      $('.promo').hidden=!names.length;
+      const planningOnly=isPass()&&planning.checked&&!pane.hidden;
+      if((!names.length&&!planningOnly) || (target&&!isPass()&&!names.includes(target))){field.value='';target='';rev++;resetPass();message('')}
+      $('.promo').hidden=!names.length&&!planningOnly;
       if(field.value.trim())validate();
     }
     function paint(){
@@ -360,17 +470,22 @@
       sync();
       if (before !== JSON.stringify([selected(),target,field.value])) host.dispatchEvent(new Event('servicechange'));
     }
-    group.onchange=()=>{wanted='';sync();host.dispatchEvent(new Event('servicechange'))};
-    field.oninput=()=>{host.dispatchEvent(new Event('servicechange'));rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
+    group.onchange=()=>{once.checked=false;wanted='';sync();host.dispatchEvent(new Event('servicechange'))};
+    field.oninput=()=>{resetPass();host.dispatchEvent(new Event('servicechange'));rev++;target='';clearTimeout(timer);message('');if(field.value.trim())timer=setTimeout(validate,330)};
     field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();validate()}};
     $('button').onclick=validate;
     subscribers.add(paint);paint();
-    const update=()=>{if(Date.now()-updated>30000)refresh().catch(()=>{if(field.value.trim())message('Retry or clear the code to continue.')})};
+    const update=()=>{if(Date.now()-updated>30000)refresh().catch(()=>{if(field.value.trim()&&!isPass())message('Retry or clear the code to continue.')})};
     if(!compact)update();
-    return {selected,update,select(n){wanted=n;const c=[...group.children].map(l=>l.firstChild).find(x=>x.value===n);if(c)c.checked=true;sync();update()},
+    return {selected,update,get golden(){return isPass()},sendPass,select(n){wanted=n;const c=[...group.children].map(l=>l.firstChild).find(x=>x.value===n);if(c)c.checked=true;sync();update()},
       valid(){
-        if(!compact&&!selected().length){error.textContent='Please choose at least one service.';group.querySelector('input')?.focus();return false}
+        if(!compact&&!selected().length&&!(isPass()&&planning.checked)){error.textContent='Please choose at least one service.';group.querySelector('input')?.focus();return false}
         if(!validate()){field.focus();return false}
+        if(isPass()){
+          if(!when.reportValidity()||!where.reportValidity())return false;
+          if(!where.value.trim()){where.focus();message('Enter your wedding town or venue.');return false}
+          if(!once.checked){once.focus();message('Confirm that you have selected all your services.');return false}
+        }
         return true;
       },
       get code(){return target?field.value.trim():''},get target(){return target}};
@@ -463,7 +578,7 @@
     $('#back').hidden = !i;
     $('#services').hidden = i !== 2;
     $('#notice').hidden = i !== 2;
-    $('#next').textContent = i === 2 ? 'Open WhatsApp' : 'Next';
+    $('#next').textContent = i === 2 ? (picker.golden?'Record enquiry':'Open WhatsApp') : 'Next';
     error.textContent = '';
     controls[i].focus();
   }
@@ -474,7 +589,7 @@
     placeChat();
     toggle.setAttribute('aria-expanded','true');
     toggle.setAttribute('aria-label','Close WhatsApp chat');
-    show(step);
+    if($('#next'))show(step);
   }
   function closeChat() {
     panel.hidden = true;
@@ -501,11 +616,14 @@
       invitation = null;
     }
   });
+  if(location.pathname==='/consultation'&&new URLSearchParams(location.search).get('via')==='whatsapp')openChat();
   toggle.onclick = () => panel.hidden ? openChat() : closeChat();
   ui.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
   $('#back').onclick = () => show(step - 1);
+  let passBusy=false;
   $('form').onsubmit = e => {
     e.preventDefault();
+    if(passBusy)return;
     const [name, phone, original] = controls.map(c => c.value.trim());
     const digits = phone.replace(/[\s()-]/g,'');
     if (!controls[step].value.trim() || (step === 1 &&
@@ -522,6 +640,25 @@
     const message = [original, services && 'Services: ' + services,
       code && '*Coupon code: ' + code + '*', code && 'Discount applies to ' + picker.target + ' only.'].filter(Boolean).join('\n');
     if (!navigator.onLine) { error.textContent = 'Check your connection and try again.'; return; }
+    if(picker.golden){
+      passBusy=true;
+      $('#next').disabled=$('#back').disabled=true;
+      error.textContent='Recording your enquiry…';
+      picker.sendPass(['Name: '+name,original]).then(r=>{
+        const text=['Hello Serandib Wedding Planning!', 'Golden Pass enquiry '+r.ticket,name,phone,r.services.join(', '),r.packages,r.event+' · '+r.area,original].filter(Boolean).join('\n');
+        const link=document.createElement('a');
+        link.href='https://wa.me/94707675485?text='+encodeURIComponent(text);
+        link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open WhatsApp';
+        link.style.display='block';
+        const saved=document.createElement('p');
+        saved.textContent='Golden Pass enquiry saved · '+r.ticket+'. Your code has been used. Tap below, then press Send in WhatsApp.';
+        $('form').replaceChildren(saved,link);
+      }).catch(e=>{
+        passBusy=false;$('#next').disabled=$('#back').disabled=false;
+        error.textContent=e.message||'Please check with Serandib before retrying.';
+      });
+      return;
+    }
     const body = new URLSearchParams({
       'entry.1989784498': name,
       'entry.1359640738': phone,

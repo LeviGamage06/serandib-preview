@@ -15,7 +15,7 @@
     #founding-entry.inside{border-radius:14px;gap:6px 20px;margin:0 0 22px;padding:18px 14px}
     #founding-entry.inside span{width:100%;font-size:31px}
     @media(max-width:600px){#founding-entry span{width:100%}#founding-entry{gap:10px 20px}}
-  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a><a href="${base}?enquiry=1">Use my pass</a>`;
+  </style><span>Golden <em>Pass</em></span><a href="${base}">Get my pass</a><a href="${base}?enquiry=1">Use my pass</a><a href="${base}?enquiry=1&via=whatsapp">WhatsApp with pass</a>`;
   if (standard) {bar.classList.add('inside');standard.prepend(bar)}
   else home.after(bar);
 })();
@@ -311,13 +311,17 @@
       if(/^F100/i.test(code)){
         message('Use your Golden Pass in the member form. Choose every service together before sending.');
         const go=document.createElement('a');
-        go.href="https://www.serandibweddingplanning.web.lk/founding-100?enquiry=1";
-        go.textContent="Open member enquiry";
+        go.href="https://www.serandibweddingplanning.web.lk/founding-100?enquiry=1"+(compact?"&via=whatsapp":"");
+        go.textContent=compact?"Continue with Golden Pass on WhatsApp":"Open member enquiry";
         go.style.cssText="display:block;padding:10px 0;text-decoration:underline;color:#073044";
         go.onclick=()=>{
           if(!/^F100[\sa-fA-F0-9-]{16,28}$/i.test(code))return;
           const picked=[...new Set(names.map(x=>/invitation/i.test(x)?"Digital invitations":x))];
-          try{sessionStorage.setItem("swp-members-transfer",JSON.stringify({code,services:picked,until:Date.now()+60000}))}catch{}
+          const form=compact?host.getRootNode().querySelector("form"):document.querySelector("#consultation-form");
+          const fields=compact&&form?form.querySelectorAll("form > label > input,form > label > textarea"):[];
+          const value=(k,i)=>(compact?fields[i]?.value:form?.elements.namedItem(k)?.value)||"";
+          const packages=names.filter(x=>/invitation/i.test(x)).join(", ").slice(0,120);
+          try{sessionStorage.setItem("swp-members-transfer",JSON.stringify({code,services:picked,packages,phone:value("phone",1),message:value("vision",2),area:compact?"":value("location",3),date:compact?"":value("date",4),until:Date.now()+60000}))}catch{}
         };
         note.append(go);
         return false;

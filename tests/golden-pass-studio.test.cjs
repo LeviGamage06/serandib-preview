@@ -51,7 +51,13 @@ test("only the authenticated Studio serves the dashboard, with no indexing or ca
     assert.equal(response.headers.get("x-robots-tag"),"noindex,nofollow");
     const html=await response.text();
     assert.match(html,/Sign in with ChatGPT/);
-    assert.doesNotMatch(html,/Owner dashboard|Member register|<script/);
+    assert.doesNotMatch(html,/Owner dashboard|Member register/);
+    assert.match(html,/Use CEO passkey/);
+    assert.match(html,/Use a nearby phone/);
+    const scripts=[...html.matchAll(/<script nonce="([^"]+)" src="([^"]+)"/g)];
+    assert.equal(scripts.length,1);
+    assert.match(scripts[0][2],/^\/golden-pass-login\.js\?v=/);
+    assert.ok(response.headers.get("content-security-policy").includes("'nonce-"+scripts[0][1]+"'"));
     const api=await visit(studio+"?api=members",{session});
     assert.equal(api.status,403);
     assert.match(api.headers.get("content-type"),/application\/json/);

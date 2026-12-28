@@ -6,6 +6,9 @@ const site="https://www.serandibweddingplanning.web.lk";
 const studio="https://serandib-founding-100.floralbugle1024.chatgpt.site";
 const studioPath="/GoldenPassStudio";
 const studioTitle="Golden Pass Studio · Serandib Wedding Planning";
+// Keep these first-party Desk integrations in sync with desk.html.
+const passkeyService="https://serandib-desk-auth.levi-quidedge.workers.dev/v1";
+const deskService="https://script.google.com/macros/s/AKfycbzmj3xd_1U4jNjoQJ-EGJIIfpQO0nNmJKPpONEXjiyfvEcV033CLgcdVDEK5oeR9YGLuA/exec";
 const verifyingKey={"kty":"EC","x":"kH7GEamzBbJjoosqK-mMrVbS8dF_t9iU2YE1tMLwtww","y":"eekt_s0s7RqaR_vUWLq-XJvhyLh1ZwnR32SIsFvlvog","crv":"P-256"};
 const services=["Digital invitations","Bridal dressing","Wedding planning"];
 const maxMembers=100;
@@ -38,10 +41,66 @@ async function login(req,db,now){
   let valid=false;
   try{valid=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,Uint8Array.from(atob(signature),x=>x.charCodeAt(0)),new TextEncoder().encode([purpose,issued,nonce].join(".")))}catch{}
   if(!valid)return fail("Open the dashboard from your private studio.",403);
+  return issueOwnerSession(db,nonce,now,false);
+}
+
+async function issueOwnerSession(db,nonce,now,passkey){
   const token=random()+random();
   const res=await db.batch([db.prepare("DELETE FROM founding_access WHERE expires<?").bind(now),db.prepare("INSERT OR IGNORE INTO founding_access(nonce,session,expires) VALUES(?,?,?)").bind(nonce,await digest(token),now+3600000)]);
   if(!res[1].meta.changes)return fail("This sign-in link has already been used.",403);
-  return new Response(null,{status:303,headers:{...common,location:site+studioPath, "set-cookie":loginCookie+"="+token+"; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax"}});
+  const headers={...common,"set-cookie":loginCookie+"="+token+"; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax"};
+  if(passkey)return reply({ok:true},200,headers);
+  return new Response(null,{status:303,headers:{...headers,location:site+studioPath}});
+}
+
+async function deskRequest(payload) {
+  // The Apps Script Content Service serves its result via a single-use URL.
+  // Never forward the POST body or any cookies to a redirect destination.
+  const init={redirect:"manual",signal:AbortSignal.timeout(15000)};
+  let r=await fetch(deskService,{...init,method:"POST",headers:{"content-type":"text/plain;charset=UTF-8"},
+    body:JSON.stringify({...payload,portal:"owner"})});
+  if(r.status===302 || r.status===303){
+    const result=new URL(r.headers.get("location"));
+    if(result.origin!=="https://script.googleusercontent.com" || result.username || result.password)throw Error("Desk unavailable");
+    r=await fetch(result.href,init);
+  }
+  if(!r.ok)throw Error("Desk unavailable");
+  return r.json();
+}
+
+async function passkeyLogin(req,db,ctx){
+  if(req.method!=="POST" || req.headers.get("origin")!==site ||
+     req.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json"){
+    return fail("Open Golden Pass Studio to sign in.",403);
+  }
+  const raw=await req.text();
+  if(raw.length>200)return fail("Invalid sign-in request.",400);
+  let body;
+  try{body=JSON.parse(raw)}catch{return fail("Invalid sign-in request.",400)}
+  if(typeof body?.ticket!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(body.ticket) || Object.keys(body).length!==1)
+    return fail("Invalid sign-in request.",400);
+  const denied=()=>fail("Use a registered Serandib CEO passkey and try again.",403);
+  let temporary;
+  try{
+    // The existing Desk redeems the verifier's one-time ticket. The browser
+    // never supplies a role, CEO code or Desk session to this endpoint.
+    const grant=await deskRequest({op:"travel",ticket:body.ticket});
+    if(grant.error || typeof grant.token!=="string" || !/^TR-[a-f0-9]{64}$/.test(grant.token))return denied();
+    temporary=grant.token;
+    // Older Desk versions report the role only on the owner list operation.
+    // Do not cache, log or return any of the register contents.
+    const owner=grant.role===undefined ? await deskRequest({op:"list",code:temporary}) : grant;
+    if(owner.error || owner.role!=="CEO")return denied();
+    const nonce="desk-"+(await digest(body.ticket)).slice(0,31);
+    return await issueOwnerSession(db,nonce,Date.now(),true);
+  }catch{
+    return fail("CEO verification is temporarily unavailable. Please try again.",503);
+  }finally{
+    if(temporary){
+      const close=deskRequest({op:"signOut",code:temporary}).catch(()=>{});
+      if(ctx.waitUntil)ctx.waitUntil(close);else await close;
+    }
+  }
 }
 async function snapshot(db){
   const x=await db.prepare("SELECT (SELECT COUNT(*) FROM founding_members) n, (SELECT active FROM founding_settings WHERE id=1) a, (SELECT terms FROM founding_settings WHERE id=1) terms, (SELECT changed FROM founding_settings WHERE id=1) version").first();
@@ -193,35 +252,68 @@ async function enroll(db,req,b,now){
   if(!row)return fail("We could not register this entry. One membership per number and profile. Check availability or contact Serandib for help.",409);
   return reply({member:publicCard(row)},201);
 }
-// Display the existing private sign-in entry only for browser visits. The API
-// keeps its JSON errors, and this page contains no dashboard code or member data.
+// Browser-only sign-in. The separate login script has no dashboard or member data.
 function ownerSignIn(req, message, pageVisit) {
   if (!pageVisit || !req.headers.get("accept")?.includes("text/html")) return fail(message,403);
+  const nonce=random();
   const markup = `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${studioTitle}</title><link rel="stylesheet" href="/maison-fonts.css">
     <style>
       *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#092f40;text-align:center;font:16px/1.65 Inter,Arial,sans-serif}
       main{min-height:100svh;display:grid;align-content:center;justify-items:center;padding:40px 22px}
-      img{width:150px;height:auto}small{font-size:11px;letter-spacing:.2em;color:#785631;margin:44px 0 14px}
+      img{width:150px;height:auto}small{font-size:11px;letter-spacing:.2em;color:#785631;margin:34px 0 12px}
       h1{font:400 clamp(44px,7vw,80px)/1.07 'Instrument Serif',Georgia,serif;letter-spacing:-.025em;margin:0}
-      em{color:#865f34}p{max-width:42ch;margin:20px auto 30px;color:#304a53;text-wrap:balance}
-      a{color:inherit;text-underline-offset:4px;font-size:14px;padding:12px}
-      .login{background:#092f40;color:#fffefa;padding:15px 26px;text-decoration:none;font-weight:500;border-radius:4px;margin-bottom:10px}
-      .login:hover{background:#17495c}a:focus-visible{outline:3px solid #976929;outline-offset:4px}
+      em{color:#865f34}p{max-width:40ch;margin:18px auto 25px;color:#304a53;text-wrap:balance}
+      a{color:inherit;text-underline-offset:4px;font-size:14px;padding:12px;display:inline-block}
+      .options{width:min(100%,350px);display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+      button{font:500 15px/1.45 Inter,Arial,sans-serif;border:1px solid #a9ada4;background:none;color:inherit;padding:14px;
+        border-radius:4px;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;min-height:55px}
+      svg{flex:none;width:23px;height:23px}
+      button:hover{background:#eee9de}.primary{background:#092f40;color:#fffefa;border-color:#092f40}
+      .primary svg{color:#ebd5ac}.primary:hover{background:#17495c}
+      button:disabled{opacity:.6;cursor:wait}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #976929;outline-offset:4px}
+      #feedback{font-size:14px;margin:12px auto 0;max-width:42ch}#feedback:empty{display:none}
+      #feedback[data-error]{color:#853a29}
+      details{width:min(100%,380px);margin-top:16px;font-size:14px}
+      summary{cursor:pointer;line-height:44px;color:#76532c}
+      details p{margin:3px 0 12px}p[lang=si]{font-family:"Noto Serif Sinhala",serif;line-height:1.95}
+      footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:12px;border-top:1px solid #d7d0c3;padding-top:10px}
+      footer a{font-size:13px}
     </style></head><body><main>
     <img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning">
     <small>OWNER ACCESS</small><h1>Golden Pass <em>Studio</em></h1>
-    <p>${message} Use the ChatGPT account linked to your private studio.</p>
-    <a href="${studio}/" class="login" rel="noreferrer">Sign in with ChatGPT</a>
-    <a href="/GoldenPass">Back to Golden Pass</a>
+    <p>${message.startsWith("Your session")?"Your session ended. ":""}Use your Serandib CEO passkey and confirm with your fingerprint, face or device PIN.</p>
+    <div class="options">
+      <button id="ceo" type="button" class="primary" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5a10 10 0 0 1 14 0M2 12a10 10 0 0 1 .65-3.5M22 12a10 10 0 0 0-.65-3.5M4 18c1-2 1-4 1-6a7 7 0 0 1 14 0c0 2 .15 4 1 6M7 20c1-2 1.4-5.4 1.4-8a3.6 3.6 0 0 1 7.2 0c0 4 .5 6.4 1.6 8.3M12 12c0 3.5-.6 7-1.8 10M13.8 19l.8 3"/>
+        </svg>Use CEO passkey
+      </button>
+      <button id="phone" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 5h4m-3 14h2"/>
+        </svg>Use a nearby phone
+      </button>
+    </div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to use your CEO passkey.</noscript>
+    <details><summary>Using another device? · වෙනත් උපාංගයකින්</summary>
+      <p>Turn on Bluetooth on both devices. Choose a phone in the browser prompt, then scan its QR code with the phone that holds your CEO passkey and approve there.</p>
+      <p lang="si">උපාංග දෙකේම Bluetooth සක්‍රිය කරන්න. ඔබේ CEO passkey එක ඇති දුරකථනයෙන් තිරයේ QR කේතය scan කර, දුරකථනයෙන් තහවුරු කරන්න.</p>
+      <p>New passkeys are managed in <a href="/desk">CEO Desk</a>.</p>
+    </details>
+    <footer><a href="${studio}/" rel="noreferrer">Sign in with ChatGPT</a><a href="/GoldenPass">Back to Golden Pass</a></footer>
+    <script nonce="${nonce}" src="/golden-pass-login.js?v=1" data-verifier="${passkeyService}" defer></script>
     </main></body></html>`;
   return new Response(req.method==="HEAD"?null:markup,{status:403,headers:{...common,
     "content-type":"text/html; charset=utf-8",
-    "content-security-policy":"default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+    "permissions-policy":"publickey-credentials-get=(self)",
+    "content-security-policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self' "+passkeyService+"; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
 }
 
-async function handle({request:req,env}){
+async function handle(ctx){
+  const {request:req,env}=ctx;
   const url=new URL(req.url),api=url.searchParams.get("api"),now=Date.now(),db=env.FOUNDING_DB;
   if(url.origin!==site)return new Response("Use the official Serandib membership page.",{status:404,headers:common});
   const legacyStudio=url.searchParams.has("studio");
@@ -237,6 +329,7 @@ async function handle({request:req,env}){
   if(req.method==="GET"&&api==="art")return new Response(Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),{headers:{"content-type":"image/webp","cache-control":"public, max-age=86400"}});
   if(!db)return fail("Membership registration is closed.",503);
   if(req.method==="POST"&&Number(req.headers.get("content-length")||0)>8192)return fail("Request too large.",413);
+  if(api==="ceo-passkey" && url.pathname===studioPath)return passkeyLogin(req,db,ctx);
   if(api==="login"&&req.method==="POST")return login(req,db,now);
   const admin=ownerPage||!["status","join","enquire",null].includes(api);
   let sid="";
@@ -308,9 +401,9 @@ let toast;
 function tell(message){$("toast").textContent=message;clearTimeout(toast);toast=setTimeout(()=>$("toast").textContent="",5000)}
 function bind(id,click){if($(id))$(id).onclick=click}
 async function api(path,body){
-  let r=await fetch("?api="+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+  let r=await fetch("?api="+path,body?{method:"POST",referrerPolicy:"origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
   const data=await r.json().catch(()=>({error:"Connection unavailable. Please refresh."}));
-  if(!r.ok||data.error){if(r.status===403&&path==="members"){if(modal.open)modal.close();root.innerHTML='<section class="inner"><h2>Session ended</h2><p>Reopen your private studio to sign in again.</p></section>'}throw Error(data.error||"Try again later.")}return data;
+  if(!r.ok||data.error){if(r.status===403&&path==="members"){if(modal.open)modal.close();root.innerHTML='<section class="inner"><h2>Session ended</h2><p><a href="">Sign in again</a></p></section>'}throw Error(data.error||"Try again later.")}return data;
 }
 const header=owner=>'<header><a href="/"><img src="/assets/brand/serandib-wordmark-navy.svg" alt="Serandib Wedding Planning"></a>'+(owner?'<nav><a href="/GoldenPass" target="_blank" rel="noreferrer">Public page</a><button id="logout" class="text">Sign out</button></nav>':'<nav><a href="/invitations" class="hideSmall">Digital invitations</a><a href="/consultation" class="hideSmall">Bridal dressing</a><a class="concierge" href="'+contact+'" target="_blank" rel="noreferrer">Contact us'+jump+'</a></nav>')+'</header>';
 const footer='<footer><span>Serandib Wedding Planning · Sri Lanka</span><a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a></footer>';

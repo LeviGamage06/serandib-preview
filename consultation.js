@@ -36,14 +36,22 @@ window.addEventListener('hashchange', () => location.reload());
     const label=original.closest('label');
     label.before(row);
     picker=window.serandibServices(row,false,params.get('service')||original.value);
-    row.addEventListener('servicechange', () => { syncGuests(); clearDraft(); });
+    row.addEventListener('servicechange', () => {
+      syncGuests();clearDraft();
+      const whatsapp=document.getElementById('whatsapp-draft');
+      whatsapp.type=picker.golden?'submit':'button';
+      whatsapp.textContent=picker.golden?'Record & continue to WhatsApp':'Prepare WhatsApp message';
+      document.getElementById('email-draft').hidden=!!picker.golden;
+      const tip=whatsapp.closest('.alternate-contact')?.querySelector('p');
+      if(tip)tip.hidden=!!picker.golden;
+    });
     // Recheck when the live service list replaces the checkboxes.
     new MutationObserver(syncGuests).observe(row, {childList:true, subtree:true});
     syncGuests();
     original.required=false;original.disabled=true;
     label.hidden=true;label.style.display='none';
     const notice=form.querySelector('.notice');
-    if(notice)notice.textContent='Choose one or more services. Any coupon applies only to the service named in your confirmation. We’ll contact you using the details below.';
+    if(notice)notice.textContent='Choose one or more services. Enter your coupon or Golden Pass code below. For a Golden Pass, use your registered WhatsApp number. We’ll contact you using the details below.';
   }
   if (form.elements.vision) {
     mountServices();
@@ -59,9 +67,9 @@ window.addEventListener('hashchange', () => location.reload());
   };
   const consentText = form.elements.consent?.closest('label')?.querySelector('span');
   if (consentText?.firstChild?.nodeType === 3) {
-    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My details will be recorded privately via Google Forms and emailed to Serandib. ';
+    consentText.firstChild.textContent = 'I agree to share my details with Serandib for follow-up. My enquiry will be recorded privately and emailed to Serandib. ';
   }
-  function postEnquiry() {
+  function postEnquiry(channel) {
     if (!form.elements.consent?.checked || form.elements._honey.value) throw Error('Consent required');
     const b = details();
     const message = [b.vision, b.shortlisted_venues, b.shortlist_link].filter(Boolean).join('\n');
@@ -69,6 +77,12 @@ window.addEventListener('hashchange', () => location.reload());
     const allowed = ['Personalised design','Photo & video','Animations','RSVP form','Guest management','Bilingual invitation'];
     const chosen = (params.get('features') || '').split(', ');
     const budget = params.get('budget') || '';
+    if(picker.golden){
+      const note=['Names: '+b.names,b.email&&'Email: '+b.email,b.guests&&'Guests: '+b.guests,
+        custom&&allowed.filter(f=>chosen.includes(f)).join(', '),
+        custom&&/^\d{1,9}$/.test(budget)&&'Budget (LKR): '+budget,message].filter(Boolean).join(' · ');
+      return picker.sendPass(channel,note);
+    }
     const payload = new URLSearchParams({
       'entry.427814898': b.services.filter(n=>n.endsWith(' digital invitation')).map(n=>n.split(' ')[0]).join(', '),
       'entry.227290243': custom ? allowed.filter(f=>chosen.includes(f)).join(', ') : '',
@@ -160,7 +174,15 @@ window.addEventListener('hashchange', () => location.reload());
       sendButton.disabled = true;
       sendButton.textContent = 'Sending enquiry…';
       status.textContent = 'Please keep this page open while we send your details.';
-      postEnquiry().then(async response => {
+      const pass=picker.golden;
+      const channel=event.submitter?.id==='whatsapp-draft'?'WhatsApp':'Website';
+      const submission=postEnquiry(channel);
+      if(pass)form.inert=true;
+      submission.then(async response => {
+        if(pass){
+          if(response.error){unlock();status.textContent=response.error;return}
+          picker.receipt(form,response);return;
+        }
         if (!response.ok || (await response.json()).recorded !== true) return uncertain();
         location.replace(new URL('thank-you?v=serandib-next-2', location.href).href);
       }).catch(uncertain);
@@ -171,6 +193,7 @@ window.addEventListener('hashchange', () => location.reload());
     status.textContent = 'We couldn’t confirm delivery. Your details are still here. Please check with us on WhatsApp before sending again to avoid a duplicate.';
   }
   function unlock() {
+    form.inert=false;
     sending = false;
     sendButton.disabled = false;
     sendButton.textContent = 'Send enquiry';
@@ -185,6 +208,7 @@ window.addEventListener('hashchange', () => location.reload());
   }
   function draft(channel) {
     clearDraft();
+    if(picker?.golden)return;
     if (!valid()) return;
     const b = details();
     const lines = ['Hello Chami & Levi, we would love to discuss our wedding.',

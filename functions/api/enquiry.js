@@ -13,6 +13,8 @@ export async function onRequestPost({ request }) {
   const raw = await request.text();
   if (raw.length > 65536) return reply(false, 413);
   const data = new URLSearchParams(raw);
+  // Member enquiries have a separate, single-use receipt and private register.
+  if (/^F100/i.test(data.get('entry.1179713667')?.trim() || '')) return reply(false, 400);
   if (data.size !== fields.length || fields.some(key => !data.has(key)) ||
       !['entry.1204836107','entry.1969684539','entry.99424861'].every(k => data.get(k)?.trim())) {
     return reply(false, 400);

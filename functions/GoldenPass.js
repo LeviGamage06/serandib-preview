@@ -124,7 +124,7 @@ function publicCard(m){
   return {id:m.id,name:m.name,joined:m.joined,coupon:couponFor(m.ref)};
 }
 // One durable request owns the entire pass. Notification failures never unlock it.
-const passText={"en":[["Who can join","The Golden Pass is free. No payment or purchase is required. It is for the first 100 eligible Serandib followers who register. Applications close automatically at 100 registrations."],["Your two profiles","Follow Serandib Wedding Planning on Facebook and Instagram using your own accounts. Submit the profile links for those same two accounts and keep following from both."],["How we check","With every enquiry we compare both accounts, the dates you followed and how long you have followed us with our internal records. We clarify any missing details before confirming eligibility, to treat everyone fairly."],["Valid until your wedding","There is no fixed expiry date. Use your pass for your wedding, whenever it takes place. Registration does not reserve a date. Services are subject to availability."],["Your 40% saving","Choose one, several or all three services. Get 40% off the genuine standard Serandib fee for each selected service or package. Travel and external supplier fees are excluded. This offer cannot be combined with other offers."],["One enquiry only","Enter your code and registered WhatsApp number on the Golden Pass enquiry page. Select all services together, then submit via the website or choose WhatsApp. A successful submission uses the code once, even before you send the chat message. Keep your reference for changes."]],"si":[["සාමාජිකත්වය ලැබෙන්නේ කාටද?","Golden Pass එක නොමිලේ. මුදල් ගෙවීමක් හෝ සේවාවක් මිලදී ගැනීමක් අවශ්‍ය නැහැ. ලියාපදිංචි වන සුදුසුකම් ඇති මුල්ම Serandib අනුගාමිකයන් 100 දෙනාට මෙය හිමි වෙනවා. 100 දෙනා සම්පූර්ණ වුණාම අයදුම්පත් භාරගැනීම ස්වයංක්‍රීයව නවතිනවා."],["ඔබේම ගිණුම් දෙක","ඔබේම Facebook සහ Instagram ගිණුම්වලින් Serandib Wedding Planning පිටු දෙකම අනුගමනය කරන්න. අයදුම්පතට එම ගිණුම් දෙකේම ප්‍රොෆයිල් සබැඳි ඇතුළත් කරන්න. එම ගිණුම්වලින්ම දිගටම අපව අනුගමනය කරන්න."],["තොරතුරු පරීක්ෂා කරන ආකාරය","සෑම විමසීමකදීම ගිණුම් දෙක, අපව අනුගමනය කළ දිනයන් සහ අනුගමනය කළ කාලය අපගේ අභ්‍යන්තර වාර්තා සමඟ සසඳනවා. සැමට සාධාරණව සැලකීමට, අපැහැදිලි තොරතුරු තිබුණොත් සුදුසුකම තහවුරු කිරීමට පෙර ඒවා පැහැදිලි කරගන්නවා."],["විවාහ දිනය තෙක් වලංගුයි","නිශ්චිත කල් ඉකුත් වීමේ දිනයක් නැහැ. ඔබේ විවාහය කවදා පැවැත්වුණත් එතෙක් මෙය භාවිත කළ හැකියි. ලියාපදිංචියෙන් දිනය වෙන් වෙන්නේ නැහැ. සේවා ලබාදීම අදාළ දිනයේ ඇති ඉඩකඩ අනුවයි."],["ඔබට ලැබෙන 40% වට්ටම","සේවා එකක්, කිහිපයක් හෝ තුනම තෝරන්න. තෝරන සෑම සේවාවකම හෝ පැකේජයකම සැබෑ සාමාන්‍ය Serandib ගාස්තුවෙන් 40%ක් අඩු කරනවා. බාහිර සැපයුම්කරුවන්ගේ ගාස්තු හා ගමන් වියදම් අදාළ නැහැ. වෙනත් දීමනා සමඟ එකතු කළ නොහැකියි."],["එක් විමසීමකට පමණයි","Golden Pass විමසීම් පිටුවේ කේතය හා ලියාපදිංචි WhatsApp අංකය ඇතුළත් කරන්න. අවශ්‍ය සේවා සියල්ල එකවර තෝරා වෙබ් අඩවියෙන් හෝ WhatsApp විකල්පයෙන් යොමු කරන්න. විමසීම සාර්ථකව සටහන් වූ විට කේතය භාවිත වී අවසන්. WhatsApp පණිවිඩය යවන්නේ ඉන් පසුවයි. වෙනස්කම් සඳහා යොමු අංකය තබාගන්න."]]};
+const passText={"en":[["Who can join","The Golden Pass is free. No payment or purchase is required. It is for the first 100 eligible Serandib followers who register. Applications close automatically at 100 registrations."],["Your two profiles","Follow Serandib Wedding Planning on Facebook and Instagram using your own accounts. Submit the profile links for those same two accounts and keep following from both."],["How we check","With every enquiry we compare both accounts, the dates you followed and how long you have followed us with our internal records. We clarify any missing details before confirming eligibility, to treat everyone fairly."],["Valid until your wedding","There is no fixed expiry date. Use your pass for your wedding, whenever it takes place. Registration does not reserve a date. Services are subject to availability."],["Your 40% saving","Choose one, several or all three services. Get 40% off the genuine standard Serandib fee for each selected service or package. Travel and external supplier fees are excluded. This offer cannot be combined with other offers."],["One enquiry only","Enter your code and registered WhatsApp number in the ordinary enquiry form. Select all services together, then submit via the website or choose WhatsApp. A successful submission uses the code once, even before you send the chat message. Keep your reference for changes."]],"si":[["සාමාජිකත්වය ලැබෙන්නේ කාටද?","Golden Pass එක නොමිලේ. මුදල් ගෙවීමක් හෝ සේවාවක් මිලදී ගැනීමක් අවශ්‍ය නැහැ. ලියාපදිංචි වන සුදුසුකම් ඇති මුල්ම Serandib අනුගාමිකයන් 100 දෙනාට මෙය හිමි වෙනවා. 100 දෙනා සම්පූර්ණ වුණාම අයදුම්පත් භාරගැනීම ස්වයංක්‍රීයව නවතිනවා."],["ඔබේම ගිණුම් දෙක","ඔබේම Facebook සහ Instagram ගිණුම්වලින් Serandib Wedding Planning පිටු දෙකම අනුගමනය කරන්න. අයදුම්පතට එම ගිණුම් දෙකේම ප්‍රොෆයිල් සබැඳි ඇතුළත් කරන්න. එම ගිණුම්වලින්ම දිගටම අපව අනුගමනය කරන්න."],["තොරතුරු පරීක්ෂා කරන ආකාරය","සෑම විමසීමකදීම ගිණුම් දෙක, අපව අනුගමනය කළ දිනයන් සහ අනුගමනය කළ කාලය අපගේ අභ්‍යන්තර වාර්තා සමඟ සසඳනවා. සැමට සාධාරණව සැලකීමට, අපැහැදිලි තොරතුරු තිබුණොත් සුදුසුකම තහවුරු කිරීමට පෙර ඒවා පැහැදිලි කරගන්නවා."],["විවාහ දිනය තෙක් වලංගුයි","නිශ්චිත කල් ඉකුත් වීමේ දිනයක් නැහැ. ඔබේ විවාහය කවදා පැවැත්වුණත් එතෙක් මෙය භාවිත කළ හැකියි. ලියාපදිංචියෙන් දිනය වෙන් වෙන්නේ නැහැ. සේවා ලබාදීම අදාළ දිනයේ ඇති ඉඩකඩ අනුවයි."],["ඔබට ලැබෙන 40% වට්ටම","සේවා එකක්, කිහිපයක් හෝ තුනම තෝරන්න. තෝරන සෑම සේවාවකම හෝ පැකේජයකම සැබෑ සාමාන්‍ය Serandib ගාස්තුවෙන් 40%ක් අඩු කරනවා. බාහිර සැපයුම්කරුවන්ගේ ගාස්තු හා ගමන් වියදම් අදාළ නැහැ. වෙනත් දීමනා සමඟ එකතු කළ නොහැකියි."],["එක් විමසීමකට පමණයි","සාමාන්‍ය විමසීම් පෝරමයේ Coupon code යටතේ කේතය හා ලියාපදිංචි WhatsApp අංකය ඇතුළත් කරන්න. අවශ්‍ය සේවා සියල්ල එකවර තෝරා වෙබ් අඩවියෙන් හෝ WhatsApp විකල්පයෙන් යොමු කරන්න. විමසීම සාර්ථකව සටහන් වූ විට කේතය භාවිත වී අවසන්. WhatsApp පණිවිඩය යවන්නේ ඉන් පසුවයි. වෙනස්කම් සඳහා යොමු අංකය තබාගන්න."]]};
 const bilingualTerms=["si","en"].map(lang=>passText[lang].map(([title,text],n)=>(n+1)+". "+title+"\n"+text).join("\n\n")).join("\n\n");
 function termsForPass(t){return bilingualTerms}
 function profileLink(raw,ig){
@@ -165,20 +165,33 @@ async function samplePass(db,now,b){
  await queueSample(db,b.channel==="Website"?"Website":"WhatsApp",ticket,now);
  return reply({queued:true,ticket});
 }
-async function requestService(db,b,now){
+// A check never consumes a pass or returns the holder's private details.
+async function matchPass(db,b){
   const code=clean(b.coupon,40).replace(/[\s-]/g,"").toUpperCase(),phone=normalisePhone(b.phone);
+  if(!phone||!/^F100[A-F0-9]{16}$/.test(code))return null;
+  return db.prepare(`SELECT m.id,
+    EXISTS(SELECT 1 FROM founding_requests WHERE member=m.id)
+    OR EXISTS(SELECT 1 FROM founding_history WHERE member=m.id) AS used
+    FROM founding_members m WHERE json_extract(m.source,'$.deletedAt') IS NULL
+    AND phone=? AND substr(ref,-16)=?`).bind(phone,code.slice(4).toLowerCase()).first();
+}
+const mismatch=()=>fail("Check the Golden Pass code and registered WhatsApp number.");
+async function validatePass(db,b){
+  const m=await matchPass(db,b);
+  if(!m)return mismatch();
+  if(m.used)return fail("This Golden Pass has already been used. Contact Serandib to change your enquiry.",409);
+  return reply({member:"SWP-F"+String(m.id).padStart(3,"0")});
+}
+async function requestService(db,b,now){
   const channel=b.channel==="WhatsApp"?"WhatsApp":"Website",packages=clean(b.packages,120);
   if(!["WhatsApp","Website"].includes(b.channel)||b.packages&&!packages&&String(b.packages).trim())return fail("Select a channel and check package details. Refresh if needed.");
   const picks=Array.isArray(b.services)?b.services:[];
   if(!picks.length||picks.length>3||picks.some(s=>!services.includes(s))||new Set(picks).size!==picks.length||b.singleUse!==true)return fail("Select all your services and confirm that this is your only enquiry. Refresh the form if needed.");
-  const service=services.filter(s=>picks.includes(s)).join(", "),event=clean(b.event,10),area=clean(b.area,80),message=clean((typeof b.message==="string"?b.message:"").replace(/[\r\n\t]+/g," "),600);
+  const service=services.filter(s=>picks.includes(s)).join(", "),event=clean(b.event,10),area=clean(b.area,80),message=clean((typeof b.message==="string"?b.message:"").replace(/[\r\n\t]+/g," "),4800);
   if(b.agree!==true||b.website||!area||!/^\d{4}-\d{2}-\d{2}$/.test(event)||!Number.isFinite(Date.parse(event))||new Date(event).toISOString().slice(0,10)!==event||event<currentDay(now))return fail("Check your wedding date, location and contact permission.");
-  if(b.message&&typeof b.message!=="string"||b.message?.trim()&&!message)return fail("Use up to 600 characters and omit angle brackets.");
-  const mismatch=()=>fail("Check the coupon and registered WhatsApp number. Contact Serandib if you need help.");
-  if(!phone||!/^F100[A-F0-9]{16}$/.test(code))return mismatch();
-  const m=await db.prepare("SELECT id,phone,name,district,ref,joined,source FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL AND phone=? AND substr(ref,-16)=?").bind(phone,code.slice(4).toLowerCase()).first();
+  if(b.message&&typeof b.message!=="string"||b.message?.trim()&&!message)return fail("Use up to 4800 characters and omit angle brackets.");
+  const m=await matchPass(db,b);
   if(!m)return mismatch();
-
   const ticket="ENQ-"+random().slice(-12).toUpperCase();
   const created=await db.prepare(`INSERT OR IGNORE INTO founding_requests(member,service,ticket,event_date,area,message,received,review)
     SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM founding_members WHERE id=? AND json_extract(source,'$.deletedAt') IS NULL) AND NOT EXISTS (SELECT 1 FROM founding_requests WHERE member=?)
@@ -292,6 +305,11 @@ async function handle(ctx){
   const ownerPage=url.pathname===studioPath || url.pathname===studioPath+"/" || legacyStudio;
   const pageVisit=(req.method==="GET" || req.method==="HEAD") && !url.searchParams.has("api");
   const destination=ownerPage ? studioPath : "/GoldenPass";
+  // Previously issued PDF links still open the ordinary form in one hop.
+  if(pageVisit&&!ownerPage&&url.searchParams.has("enquiry")){
+    const via=url.searchParams.get("via")==="whatsapp"?"?via=whatsapp":"";
+    return new Response(null,{status:308,headers:{...common,location:site+"/consultation"+via}});
+  }
   // Normalize all known aliases in one hop. Never redirect POSTs or relative API calls.
   if (pageVisit && (url.pathname!==destination || legacyStudio)) {
     url.pathname=destination;
@@ -300,11 +318,11 @@ async function handle(ctx){
   }
   if(req.method==="GET"&&api==="art")return new Response(Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),{headers:{"content-type":"image/webp","cache-control":"public, max-age=86400"}});
   if(!db)return fail("Membership registration is closed.",503);
-  if(req.method==="POST"&&Number(req.headers.get("content-length")||0)>8192)return fail("Request too large.",413);
+  if(req.method==="POST"&&Number(req.headers.get("content-length")||0)>(api==="enquire"?24576:8192))return fail("Request too large.",413);
   if(api==="pass-sync" && url.pathname===studioPath)return syncRegister(req,db,now,couponFor);
   if(api==="ceo-passkey" && url.pathname===studioPath)return passkeyLogin(req,db,ctx);
   if(api==="login"&&req.method==="POST")return login(req,db,now);
-  const admin=ownerPage||!["status","join","enquire",null].includes(api);
+  const admin=ownerPage||!["status","join","validate","enquire",null].includes(api);
   let sid="",expires=0;
   if(admin){
     const cookie=getCookie(req);
@@ -317,11 +335,15 @@ async function handle(ctx){
   if(req.method==="GET" || pageVisit){
     if(api==="status"){
       const s=await snapshot(db);
+      if(url.searchParams.get("summary")==="1")return reply({active:s.active,full:s.full});
       return reply({active:s.active,full:s.full,paused:!!s.version&&!s.active&&s.n>0,terms:s.active?s.terms:"",version:s.active?s.version:0});
     }
     if(api==="register.xlsx"){
-      const rows=await db.prepare("SELECT id,name,phone,joined,source FROM founding_members WHERE json_extract(source,'$.deletedAt') IS NULL ORDER BY id DESC").all();
-      return new Response(register(rows.results),{headers:{...common,
+      const rows=await db.prepare(`SELECT id,name,phone,joined,source,ref,
+        EXISTS(SELECT 1 FROM founding_requests WHERE member=m.id)
+        OR EXISTS(SELECT 1 FROM founding_history WHERE member=m.id) AS used
+        FROM founding_members m WHERE json_extract(source,'$.deletedAt') IS NULL ORDER BY id DESC`).all();
+      return new Response(register(rows.results.map(m=>({...m,coupon:couponFor(m.ref)}))),{headers:{...common,
         "content-type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "content-disposition":'attachment; filename="Golden-Pass-'+currentDay(now)+'.xlsx"'}});
     }
@@ -342,10 +364,11 @@ async function handle(ctx){
       ...(ownerPage?{"permissions-policy":"publickey-credentials-get=(self)"}:{}),"content-type":"text/html; charset=utf-8","content-security-policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'"+(ownerPage?" "+passkeyService:"")+"; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}});
   }
   if(req.method!=="POST"||req.headers.get("origin")!==site||!req.headers.get("content-type")?.startsWith("application/json"))return fail("Invalid request.",403);
-  const raw=await req.text();if(raw.length>6000)return fail("Request too large.",413);
+  const raw=await req.text();if(raw.length>(api==="enquire"?12000:6000))return fail("Request too large.",413);
   let b;try{b=JSON.parse(raw)}catch{return fail("Invalid request.")}
   if(!b||Array.isArray(b)||typeof b!=="object")return fail("Invalid request.");
   if(api==="join")return enroll(db,req,b,now);
+  if(api==="validate")return validatePass(db,b);
   if(api==="enquire")return requestService(db,b,now);
   if(!admin)return fail("Not found.",404);
   if(api==="logout"){
@@ -423,7 +446,7 @@ function benefits(){
   const group=(lng,title)=>'<details lang="'+lng+'" class="passTerms"><summary>'+title+'</summary>'+passText[lng].map(([k,v],i)=>'<div><span aria-hidden="true">0'+(i+1)+'</span><div><b>'+val(k)+'</b><p>'+val(v)+'</p></div></div>').join("")+'</details>';
   return '<section id="membership-terms" aria-labelledby="terms-title"><div class="termsHead"><h2 id="terms-title">Membership terms</h2><p lang="si">සාමාජිකත්ව කොන්දේසි</p><p class="termBrief">Free to join · One enquiry · Valid until your wedding</p><p class="termBrief" lang="si">නොමිලේ · එක් විමසීමක් සඳහා පමණයි · විවාහ දිනය තෙක් වලංගුයි</p></div><div class="termsBody">'+group("si","සිංහලෙන් කියවන්න")+group("en","Read in English")+'</div></section>';
 }
-const goldenPath="https://www.serandibweddingplanning.web.lk/GoldenPass?enquiry=1";
+const goldenPath="https://www.serandibweddingplanning.web.lk/consultation";
 function bookletPDF(images,code){
  // Each RGB page is typeset locally, including complex Sinhala shaping. Keep the coupon selectable.
  const bytes=x=>new TextEncoder().encode(x),arr=[],out=[],offset=[0];let total=0;
@@ -460,7 +483,7 @@ async function makeBooklet(card,m,demo){
   put("G O L D E N   P A S S     /     0"+i+"    —    0 3",1020,131,"25px "+sans,brown,470);line(208);
   rect(0,2116,1600,148,navy);put("S E R A N D I B    /    1 0 0",94,2183,"22px "+sans,"#fbefd8",390);
   put("Open enquiry    ↗",1212,2184,"30px "+sans,"#fbefd8",294);
-  write(c,"www.serandibweddingplanning.web.lk/GoldenPass",2230,"22px "+sans,"#f7f5f0");
+  write(c,"www.serandibweddingplanning.web.lk/consultation",2230,"22px "+sans,"#f7f5f0");
  }
  async function save(){
   const b=await new Promise((res,rej)=>can.toBlob(z=>z?res(z):rej(Error("Please try again.")),"image/jpeg",.956));
@@ -557,81 +580,6 @@ function colomboDay(){
 function couponPanel(m,demo){
  return '<div class="voucher"><small>'+(demo?'Sample coupon · preview only':'Your one-use Golden Pass code')+'</small><strong id="issued">'+val(demo?"F100-DEMO-DEMO-DEMO-DEMO":m.coupon)+'</strong><small>'+(demo?'No membership issued':'Valid until your wedding · විවාහ දිනය තෙක් වලංගුයි')+'</small></div>';
 }
-function enquiryPage(preview=false){
- root.className="gp gp-use";
- root.innerHTML=(preview?'<header><strong>Private preview · no enquiry sent</strong><button class="line" id="return">Back to dashboard</button></header>':header(false))+\`
-  <main class="forms stack"><div class="kicker">Serandib Wedding Planning</div>
-  <h1>Use your <em>Golden Pass</em></h1>
-  <p>Enter the code on your membership card and the WhatsApp number you registered with. We'll check your details and contact you to discuss availability and your quote.</p>
-  <form class="panel stack" id="enquiry">
-    <div class="grid">
-      <label>Coupon code<input id="memberCode" name="coupon" required maxlength="40" placeholder="F100-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
-      <label>Registered WhatsApp number<input name="phone" autocomplete="tel" type="tel" required maxlength="26" placeholder="+94 7X XXX XXXX"></label>
-
-      <label>Wedding date<input type="date" name="event" required min="\${colomboDay()}"></label>
-    </div>
-    <fieldset class="picks"><legend>Choose one, two or all three</legend>
-    \${services.map(x=>'<label class="check"><input type="checkbox" name="services" value="'+x+'"><span>'+x+'</span><b>40% off</b></label>').join("")}</fieldset>
-    <label>Wedding town or venue<input name="area" maxlength="80" required placeholder="Town or venue"></label>
-    <label>Preferred packages (optional)<input maxlength="120" name="packages" placeholder="All packages, or list your choices"></label>
-    <label>Anything we should know? (optional)<textarea name="message" rows="3" maxlength="600" placeholder="Preferred package, timing or a good time to call"></textarea></label>
-    <input name="website" hidden autocomplete="off">
-    <div class="small">Submit all your choices together. This pass can only be used once. Wedding planning is currently fully booked. You may request an availability check. We confirm availability and your quote separately.</div>
-    <fieldset class="picks passLaunch"><legend>How would you like to enquire?</legend>
-      <label class="check"><input type="radio" name="channel" value="Website" checked> Website enquiry</label>
-      <label class="check"><input type="radio" name="channel" value="WhatsApp"> WhatsApp enquiry</label>
-      <p>Both options record your enquiry and use your code. For WhatsApp, open the chat on the next screen and tap Send.</p>
-      <p lang="si">විකල්ප දෙකෙන්ම විමසීම සටහන් වූ පසු කේතය නැවත භාවිත කළ නොහැකියි. WhatsApp තෝරාගත් විට ඊළඟ තිරයෙන් චැට් එක විවෘත කර Send ඔබන්න.</p>
-    </fieldset>
-    <p id="selection" class="terms" aria-live="polite">No services selected yet.</p>
-    <label class="check"><input type="checkbox" name="singleUse" required> I have selected every service I want. This enquiry will use my pass and I can’t use the code again.</label>
-    <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my membership, recording my details in the private Golden Pass register and notifying the team by email, and contacting me about this enquiry.</label>
-    <small>We check both linked accounts and follow history against our records. We never ask for your account password.</small>
-    <p class="alert" role="alert" id="enquiryError"></p><button id="send" type="submit">\${preview?"Preview confirmation":"Send enquiry & use my pass"}</button>
-  </form>
-  <details class="termsBox"><summary>Membership terms · සාමාජිකත්ව කොන්දේසි</summary>\${benefits()}</details>
-  <p class="small">Lost your code or need to update an enquiry? <a href="\${contact}" target="_blank" rel="noreferrer">Contact Serandib on WhatsApp</a>.</p>
-  \${preview?"":'<a href="/GoldenPass">Back to Golden Pass</a>'}
- </main>\${footer}\`;
- if(preview)bind("return",()=>{previewMode=false;nav()});
- const f=$("enquiry");
- const via=()=>{if(!preview)$("send").textContent=f.elements.channel.value==="WhatsApp"?"Record enquiry & continue to WhatsApp":"Send website enquiry & use my pass";f.elements.singleUse.checked=false};
- if(new URLSearchParams(location.search).get("via")==="whatsapp")f.elements.channel.value="WhatsApp";
- f.querySelectorAll('[name="channel"]').forEach(x=>x.onchange=via);via();
- const options=[...f.querySelectorAll('[name="services"]')];
- function sync(picks){
-   if(Array.isArray(picks))options.forEach(x=>x.checked=picks.includes(x.value));
-   const list=options.filter(x=>x.checked).map(x=>x.value);
-   $("selection").textContent=list.length?"Your selection · "+list.join(" + "):"Select at least one service.";
-   f.elements.singleUse.checked=false;
- }
- options.forEach(x=>x.onchange=sync);
- if(!preview)try{
-   const c=sessionStorage.getItem('swp-members-transfer');
-   sessionStorage.removeItem('swp-members-transfer');
-   if(c){const v=JSON.parse(c);if(v.until>Date.now()){$("memberCode").value=v.code;sync(v.services||[v.service]);f.elements.packages.value=(v.packages||"").slice(0,120);if(v.phone)f.elements.phone.value=v.phone;if(v.message)f.elements.message.value=v.message.slice(0,600);if(v.area)f.elements.area.value=v.area.slice(0,80);if(v.date)f.elements.event.value=v.date}}
- }catch{}
- f.onsubmit=async e=>{
-   e.preventDefault();const b=Object.fromEntries(new FormData(f));b.agree=!!b.agree;
-   b.services=new FormData(f).getAll("services");b.singleUse=!!b.singleUse;
-   if(!b.services.length){$("enquiryError").textContent="Choose at least one service.";options[0].focus();return}
-   $("send").disabled=true;$("enquiryError").textContent="";
-   try{
-    const r=preview?{ticket:"ENQ-PREVIEW"}:await api("enquire",b);
-    f.reset();
-    f.innerHTML='<div class="eyebrow">'+val(r.ticket)+'</div><h2>'+(preview?'Preview only':'Enquiry received')+'</h2><p>'+val(b.services.join(" · "))+'</p><p>'+(preview?'No enquiry was submitted.':'Your pass has been used. Save this reference. We’ll contact you on your registered WhatsApp number.')+'</p><small>Your date is not reserved. To request changes, contact Serandib with your reference.</small>';
-    if(b.channel==="WhatsApp"&&!preview){
-      const message=["Hello Serandib, I submitted a Golden Pass enquiry.",r.ticket,b.services.join(", "),b.packages,b.event+" · "+b.area,b.message].filter(Boolean).join("\\n");
-      const open=document.createElement("a");open.href=contact+"?text="+encodeURIComponent(message);open.className="btn";open.textContent="Open WhatsApp chat";open.rel="noreferrer";open.target="_blank";
-      const guide=document.createElement("p");guide.textContent="Your enquiry is saved. Tap below and press Send in WhatsApp to share your message.";
-      f.append(guide,open);
-    }
-    f.scrollIntoView({block:"center"});
-   }catch(err){$("enquiryError").textContent=err.message;$("send").disabled=false}
- };
- window.scrollTo(0,0);
-}
-
 function showCard(m,demo){
   const pane=$("cardPanel");pane.innerHTML='<div class="stack card mid"><h2 tabindex="-1">'+(demo?'Membership preview':'Your Golden Pass is ready')+'</h2><canvas id="memberCard" aria-label="Membership card"></canvas><p>'+val(m.name)+' · '+(demo?'Preview only':key(m.id))+'</p>'+couponPanel(m,demo)+'<button id="copyCoupon" class="line">Copy coupon code</button><button id="saveCard" disabled>Save card · PNG</button><a class="btn line pdfLink" id="passPDF" role="button">Preparing PDF…</a><small lang="si">කේතය සහ කොන්දේසි සිංහලෙන් සහ ඉංග්‍රීසියෙන් PDF ලෙස ලබාගන්න.</small>'+(demo?'':'<small>Keep your coupon private. Save this card now. Use this code once with your registered WhatsApp number at www.serandibweddingplanning.web.lk/GoldenPass. Select every service you want in that enquiry. Your date is subject to availability.</small>')+'</div>';
   bind("copyCoupon",async()=>{try{await navigator.clipboard.writeText(pane.querySelector("#issued").textContent);tell("Coupon copied")}catch{tell("Select and copy the coupon above.")}});
@@ -710,9 +658,10 @@ function bindRegistration(s,preview){
       if(!preview){form.reset();$("application").removeAttribute("aria-labelledby");$("application").innerHTML='<div id="cardPanel"></div>'+benefits();$("registerLink")?.remove()}
       showCard(m,preview);
       if(!preview){
-        const start=document.createElement("button");start.textContent="Enquire with my pass";start.className="line";
-        start.onclick=()=>{enquiryPage();$("memberCode").value=m.coupon;$("enquiry").elements.phone.value=f.phone;};
-        $("cardPanel").querySelector(".card").append(start);
+        const guide=document.createElement("p");
+        guide.textContent="Enter your code and registered WhatsApp number in the enquiry form. Choose all services together.";
+        const start=document.createElement("a");start.textContent="Enquiry form";start.href="/consultation";start.className="line";
+        $("cardPanel").querySelector(".card").append(guide,start);
       }
       $("cardPanel").querySelector("h2")?.focus({preventScroll:true});
       $("cardPanel").scrollIntoView({block:"start"});
@@ -728,7 +677,7 @@ function landing(s,preview=false){
  const active=s.active;
  root.className="gp";
  const heading=s.full?"All 100 passes claimed":active?'Save <em>40%</em> on each service you choose.':s.paused?"Registration is paused":"Registration is closed";
- const body=s.full?"Thank you for being part of our first 100. Already have a pass? You can still use it here.":active?"Choose digital invitations, bridal dressing or wedding planning in one enquiry. Your free pass is valid until your wedding.":"Follow Serandib for registration updates. If you already have a pass, you can use it below.";
+ const body=s.full?"Thank you for being part of our first 100. Enter your code and registered WhatsApp number in the enquiry form.":active?"Choose digital invitations, bridal dressing or wedding planning in one enquiry. Your free pass is valid until your wedding.":"Follow Serandib for registration updates. Already have a pass? Enter your code in the enquiry form.";
  root.innerHTML=(preview?'<header><b>Private preview · no places used</b><button id="back" class="line">Back to dashboard</button></header>':header(false))+\`
  <main>
   <section class="invitation" aria-labelledby="pass-title">
@@ -741,7 +690,7 @@ function landing(s,preview=false){
     <p>\${body}</p>
     <div class="pass-actions">
      \${active?'<a class="btn" id="registerLink" href="#application">Claim my free pass'+jump+'</a>':""}
-     \${preview?'<button id="previewEnquiry" class="line">Preview coupon enquiry</button>':'<a id="couponEntry" href="/GoldenPass?enquiry=1">Use my pass'+jump+'</a>'}
+     \${!preview&&!active?'<a class="btn" href="/consultation">Enquiry form'+jump+'</a>':""}
     </div>
     \${active?'<small>No wedding date needed to join. <a href="#membership-terms">Offer terms</a> apply.</small>':social}
    </div>
@@ -749,7 +698,7 @@ function landing(s,preview=false){
   \${active?formContent(s,preview):""}
  </main>\${footer}\`;
  if(active)bindRegistration(s,preview);
- if(preview)bind("previewEnquiry",()=>enquiryPage(true));
+
  if(!preview && active && ["#application","#membership-terms"].includes(location.hash)){
    requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView({behavior:"instant"}));
  }
@@ -998,7 +947,22 @@ window.addEventListener("pagehide",hideStudio);
 resumeStudio();
 
 `;
-const visitorCode=`if(new URLSearchParams(location.search).has("enquiry"))enquiryPage();else api("status").then(s=>landing(s)).catch(()=>{landing({active:false});tell("Unable to check registration. Try again later.")});`;
+const visitorCode=`api("status").then(s=>{
+ landing(s);
+ if(s.active&&typeof window!=="undefined"){
+  let checking=false;
+  async function check(){
+   if(checking||document.hidden||!$("join"))return;
+   checking=true;
+   try{
+    const latest=await api("status");
+    if(!latest.active&&$("join")&&!$("joinBtn")?.disabled)landing(latest);
+   }catch{}finally{checking=false}
+  }
+  window.setInterval(check,60000);
+  document.addEventListener("visibilitychange",check);
+ }
+}).catch(()=>{landing({active:false});tell("Unable to check registration. Try again later.")});`;
 function page(owner,nonce,remaining){
  const shell=owner?layout.replace("<title>Golden Pass · Serandib Wedding Planning</title>","<title>"+studioTitle+"</title>").replace("</head>",accessStyle+"</head>"):layout;
  const gate=owner?'<template id="sessionGate">'+accessPanel(true)+'</template>'+accessScript(nonce):"";

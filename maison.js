@@ -1,3 +1,25 @@
+/* The Founding 100 is served at the Serandib production origin. */
+(() => {
+  const base = "https://www.serandibweddingplanning.web.lk/founding-100";
+  const home = document.querySelector(".arrival-cover[data-welcome-cover]");
+  const standard = document.querySelector("#consultation-form");
+  const point = standard || home;
+  if (!point || document.getElementById("founding-entry")) return;
+  const bar = document.createElement("div");
+  bar.id = "founding-entry";
+  bar.innerHTML = `<style>
+    #founding-entry{box-sizing:border-box;background:#073044;color:#f7f5f0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 36px;padding:22px 5vw;text-align:center;font:16px/1.45 Inter,Arial,sans-serif}
+    #founding-entry span{font:34px/1.1 'Instrument Serif',Georgia,serif;color:inherit;text-transform:none;letter-spacing:0}
+    #founding-entry a{font:500 15px/1.4 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;color:inherit;text-decoration:underline;text-underline-offset:5px;display:inline-flex;align-items:center;min-height:44px}
+    #founding-entry a:first-of-type{background:#f7f5f0;color:#073044;padding:10px 21px;border-radius:30px;text-decoration:none}
+    #founding-entry.inside{border-radius:14px;gap:6px 20px;margin:0 0 22px;padding:18px 14px}
+    #founding-entry.inside span{width:100%;font-size:31px}
+    @media(max-width:600px){#founding-entry span{width:100%}#founding-entry{gap:10px 20px}}
+  </style><span>The Founding <em>100</em></span><a href="${base}">Membership</a><a href="${base}?enquiry=1">Use my coupon</a>`;
+  if (standard) {bar.classList.add('inside');standard.prepend(bar)}
+  else home.after(bar);
+})();
+
 /* Progressive media and enquiry enhancement. All business controllers are retained. */
 (() => {
   "use strict";
@@ -286,6 +308,20 @@
       const code=field.value.trim(), names=selected();
       target='';
       if(!code){message('');return true}
+      if(/^F100/i.test(code)){
+        message('Use your Founding 100 coupon in the member enquiry form.');
+        const go=document.createElement('a');
+        go.href="https://www.serandibweddingplanning.web.lk/founding-100?enquiry=1";
+        go.textContent="Open member enquiry";
+        go.style.cssText="display:block;padding:10px 0;text-decoration:underline;color:#073044";
+        go.onclick=()=>{
+          if(!/^F100[\sa-fA-F0-9-]{16,28}$/i.test(code))return;
+          const picked=names.find(x=>/invitation/i.test(x))?"Digital invitations":names[0];
+          try{sessionStorage.setItem("swp-members-transfer",JSON.stringify({code,service:picked,until:Date.now()+60000}))}catch{}
+        };
+        note.append(go);
+        return false;
+      }
       if(!catalog||Date.now()-updated>60000){
         message('Checking coupon…');const ticket=++rev;
         refresh().catch(()=>{if(ticket===rev)message('Could not check this code. Retry or clear it to continue.')});return false;

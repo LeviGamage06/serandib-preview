@@ -161,7 +161,7 @@ test('Golden Pass aliases go directly to the canonical route and leave APIs and 
     return handler({request: new Request(origin + pathname, {method}), env: {FOUNDING_DB: {}}});
   };
   for (const alias of ['/founding-100', '/founding-100/', '/GoldenPass/']) {
-    for (const query of ['', '?enquiry=1&via=whatsapp', '?from=ig&utm_content=a%26b', '?studio']) {
+    for (const query of ['', '?enquiry=1&via=whatsapp', '?from=ig&utm_content=a%26b']) {
       for (const method of ['GET','HEAD']) {
         const response = await send(alias + query, method);
         assert.equal(response.status, 308);
@@ -174,5 +174,7 @@ test('Golden Pass aliases go directly to the canonical route and leave APIs and 
   }
   assert.equal((await send('/GoldenPass')).status, 200);
   assert.equal((await send('/GoldenPass?enquiry=1&via=whatsapp')).status, 200);
-  assert.equal((await send('/GoldenPass?studio')).status, 403);
+  const studio = await send('/GoldenPass?studio');
+  assert.equal(studio.status, 308);
+  assert.equal(studio.headers.get('location'), origin + '/GoldenPassStudio');
 });

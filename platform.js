@@ -27,7 +27,7 @@
       }
     });
     nav.querySelectorAll('a').forEach(a => {
-      if (a.getAttribute('href') === (location.pathname.split('/').pop() || 'index.html')) a.setAttribute('aria-current', 'page');
+      if (a.origin === location.origin && a.pathname === location.pathname) a.setAttribute('aria-current', 'page');
       a.addEventListener('click', () => { menu.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); });
     });
     document.addEventListener('keydown', e => {

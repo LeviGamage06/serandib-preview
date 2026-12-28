@@ -41,6 +41,29 @@ for pattern in ('*.html', '*.css', '*.js', '*.jpg'):
     for path in ROOT.glob(pattern):
         if path.name != 'privacy.html':
             shutil.copy2(path, out / path.name)
+
+# Keep file-based local/project previews usable. On the live site, link straight
+# to the same published URLs as the sitemap. Only match complete local page
+# names, leaving external links, file assets, query strings and fragments alone.
+page_names = {p.name for p in out.glob('*.html')}
+page_literal = re.compile(r"""(?P<quote>['"`])(?:\./|/)?(?P<name>[\w-]+\.html)(?=[?#]|(?P=quote))""")
+
+def publish_link(match):
+    name = match['name']
+    if name not in page_names:
+        return match[0]
+    return match['quote'] + public_url(name)
+
+versioned_scripts = {'maison.js', 'consultation.js', 'editions.js', 'si.js'}
+if cloudflare_pages:
+    # Include URLs created at runtime by forms, packages and the venue finder.
+    for script in out.glob('*.js'):
+        original = script.read_text()
+        published = page_literal.sub(publish_link, original)
+        if published != original:
+            script.write_text(published)
+            versioned_scripts.add(script.name)
+
 # Production reads only the values-only website feed, never the private master.
 if base == production:
     for script in ('editions.js', 'maison.js'):
@@ -125,8 +148,10 @@ for path in out.glob('*.html'):
                   'name': unescape(title[1].strip()) if title else 'Serandib Wedding Planning'}]
         data = json.dumps({'@context': 'https://schema.org', '@graph': graph}).replace('<', r'\u003c')
         content = content.replace('</head>', meta + '<script type="application/ld+json">' + data + '</script></head>')
-    # Keep shared forms, pricing and invitation translations in sync across releases.
-    for asset in ('maison.js', 'consultation.js', 'editions.js', 'si.js'):
+    if cloudflare_pages:
+        content = page_literal.sub(publish_link, content)
+    # Refresh script references whenever a generated destination changes.
+    for asset in sorted(versioned_scripts):
         if f'src="{asset}' not in content:
             continue
         version = hashlib.sha256((out / asset).read_bytes()).hexdigest()[:12]

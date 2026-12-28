@@ -194,6 +194,12 @@ async function enroll(db,req,b,now){
 async function handle({request:req,env}){
   const url=new URL(req.url),api=url.searchParams.get("api"),now=Date.now(),db=env.FOUNDING_DB;
   if(url.origin!==site)return new Response("Use the official Serandib membership page.",{status:404,headers:common});
+  // Both the old page and the trailing-slash URL share this handler. Preserve
+  // query parameters, and never redirect API requests or sign-in form posts.
+  if (url.pathname !== "/GoldenPass" && (req.method === "GET" || req.method === "HEAD") && !url.searchParams.has("api")) {
+    url.pathname = "/GoldenPass";
+    return new Response(null, {status:308,headers:{...common,location:url.href}});
+  }
   if(req.method==="GET"&&api==="art")return new Response(Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),{headers:{"content-type":"image/webp","cache-control":"public, max-age=86400"}});
   if(!db)return fail("Membership registration is closed.",503);
   if(req.method==="POST"&&Number(req.headers.get("content-length")||0)>8192)return fail("Request too large.",413);

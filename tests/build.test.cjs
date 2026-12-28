@@ -120,3 +120,59 @@ test('the published homepage connects the same studio to its contacts and social
     assert.ok(match && Number(match[1]) >= 112, dim);
   }
 }));
+
+test('production links and generated forms use final page URLs without changing previews or external links', () => fixture(tmp => {
+  const origin = 'https://www.serandibweddingplanning.web.lk/';
+  const result = build(tmp, ['--base-url', origin]);
+  assert.equal(result.status, 0, result.stderr);
+  const dir = path.join(tmp, '_site');
+  const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
+  const files = fs.readdirSync(dir);
+  const routes = new Set(files.filter(f => f.endsWith('.html'))
+    .map(f => f === 'index.html' ? '/' : '/' + f.slice(0, -5)));
+  routes.add('/GoldenPass');
+  for (const file of files.filter(f => /\.(?:html|js)$/.test(f))) {
+    const source = read(file);
+    // Cover string literals in scripts and template-generated links as well as anchor and form attributes.
+    assert.doesNotMatch(source, /['"`](?:https:\/\/www\.serandibweddingplanning\.web\.lk\/|\.?\/)?[\w-]+\.html(?=[?#'"`])/, file);
+    if (!file.endsWith('.html')) continue;
+    for (const [, ref] of source.matchAll(/<(?:a|form)\b[^>]*?\s(?:href|action)=["']([^"']+)["']/gi)) {
+      const url = new URL(ref, origin);
+      if (url.origin === new URL(origin).origin && !url.pathname.startsWith('/assets/')) assert.ok(routes.has(url.pathname), file + ' → ' + ref);
+    }
+  }
+  assert.ok(read('index.html').includes('action="' + origin + 'venues"'));
+  assert.ok(read('invitations.html').includes('href="' + origin + 'consultation?service=Signature%20digital%20invitation"'));
+  assert.ok(read('invitations.html').includes('href="#signature-demo"'));
+  assert.ok(read('consultation.js').includes(origin + 'thank-you'));
+  assert.ok(read('platform.js').includes(origin + 'shortlist'));
+  assert.ok(read('venue-finder.js').includes(origin + 'venue?id='));
+  assert.ok(read('shortlist.js').includes(origin + 'venues?'));
+  assert.equal(read('venue-data.js'), fs.readFileSync(path.join(tmp, 'venue-data.js'), 'utf8'));
+  assert.ok(read('maison.js').includes(origin + 'GoldenPass?enquiry=1'));
+}));
+
+test('Golden Pass aliases go directly to the canonical route and leave APIs and POSTs untouched', async () => {
+  const {onRequest} = await import('../functions/GoldenPass.js');
+  const legacy = (await import('../functions/founding-100.js')).onRequest;
+  const origin = 'https://www.serandibweddingplanning.web.lk';
+  const send = (pathname, method='GET') => {
+    const handler = pathname.startsWith('/founding-100') ? legacy : onRequest;
+    return handler({request: new Request(origin + pathname, {method}), env: {FOUNDING_DB: {}}});
+  };
+  for (const alias of ['/founding-100', '/founding-100/', '/GoldenPass/']) {
+    for (const query of ['', '?enquiry=1&via=whatsapp', '?from=ig&utm_content=a%26b', '?studio']) {
+      for (const method of ['GET','HEAD']) {
+        const response = await send(alias + query, method);
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get('location'), origin + '/GoldenPass' + query);
+      }
+    }
+    assert.equal((await send(alias + '?api=art')).headers.get('content-type'), 'image/webp');
+    assert.equal((await send(alias + '?api=login', 'POST')).status, 403);
+    assert.equal((await send(alias + '?api=enquire', 'POST')).status, 403);
+  }
+  assert.equal((await send('/GoldenPass')).status, 200);
+  assert.equal((await send('/GoldenPass?enquiry=1&via=whatsapp')).status, 200);
+  assert.equal((await send('/GoldenPass?studio')).status, 403);
+});

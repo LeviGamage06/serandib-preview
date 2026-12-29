@@ -39,7 +39,10 @@ test('the live pass preview keeps the name on the device and keeps both consents
     const tag=html.match(new RegExp('<input[^>]*name="'+name+'"[^>]*>'))?.[0];
     assert.ok(tag && tag.includes('required'),name);
   }
-  assert.match(html,/private Serandib client database\. When you enquire, our system automatically records everything and notifies us, so nothing ever gets missed or overlooked\./);
+  assert.match(html,/private database and spreadsheet/);
+  assert.match(html,/daily IP-based identifier/);
+  assert.match(html,/email our team about enquiries/);
+  assert.ok(html.includes('href="/privacy" target="_blank" rel="noopener noreferrer"'));
   assert.match(html,/mailto:serandib\.enquiries@gmail\.com/);
   assert.doesNotMatch(html,/Cloudflare|Google Forms/);
   assert.equal(typeof join.onsubmit,'function');

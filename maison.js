@@ -538,7 +538,7 @@
         <label hidden>Your message<textarea rows="3" maxlength="800" placeholder="How can we help?"></textarea></label>
         <div hidden id="services"></div>
         <p id="error" role="alert"></p>
-        <p hidden id="notice">Continuing saves your name, number, message, selected services and any applied coupon with Serandib for follow-up. Tap Send in WhatsApp to deliver your message.</p>
+        <p hidden id="notice">Continuing saves your name, number, message, selected services and any applied coupon with Serandib for follow-up. Tap Send in WhatsApp to deliver your message. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy · පෞද්ගලිකත්වය</a></p>
         <footer><button hidden id="back" type="button">Back</button><button id="next">Next</button></footer>
       </form>
     </section>`;

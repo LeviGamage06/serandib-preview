@@ -85,7 +85,7 @@ test('source, custom hosts and Pages share one canonical per sitemap page', () =
     assert.equal(result.status, 0, result.stderr);
     const read = name => fs.readFileSync(path.join(tmp, '_site', name), 'utf8');
     const policy = read('privacy.html');
-    if (base.includes('github.io')) {
+    if (new URL(base).hostname === 'levigamage06.github.io') {
       assert.ok(policy.includes(production + 'privacy'));
     } else {
       const href = base === preview ? 'privacy.html' : production + 'privacy';

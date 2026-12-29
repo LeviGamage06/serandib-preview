@@ -92,8 +92,10 @@ test('source, custom hosts and Pages share one canonical per sitemap page', () =
       for (const page of ['index.html','consultation.html','maison.js'])
         assert.ok(read(page).includes('href="' + href + '"'), page);
       assert.ok(read('consultation.html').includes('Privacy information · පෞද්ගලිකත්වය'));
-      for (const term of ['Google Forms','Golden Pass','FormSubmit','WhatsApp','Cloudflare','lang="si"'])
+      for (const term of ['Golden Pass','WhatsApp','service providers','request deletion',
+                          'id="sinhala" lang="si"','සේවා සපයන්නන්','නිවැරදි කිරීමට','mailto:serandib.enquiries@gmail.com'])
         assert.ok(policy.includes(term), term);
+      assert.doesNotMatch(policy, /cloudflare|github pages|google (forms|sheets)|formsubmit|spreadsheet|session cookie|private database|daily identifier|දත්ත ගබඩාව|පෞද්ගලික ලේඛන/i);
       assert.doesNotMatch(policy, /does not use an analytics|automatically records everything/);
     }
     check(path.join(tmp, '_site'), base === preview ? preview : production);

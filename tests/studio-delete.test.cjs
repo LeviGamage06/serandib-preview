@@ -143,3 +143,41 @@ for(const channel of ["WhatsApp","Website"])test(channel+" Golden Pass uses only
  assert.doesNotMatch(JSON.stringify(after),/Sample|2025550101|fixture-coupon|Test note/);
  assert.equal(forms.length,0);
 });
+
+test("Legacy removal clears only cancelled records and is safe to repeat",async t=>{
+ const {call,db,storage}=fixture(t);
+ const {applySync}=await import("../lib/pass-sync.js");
+ await call("join",entry,false);
+ await call("join",{...entry,phone:"+12025550102",fb:entry.fb+"2",ig:entry.ig+"2"},false);
+ db.exec(`UPDATE founding_members SET source=json_set(source,'$.deletedAt',123,'$.deletedPhone',phone),phone='deleted:1' WHERE id=1;
+ INSERT INTO founding_requests VALUES(1,'Bridal dressing','ENQ-123456789ABC','2099-01-01','Galle','Old personal note',42,'{"note":"Private review"}',20,30);
+ INSERT INTO founding_history VALUES(1,'Bridal dressing',100,40,123);`);
+ const state=()=>JSON.stringify(db.prepare("SELECT * FROM founding_members WHERE id=2").get());
+ const active=state();
+ const archived=()=>JSON.stringify([db.prepare("SELECT * FROM founding_members WHERE id=1").get(),db.prepare("SELECT * FROM founding_requests WHERE member=1").get()]);
+ const sync=async()=> (await applySync({action:"read"},storage,Date.now(),()=>"sample")).json();
+ assert.deepEqual((await sync()).removed,["SWP-F001"]);
+ const clean=archived();
+ assert.doesNotMatch(clean,/2025550101|Sample|Galle|facebook|instagram|Old personal|Private review|2099-01-01|ENQ-123456789ABC/);
+ assert.equal(state(),active);
+ await sync();
+ assert.equal(archived(),clean);
+ assert.equal(db.prepare("SELECT saved FROM founding_history WHERE member=1").get().saved,40);
+});
+test("A stale owner confirmation leaves enquiry details intact, confirmed deletion clears them",async t=>{
+ const {call,db}=fixture(t);
+ const {member}=await (await call("join",entry,false)).json();
+ const {ticket}=await (await call("enquire",{coupon:member.coupon,phone:entry.phone,area:"Wedding area",event:"2099-01-01",channel:"Website",services:["Bridal dressing"],singleUse:true,agree:true,message:"Private details"},false)).json();
+ const old=db.prepare("SELECT * FROM founding_members").get();
+ const del={member:member.id,confirm:true,ref:old.ref};
+ assert.equal((await call("delete-member",{...del,ref:"wrong"})).status,409);
+ assert.equal(db.prepare("SELECT message FROM founding_requests").get().message,"Private details");
+ assert.equal((await call("delete-member",del)).status,200);
+ const record=db.prepare("SELECT * FROM founding_members").get();
+ assert.notEqual(record.ref,old.ref);
+ assert.equal(record.device,"");
+ assert.equal(JSON.parse(record.source).erased,1);
+ const request=db.prepare("SELECT * FROM founding_requests").get();
+ assert.notEqual(request.ticket,ticket);
+ assert.doesNotMatch(JSON.stringify([record,request]),/Sample|Galle|facebook|instagram|2025550101|Private details|Wedding area|2099-01-01/);
+});

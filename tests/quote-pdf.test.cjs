@@ -11,9 +11,34 @@ const {spawnSync} = require('node:child_process')
 const html = fs.readFileSync(path.resolve(__dirname,'../desk.html'),'utf8')
 const hash = s => "'sha256-"+createHash('sha256').update(s).digest('base64')+"'"
 test('Desk allows both current scripts under its hash policy',()=>{
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  // Parse the document, then compare the actual inline script text to the CSP.
+  const parsed = spawnSync('python3',['-c',`
+from html.parser import HTMLParser
+import json,sys
+class InlineScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.scripts = []
+        self.inline = False
+    def handle_starttag(self, tag, attrs):
+        self.inline = tag == "script" and "src" not in dict(attrs)
+        if self.inline:
+            self.scripts.append("")
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.inline = False
+    def handle_data(self, text):
+        if self.inline:
+            self.scripts[-1] += text
+parser = InlineScripts()
+parser.feed(sys.stdin.read())
+parser.close()
+print(json.dumps(parser.scripts))
+`],{input:html,encoding:'utf8'})
+  assert.equal(parsed.status,0,parsed.stderr)
+  const scripts = JSON.parse(parsed.stdout)
   assert.equal(scripts.length,2)
-  for(const [,s] of scripts) assert.ok(html.split('script-src ')[1].split(';')[0].includes(hash(s)))
+  for(const s of scripts) assert.ok(html.split('script-src ')[1].split(';')[0].includes(hash(s)))
 })
 function exercise(){
   const check = (ok,name)=>{if(!ok)throw Error(name)}

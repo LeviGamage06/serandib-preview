@@ -83,7 +83,19 @@ test('source, custom hosts and Pages share one canonical per sitemap page', () =
   for (const base of [preview, production, 'https://levigamage06.github.io/serandib-preview/']) {
     const result = build(tmp, ['--base-url', base]);
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(!fs.existsSync(path.join(tmp, '_site', 'privacy.html')));
+    const read = name => fs.readFileSync(path.join(tmp, '_site', name), 'utf8');
+    const policy = read('privacy.html');
+    if (new URL(base).hostname === 'levigamage06.github.io') {
+      assert.ok(policy.includes(production + 'privacy'));
+    } else {
+      const href = base === preview ? 'privacy.html' : production + 'privacy';
+      for (const page of ['index.html','consultation.html','maison.js'])
+        assert.ok(read(page).includes('href="' + href + '"'), page);
+      assert.ok(read('consultation.html').includes('Privacy information · පෞද්ගලිකත්වය'));
+      for (const term of ['Google Forms','Golden Pass','FormSubmit','WhatsApp','Cloudflare','lang="si"'])
+        assert.ok(policy.includes(term), term);
+      assert.doesNotMatch(policy, /does not use an analytics|automatically records everything/);
+    }
     check(path.join(tmp, '_site'), base === preview ? preview : production);
   }
 }));

@@ -1,4 +1,4 @@
-import {syncRegister,queueSample} from "../lib/pass-sync.js";
+import {syncRegister,queueSample,eraseMembership} from "../lib/pass-sync.js";
 import {register} from "../lib/pass-register.js";
 /* Serandib Wedding Planning | Golden Pass. Pages Function for /GoldenPass.
  * FOUNDING_DB is a dedicated D1 binding. Only a public verification key lives here.
@@ -145,10 +145,7 @@ function profileLink(raw,ig){
 async function deleteMember(db,b,now){
  if(!Number.isSafeInteger(b.member)||b.member<1||b.confirm!==true)return fail("Confirm this action.");
  if(typeof b.ref!=="string"||!b.ref)return fail("Select a member.");
- const row=await db.prepare(`UPDATE founding_members SET
-   source=json_set(source,'$.deletedAt',?),phone='deleted:'||id
-   WHERE id=? AND ref=? AND json_extract(source,'$.deletedAt') IS NULL RETURNING id`)
-   .bind(now,b.member,b.ref).first();
+ const row=await eraseMembership(db,b.member,b.ref,now);
  if(!row)return fail("Membership changed. Refresh the register.",409);
  return reply({done:true});
 }
@@ -603,7 +600,7 @@ function enquiryPage(preview=false){
     <p id="selection" class="terms" aria-live="polite">No services selected yet.</p>
     <label class="check"><input type="checkbox" name="singleUse" required> I have selected every service I want. This enquiry will use my pass and I can’t use the code again.</label>
     <label class="check"><input type="checkbox" name="agree" required> I agree to Serandib matching my membership, recording my details in the private Golden Pass register and notifying the team by email, and contacting me about this enquiry.</label>
-    <small>We check both linked accounts and follow history against our records. We never ask for your account password.</small>
+    <small>We check both linked accounts and follow history against our records. We never ask for your account password. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy · පෞද්ගලිකත්වය</a></small>
     <p class="alert" role="alert" id="enquiryError"></p><button id="send" type="submit">\${preview?"Preview confirmation":"Send enquiry & use my pass"}</button>
   </form>
   <details class="termsBox"><summary>Membership terms · සාමාජිකත්ව කොන්දේසි</summary>\${benefits()}</details>
@@ -694,7 +691,7 @@ function formContent(s,preview){
     <section class="part review">
      \${benefits()}
      <div class="privacy"><h3>\${lock} How we use your details</h3>
-      <p>We use your details to create your pass, review your enquiry and contact you about it. Your registration stays in our private Serandib client database. When you enquire, our system automatically records everything and notifies us, so nothing ever gets missed or overlooked. For access, corrections or removal, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</p>
+      <p>We use your details to create your pass, review your enquiry and contact you about it. We record your registration in our private database and spreadsheet, use a daily IP-based identifier to limit repeat entries, and email our team about enquiries. <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy and deletion · පෞද්ගලිකත්වය</a>. For access, corrections or removal, contact <a href="mailto:serandib.enquiries@gmail.com">serandib.enquiries@gmail.com</a>.</p>
      </div>
      <label class="check"><input name="agree" type="checkbox" required><span>I accept these terms and agree to this use of my details.<small lang="si">මෙම කොන්දේසිවලට සහ ඉහත සඳහන් අරමුණු සඳහා මගේ තොරතුරු භාවිත කිරීමට එකඟ වෙමි.</small></span></label>
      <div id="joinError" role="alert" class="alert" tabindex="-1"></div>
@@ -937,7 +934,7 @@ function details(id,ticket){
  \${options.length?\`<form id="redeem" class="stack"><label>Service<select name="service">\${options.map(s=>'<option>'+s+'</option>').join("")}</select></label><label>Standard fee in LKR<input required name="base" type="number" step="1" min="1" max="100000000"></label><p id="price">Member discount · 40%</p><label class="check"><input type="checkbox" required>I checked the member, availability and terms. Record this redemption once.</label><div class="alert" role="alert" id="redeemErr"></div><button>Record redemption</button></form>\`:data.requests.some(r=>r.member===id)&&data.requests.filter(r=>r.member===id).every(r=>statusOf(r)==="Redeemed")?"All selected benefits recorded.":"Review the enquiry and mark it contacted before recording a redemption."}
  <div class="divider stack"><button class="line" style="color:#942d22" id="deleteMember">Delete membership</button>
  <div hidden id="confirmDelete"><strong>Delete \${key(id)} · \${val(m.name)}?</strong>
- <p>This cancels the pass and frees one place. The number and profiles can register again. New Excel downloads exclude this member. The next sync removes their row from the Golden Pass sheet. Past enquiries and savings stay on file privately.</p>
+ <p>This cancels the pass and frees one place. The number and profiles can register again. New Excel downloads exclude this member. The next sync removes their row from the Golden Pass sheet. This permanently clears personal details and enquiry notes from the pass database. Membership numbers and financial records remain. Emails, earlier exports and separate bookings are unaffected.</p>
  <div class="row"><button id="cancelDelete" class="line">Cancel</button><button id="approveDelete" style="background:#862e25;color:white">Confirm deletion</button></div><p id="deleteError" role="alert"></p></div></div></div>\`;
  bind("deleteMember",()=>{$("confirmDelete").hidden=false;$("deleteMember").hidden=true;$("cancelDelete").focus()});
  bind("cancelDelete",()=>{$("confirmDelete").hidden=true;$("deleteMember").hidden=false;$("deleteMember").focus()});

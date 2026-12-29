@@ -144,12 +144,12 @@ for(const channel of ["WhatsApp","Website"])test(channel+" Golden Pass uses only
  assert.equal(forms.length,0);
 });
 
-test("Legacy removal clears only cancelled records and is safe to repeat",async t=>{
+for(const stamp of ["123","123.0"])test("Legacy removal clears only cancelled records and is safe to repeat with timestamp "+stamp,async t=>{
  const {call,db,storage}=fixture(t);
  const {applySync}=await import("../lib/pass-sync.js");
  await call("join",entry,false);
  await call("join",{...entry,phone:"+12025550102",fb:entry.fb+"2",ig:entry.ig+"2"},false);
- db.exec(`UPDATE founding_members SET source=json_set(source,'$.deletedAt',123,'$.deletedPhone',phone),phone='deleted:1' WHERE id=1;
+ db.exec(`UPDATE founding_members SET source=json_set(source,'$.deletedAt',${stamp},'$.deletedPhone',phone),phone='deleted:1' WHERE id=1;
  INSERT INTO founding_requests VALUES(1,'Bridal dressing','ENQ-123456789ABC','2099-01-01','Galle','Old personal note',42,'{"note":"Private review"}',20,30);
  INSERT INTO founding_history VALUES(1,'Bridal dressing',100,40,123);`);
  const state=()=>JSON.stringify(db.prepare("SELECT * FROM founding_members WHERE id=2").get());

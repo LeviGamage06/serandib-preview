@@ -39,8 +39,7 @@ out.mkdir(parents=True)
 # Never deploy .git, tests, source management scripts, or local machine files.
 for pattern in ('*.html', '*.css', '*.js', '*.jpg'):
     for path in ROOT.glob(pattern):
-        if path.name != 'privacy.html':
-            shutil.copy2(path, out / path.name)
+        shutil.copy2(path, out / path.name)
 
 # Keep file-based local/project previews usable. On the live site, link straight
 # to the same published URLs as the sitemap. Only match complete local page
@@ -94,7 +93,7 @@ social_links = """
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>Instagram</a>
 """
 for path in out.glob('*.html'):
-    content = re.sub(r'<a\b[^>]*href="(?:\./|/)?privacy\.html"[^>]*>[^<]*</a>', '', path.read_text(), flags=re.I).replace('href="arrival-brand.css"', f'href="{layout_asset}"')
+    content = path.read_text().replace('href="arrival-brand.css"', f'href="{layout_asset}"')
     if path.name == 'invitations.html' and args.invitation_base_url:
         invitation_base = args.invitation_base_url.rstrip('/') + '/'
         invite_url = urlsplit(invitation_base)
@@ -110,6 +109,8 @@ for path in out.glob('*.html'):
                          '<p class="demo-availability">These demos open the separately hosted invitation application.</p>',
                          content, flags=re.S)
     if path.name == 'consultation.html':
+        content = content.replace('<a href="privacy.html">Privacy information</a>',
+                                  '<a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy information · පෞද්ගලිකත්වය</a>')
         for field, page in [('next', 'thank-you.html'), ('url', 'consultation.html')]:
             content = re.sub(r'(data-form-' + field + r'\s+value=")[^"]*(")', lambda m: m[1] + escape(public_url(page), quote=True) + m[2], content)
     if path.name == '404.html':
